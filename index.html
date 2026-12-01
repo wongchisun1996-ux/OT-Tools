@@ -7,11 +7,14 @@
 <style>
   :root {
     --nav-bg: #1e293b;
-    --hero-bg: #0f172a;
     --primary: #0284c7;
+    --primary-hover: #0369a1;
     --bg: #f1f5f9;
     --card: #ffffff;
     --text: #1e293b;
+    --muted: #64748b;
+    --border: #e2e8f0;
+    --danger: #ef4444;
   }
   * { box-sizing: border-box; }
   body {
@@ -19,8 +22,49 @@
     font-family: -apple-system, BlinkMacSystemFont, "PingFang HK", "Microsoft JhengHei", sans-serif;
     background: var(--bg);
     color: var(--text);
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
   }
-  /* 頂部導航列（仿 Google Sites 設計並強化 iPad 觸控） */
+
+  /* 1. 登入畫面 */
+  #authWrapper {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: linear-gradient(135deg, #0f172a 0%, #1e293b 60%, #0369a1 100%);
+  }
+  .auth-card {
+    background: var(--card);
+    width: 100%;
+    max-width: 420px;
+    padding: 34px;
+    border-radius: 16px;
+    box-shadow: 0 15px 35px rgba(0, 0, 0, 0.25);
+  }
+  .auth-card h2 { margin: 0 0 8px 0; color: var(--primary); text-align: center; font-size: 22px; }
+  .auth-subtitle { text-align: center; color: var(--muted); font-size: 13px; margin-bottom: 24px; }
+  .form-group { margin-bottom: 16px; }
+  .form-group label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; }
+  .form-group input {
+    width: 100%; padding: 11px 14px; border: 1px solid #cbd5e1;
+    border-radius: 8px; font-size: 15px; outline: none;
+  }
+  .form-group input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(2,132,199,0.15); }
+  .btn {
+    width: 100%; padding: 12px; border: none; border-radius: 8px;
+    font-size: 15px; font-weight: bold; cursor: pointer; transition: 0.15s;
+  }
+  .btn-primary { background: var(--primary); color: white; }
+  .btn-primary:hover { background: var(--primary-hover); }
+  .btn-primary:disabled { background: #93c5fd; cursor: wait; }
+  .btn-sm { padding: 6px 12px; font-size: 13px; width: auto; }
+  .btn-danger { background: var(--danger); color: white; }
+
+  /* 2. 登入後主畫面 */
+  #mainWrapper { display: none; flex-direction: column; flex: 1; }
   .navbar {
     background: var(--nav-bg);
     color: white;
@@ -34,61 +78,47 @@
     z-index: 100;
     box-shadow: 0 2px 10px rgba(0,0,0,0.15);
     flex-wrap: wrap;
+    gap: 10px;
   }
-  .brand {
-    font-size: 18px;
-    font-weight: bold;
-    letter-spacing: 0.5px;
-    color: #f8fafc;
-    text-decoration: none;
-    padding: 12px 0;
-  }
-  .nav-links {
-    display: flex;
-    gap: 6px;
-    overflow-x: auto;
-    padding: 8px 0;
-  }
+  .brand { font-size: 18px; font-weight: bold; color: #f8fafc; text-decoration: none; padding: 10px 0; }
+  .nav-links { display: flex; gap: 6px; overflow-x: auto; padding: 6px 0; }
   .nav-links a {
-    color: #cbd5e1;
-    text-decoration: none;
-    font-size: 14px;
-    font-weight: 500;
-    padding: 6px 12px;
-    border-radius: 6px;
-    white-space: nowrap;
-    transition: 0.2s;
+    color: #cbd5e1; text-decoration: none; font-size: 14px; font-weight: 500;
+    padding: 6px 12px; border-radius: 6px; white-space: nowrap; transition: 0.2s;
   }
-  .nav-links a:hover, .nav-links a.active {
-    background: rgba(255,255,255,0.15);
-    color: #ffffff;
-  }
+  .nav-links a:hover, .nav-links a.active { background: rgba(255,255,255,0.15); color: #ffffff; }
 
-  /* 主視覺橫幅 */
+  .user-bar {
+    background: #ffffff;
+    border-bottom: 1px solid var(--border);
+    padding: 8px 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    font-size: 13px;
+  }
+  .role-tag { padding: 2px 8px; border-radius: 12px; font-weight: bold; font-size: 12px; }
+  .role-admin { background: #fef3c7; color: #d97706; }
+  .role-user { background: #e0f2fe; color: #0284c7; }
+
   .hero {
     background: linear-gradient(135deg, #0f172a 0%, #1e293b 60%, #0369a1 100%);
     color: white;
     text-align: center;
-    padding: 64px 20px;
+    padding: 52px 20px 64px 20px;
   }
-  .hero h1 {
-    margin: 0 0 12px 0;
-    font-size: 36px;
-    letter-spacing: 2px;
-  }
-  .hero p {
-    margin: 0;
-    font-size: 15px;
-    color: #cbd5e1;
-  }
+  .hero h1 { margin: 0 0 10px 0; font-size: 32px; letter-spacing: 1.5px; }
+  .hero p { margin: 0; font-size: 15px; color: #cbd5e1; }
 
-  /* 工具卡片網格 */
   .grid-container {
-    max-width: 1100px;
-    margin: -30px auto 40px auto;
+    max-width: 1120px;
+    width: 100%;
+    margin: -34px auto 40px auto;
     padding: 0 20px;
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
     gap: 16px;
   }
   .tool-card {
@@ -98,7 +128,7 @@
     text-decoration: none;
     color: var(--text);
     box-shadow: 0 4px 12px rgba(0,0,0,0.06);
-    border: 1px solid #e2e8f0;
+    border: 1px solid var(--border);
     transition: transform 0.15s, box-shadow 0.15s;
     display: flex;
     flex-direction: column;
@@ -110,98 +140,348 @@
     border-color: var(--primary);
   }
   .tool-badge {
-    display: inline-block;
-    background: #e0f2fe;
-    color: var(--primary);
-    font-size: 12px;
-    font-weight: bold;
-    padding: 3px 8px;
-    border-radius: 6px;
-    margin-bottom: 10px;
-    width: fit-content;
+    display: inline-block; background: #e0f2fe; color: var(--primary);
+    font-size: 12px; font-weight: bold; padding: 3px 8px; border-radius: 6px;
+    margin-bottom: 10px; width: fit-content;
   }
   .tool-card h3 { margin: 0 0 6px 0; font-size: 18px; }
-  .tool-card p { margin: 0; font-size: 13px; color: #64748b; line-height: 1.5; }
+  .tool-card p { margin: 0; font-size: 13px; color: var(--muted); line-height: 1.5; }
+
+  /* 管理員彈窗 */
+  .modal-overlay {
+    display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5);
+    align-items: center; justify-content: center; z-index: 1000; padding: 20px;
+  }
+  .modal-box {
+    background: var(--card); width: 100%; max-width: 680px; max-height: 85dvh;
+    border-radius: 14px; display: flex; flex-direction: column; overflow: hidden;
+  }
+  .modal-header { padding: 16px 20px; background: #f8fafc; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
+  .modal-body { padding: 20px; overflow-y: auto; flex: 1; }
+  .add-user-grid { display: grid; grid-template-columns: 1.5fr 1fr 1fr auto; gap: 8px; margin-bottom: 20px; background: #f0f9ff; padding: 12px; border-radius: 8px; }
+  .add-user-grid input, .add-user-grid select { padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 13px; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th, td { text-align: left; padding: 10px; border-bottom: 1px solid var(--border); }
+  th { background: #f8fafc; }
+  @media (max-width: 700px) { .add-user-grid { grid-template-columns: 1fr; } }
 </style>
 </head>
 <body>
 
-  <nav class="navbar">
-    <a href="index.html" class="brand">常模與臨床輔助系統</a>
-    <div class="nav-links">
-      <a href="index.html" class="active">首頁</a>
-      <a href="soap.html">SOAP</a>
-      <a href="bot2.html">BOT-2</a>
-      <a href="vmi6.html">VMI-6</a>
-      <a href="pdms2.html">PDMS-2</a>
-      <a href="bot3.html">BOT-3</a>
-      <a href="tvps4.html">TVPS-4</a>
-      <a href="mabc3.html">MABC-3</a>
+  <!-- 1. 統一登入入口 -->
+  <div id="authWrapper">
+    <div class="auth-card">
+      <h2>🩺 兒童職業治療臨床系統</h2>
+      <p class="auth-subtitle">請登入授權帳號以存取常模換算與 SOAP 病歷庫</p>
+      <form onsubmit="handleLogin(event)">
+        <div class="form-group">
+          <label for="loginEmail">電子郵件帳號 (Email)</label>
+          <input type="email" id="loginEmail" placeholder="請輸入授權 Email" required>
+        </div>
+        <div class="form-group">
+          <label for="loginPassword">登入密碼</label>
+          <input type="password" id="loginPassword" placeholder="請輸入密碼" required>
+        </div>
+        <button type="submit" class="btn btn-primary" id="loginBtn">登入系統</button>
+      </form>
+      <p id="loginMsg" style="color: var(--danger); font-size: 13px; text-align: center; margin-top: 12px;"></p>
     </div>
-  </nav>
+  </div>
 
-  <section class="hero">
-    <h1>常模系統 Beta 版</h1>
-    <p>兒童職業治療標準化評估常模換算與臨床病歷整合平台</p>
-  </section>
-
-  <main class="grid-container">
-    <a href="soap.html" class="tool-card">
-      <div>
-        <span class="tool-badge">病歷與目標</span>
-        <h3>SOAP 臨床病歷庫</h3>
-        <p>整合評估摘要、短期/長期治療目標及家長/老師建議一鍵生成。</p>
+  <!-- 2. 登入後解鎖的主系統畫面 -->
+  <div id="mainWrapper">
+    <nav class="navbar">
+      <a href="index.html" class="brand">常模與臨床輔助系統</a>
+      <div class="nav-links">
+        <a href="index.html" class="active">首頁</a>
+        <a href="soap.html">SOAP 病歷庫</a>
+        <a href="bot2.html">BOT-2</a>
+        <a href="vmi6.html">VMI-6</a>
+        <a href="pdms2.html">PDMS-2</a>
+        <a href="bot3.html">BOT-3</a>
+        <a href="tvps4.html">TVPS-4</a>
+        <a href="mabc3.html">MABC-3</a>
       </div>
-    </a>
+    </nav>
 
-    <a href="bot2.html" class="tool-card">
+    <div class="user-bar">
       <div>
-        <span class="tool-badge">動作精練度</span>
-        <h3>BOT-2 常模系統</h3>
-        <p>輸入原始分與實足年齡，自動計算分測驗量表分、組合標準分與百分等級。</p>
+        <span>👤 目前登入：<strong id="userEmailDisplay"></strong></span>
+        <span id="userRoleBadge" class="role-tag" style="margin-left:6px;"></span>
+        <span id="syncStatus" style="color:#059669; margin-left:10px;"></span>
       </div>
-    </a>
-
-    <a href="vmi6.html" class="tool-card">
-      <div>
-        <span class="tool-badge">視動整合</span>
-        <h3>VMI-6 常模系統</h3>
-        <p>快速換算 VMI、視覺知覺 (VP) 及動作協調 (MC) 標準分數。</p>
+      <div style="display:flex; gap:8px;">
+        <button id="adminManageBtn" class="btn btn-sm" style="background:#f59e0b; color:white; display:none;" onclick="openAdminModal()">👥 帳號權限管理</button>
+        <button class="btn btn-sm btn-danger" onclick="logoutSystem()">登出系統</button>
       </div>
-    </a>
+    </div>
 
-    <a href="pdms2.html" class="tool-card">
-      <div>
-        <span class="tool-badge">幼童動作發展</span>
-        <h3>PDMS-2 常模系統</h3>
-        <p>0–5 歲粗大與精細動作發展商數（GMQ / FMQ / TMQ）自動對照。</p>
+    <section class="hero">
+      <h1>常模系統工作台</h1>
+      <p>已通過雲端安全驗證，點擊下方模組即可免重複登入使用所有功能</p>
+    </section>
+
+    <main class="grid-container">
+      <a href="soap.html" class="tool-card">
+        <div>
+          <span class="tool-badge" style="background:#dcfce7; color:#15803d;">病歷與目標庫</span>
+          <h3>SOAP 臨床病歷與目標</h3>
+          <p>已同步 Google 試算表目標庫，支援三層篩選與一鍵生成臨床紀錄。</p>
+        </div>
+      </a>
+
+      <a href="bot2.html" class="tool-card">
+        <div>
+          <span class="tool-badge">動作精練度</span>
+          <h3>BOT-2 常模換算系統</h3>
+          <p>輸入原始分與年齡，自動計算分測驗量表分、組合標準分與百分等級。</p>
+        </div>
+      </a>
+
+      <a href="vmi6.html" class="tool-card">
+        <div>
+          <span class="tool-badge">視動整合</span>
+          <h3>VMI-6 常模換算系統</h3>
+          <p>快速換算 VMI、視覺知覺 (VP) 及動作協調 (MC) 標準分數。</p>
+        </div>
+      </a>
+
+      <a href="pdms2.html" class="tool-card">
+        <div>
+          <span class="tool-badge">幼童動作發展</span>
+          <h3>PDMS-2 常模換算系統</h3>
+          <p>0–5 歲粗大與精細動作發展商數（GMQ / FMQ / TMQ）自動對照。</p>
+        </div>
+      </a>
+
+      <a href="bot3.html" class="tool-card">
+        <div>
+          <span class="tool-badge">最新標準版</span>
+          <h3>BOT-3 常模換算系統</h3>
+          <p>新版動作精練度測驗常模數據查詢與自動報告生成。</p>
+        </div>
+      </a>
+
+      <a href="tvps4.html" class="tool-card">
+        <div>
+          <span class="tool-badge">非動作視知覺</span>
+          <h3>TVPS-4 常模換算系統</h3>
+          <p>七大視知覺分項量表分與整體標準分（Overall Standard Score）換算。</p>
+        </div>
+      </a>
+
+      <a href="mabc3.html" class="tool-card">
+        <div>
+          <span class="tool-badge">動作協調障礙</span>
+          <h3>MABC-3 常模換算系統</h3>
+          <p>手部靈巧度、瞄準與接住、平衡能力常模百分等級評估。</p>
+        </div>
+      </a>
+    </main>
+  </div>
+
+  <!-- 3. 管理員帳號管理彈窗 -->
+  <div id="adminModal" class="modal-overlay">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 style="margin:0; font-size:17px;">👥 管理員後台：Google Sheets 帳號管理</h3>
+        <button class="btn btn-sm" style="background:#e5e7eb;" onclick="closeAdminModal()">✕ 關閉</button>
       </div>
-    </a>
-
-    <a href="bot3.html" class="tool-card">
-      <div>
-        <span class="tool-badge">最新標準版</span>
-        <h3>BOT-3 常模系統</h3>
-        <p>新版動作精練度測驗常模數據查詢與自動報告生成。</p>
+      <div class="modal-body">
+        <div class="add-user-grid">
+          <input type="email" id="newUserEmail" placeholder="輸入新帳號 Email">
+          <input type="text" id="newUserPass" placeholder="設定登入密碼">
+          <select id="newUserRole">
+            <option value="user">一般用戶 (治療師/老師)</option>
+            <option value="admin">管理員 (可管理帳號)</option>
+          </select>
+          <button class="btn btn-sm btn-primary" onclick="addNewUser()">新增帳號</button>
+        </div>
+        <table>
+          <thead>
+            <tr><th>帳號 (Email)</th><th>重設密碼（留空不變）</th><th>權限角色</th><th>操作</th></tr>
+          </thead>
+          <tbody id="userTableBody"></tbody>
+        </table>
       </div>
-    </a>
+    </div>
+  </div>
 
-    <a href="tvps4.html" class="tool-card">
-      <div>
-        <span class="tool-badge">非動作視知覺</span>
-        <h3>TVPS-4 常模系統</h3>
-        <p>七大視知覺分項量表分與整體標準分（Overall Standard Score）換算。</p>
-      </div>
-    </a>
+<script>
+const GAS_API_URL = "https://script.google.com/macros/s/AKfycbwhfwdgLgn52KR9NozwyDYKW9kwt9igAa5ub8x3NVCpAfkhqH2GZxoVbTwdIDHNkRAA/exec";
+const SESSION_KEY = "ot_system_auth_session_v1";
 
-    <a href="mabc3.html" class="tool-card">
-      <div>
-        <span class="tool-badge">動作協調障礙</span>
-        <h3>MABC-3 常模系統</h3>
-        <p>手部靈巧度、瞄準與接住、平衡能力常模百分等級評估。</p>
-      </div>
-    </a>
-  </main>
+let sessionData = null;
 
+window.addEventListener("DOMContentLoaded", () => {
+  const saved = sessionStorage.getItem(SESSION_KEY);
+  if (saved) {
+    try {
+      sessionData = JSON.parse(saved);
+      if (sessionData && sessionData.user) {
+        showMainDashboard();
+      }
+    } catch (e) {
+      sessionStorage.removeItem(SESSION_KEY);
+    }
+  }
+});
+
+function callGAS(payload) {
+  return new Promise((resolve, reject) => {
+    const callbackName = "gas_cb_" + Date.now() + "_" + Math.floor(Math.random() * 10000);
+    const params = new URLSearchParams();
+    params.append("callback", callbackName);
+    for (const key in payload) {
+      if (payload[key] !== null && payload[key] !== undefined) {
+        params.append(key, payload[key]);
+      }
+    }
+    const script = document.createElement("script");
+    const timer = setTimeout(() => {
+      cleanup();
+      reject(new Error("連線逾時，請確認網路狀態或 Apps Script 部署權限"));
+    }, 15000);
+
+    function cleanup() {
+      clearTimeout(timer);
+      delete window[callbackName];
+      if (script.parentNode) script.parentNode.removeChild(script);
+    }
+    window[callbackName] = (data) => { cleanup(); resolve(data); };
+    script.onerror = () => { cleanup(); reject(new Error("無法載入後端指令碼，請確認 Apps Script 已正確部署")); };
+    script.src = `${GAS_API_URL}?${params.toString()}`;
+    document.body.appendChild(script);
+  });
+}
+
+async function handleLogin(event) {
+  event.preventDefault();
+  const email = document.getElementById("loginEmail").value.trim().toLowerCase();
+  const password = document.getElementById("loginPassword").value;
+  const btn = document.getElementById("loginBtn");
+  const msg = document.getElementById("loginMsg");
+
+  btn.disabled = true;
+  btn.textContent = "雲端驗證中，請稍候...";
+  msg.textContent = "";
+
+  try {
+    const res = await callGAS({ action: "login", email, password });
+    if (res.status === "success") {
+      sessionData = {
+        user: res.user,
+        password: password,
+        usersList: res.usersList || [],
+        goalsDB: res.goalsDB || null,
+        loginTime: Date.now()
+      };
+      sessionStorage.setItem(SESSION_KEY, JSON.stringify(sessionData));
+      showMainDashboard();
+    } else {
+      msg.textContent = "❌ " + (res.message || "帳號或密碼錯誤");
+    }
+  } catch (err) {
+    msg.textContent = "❌ " + err.message;
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "登入系統";
+  }
+}
+
+function showMainDashboard() {
+  document.getElementById("authWrapper").style.display = "none";
+  document.getElementById("mainWrapper").style.display = "flex";
+  document.getElementById("userEmailDisplay").textContent = sessionData.user.email;
+
+  const badge = document.getElementById("userRoleBadge");
+  const adminBtn = document.getElementById("adminManageBtn");
+  if (sessionData.user.role === "admin") {
+    badge.textContent = "管理員";
+    badge.className = "role-tag role-admin";
+    adminBtn.style.display = "inline-block";
+  } else {
+    badge.textContent = "一般用戶";
+    badge.className = "role-tag role-user";
+    adminBtn.style.display = "none";
+  }
+  document.getElementById("syncStatus").textContent = sessionData.goalsDB ? "✅ 已同步雲端資料庫" : "✅ 已驗證登入";
+}
+
+function logoutSystem() {
+  sessionStorage.removeItem(SESSION_KEY);
+  sessionData = null;
+  document.getElementById("loginPassword").value = "";
+  document.getElementById("mainWrapper").style.display = "none";
+  document.getElementById("authWrapper").style.display = "flex";
+}
+
+function openAdminModal() { renderUserTable(); document.getElementById("adminModal").style.display = "flex"; }
+function closeAdminModal() { document.getElementById("adminModal").style.display = "none"; }
+
+function renderUserTable() {
+  const tbody = document.getElementById("userTableBody");
+  tbody.innerHTML = "";
+  (sessionData.usersList || []).forEach(user => {
+    const tr = document.createElement("tr");
+    const isSelf = user.email.toLowerCase() === sessionData.user.email.toLowerCase();
+    tr.innerHTML = `
+      <td><strong>${user.email}</strong> ${isSelf ? '<span style="color:#0284c7;font-size:12px;">(目前登入)</span>' : ''}</td>
+      <td><input type="password" placeholder="輸入新密碼後按Enter" style="width:145px; padding:4px;" onchange="if(this.value.trim()) updateUser('${user.email}', this.value.trim(), null)"></td>
+      <td>
+        <select style="padding:4px;" onchange="updateUser('${user.email}', null, this.value)" ${isSelf ? 'disabled' : ''}>
+          <option value="admin" ${user.role === 'admin' ? 'selected' : ''}>管理員</option>
+          <option value="user" ${user.role === 'user' ? 'selected' : ''}>一般用戶</option>
+        </select>
+      </td>
+      <td>${isSelf ? '<span style="color:#9ca3af;font-size:12px;">不可刪除自己</span>' : `<button class="btn btn-sm btn-danger" onclick="deleteUser('${user.email}')">刪除</button>`}</td>
+    `;
+    tbody.appendChild(tr);
+  });
+}
+
+async function addNewUser() {
+  const newEmail = document.getElementById("newUserEmail").value.trim().toLowerCase();
+  const newPassword = document.getElementById("newUserPass").value.trim();
+  const newRole = document.getElementById("newUserRole").value;
+  if (!newEmail || !newPassword) return alert("請填寫完整帳號與密碼！");
+
+  const res = await callGAS({
+    action: "addUser", adminEmail: sessionData.user.email, adminPassword: sessionData.password,
+    newEmail, newPassword, newRole
+  });
+  if (res.status === "success") {
+    sessionData.usersList = res.usersList;
+    sessionStorage.setItem(SESSION_KEY, JSON.stringify(sessionData));
+    document.getElementById("newUserEmail").value = "";
+    document.getElementById("newUserPass").value = "";
+    renderUserTable();
+  } else { alert(res.message); }
+}
+
+async function updateUser(targetEmail, newPassword, newRole) {
+  const res = await callGAS({
+    action: "updateUser", adminEmail: sessionData.user.email, adminPassword: sessionData.password,
+    targetEmail, newPassword, newRole
+  });
+  if (res.status === "success") {
+    sessionData.usersList = res.usersList;
+    if (targetEmail === sessionData.user.email && newPassword) sessionData.password = newPassword;
+    sessionStorage.setItem(SESSION_KEY, JSON.stringify(sessionData));
+  }
+}
+
+async function deleteUser(targetEmail) {
+  if (!confirm(`確定要刪除帳號「${targetEmail}」嗎？`)) return;
+  const res = await callGAS({
+    action: "deleteUser", adminEmail: sessionData.user.email, adminPassword: sessionData.password, targetEmail
+  });
+  if (res.status === "success") {
+    sessionData.usersList = res.usersList;
+    sessionStorage.setItem(SESSION_KEY, JSON.stringify(sessionData));
+    renderUserTable();
+  }
+}
+</script>
 </body>
 </html>
