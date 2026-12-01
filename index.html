@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>兒童職業治療｜臨床常模與病歷系統</title>
+<style>
+  :root {
+    --nav-bg: #1e293b;
+    --hero-bg: #0f172a;
+    --primary: #0284c7;
+    --bg: #f1f5f9;
+    --card: #ffffff;
+    --text: #1e293b;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang HK", "Microsoft JhengHei", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+  }
+  /* 頂部導航列（仿 Google Sites 設計並強化 iPad 觸控） */
+  .navbar {
+    background: var(--nav-bg);
+    color: white;
+    padding: 0 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    min-height: 60px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.15);
+    flex-wrap: wrap;
+  }
+  .brand {
+    font-size: 18px;
+    font-weight: bold;
+    letter-spacing: 0.5px;
+    color: #f8fafc;
+    text-decoration: none;
+    padding: 12px 0;
+  }
+  .nav-links {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    padding: 8px 0;
+  }
+  .nav-links a {
+    color: #cbd5e1;
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 500;
+    padding: 6px 12px;
+    border-radius: 6px;
+    white-space: nowrap;
+    transition: 0.2s;
+  }
+  .nav-links a:hover, .nav-links a.active {
+    background: rgba(255,255,255,0.15);
+    color: #ffffff;
+  }
+
+  /* 主視覺橫幅 */
+  .hero {
+    background: linear-gradient(135deg, #0f172a 0%, #1e293b 60%, #0369a1 100%);
+    color: white;
+    text-align: center;
+    padding: 64px 20px;
+  }
+  .hero h1 {
+    margin: 0 0 12px 0;
+    font-size: 36px;
+    letter-spacing: 2px;
+  }
+  .hero p {
+    margin: 0;
+    font-size: 15px;
+    color: #cbd5e1;
+  }
+
+  /* 工具卡片網格 */
+  .grid-container {
+    max-width: 1100px;
+    margin: -30px auto 40px auto;
+    padding: 0 20px;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 16px;
+  }
+  .tool-card {
+    background: var(--card);
+    border-radius: 14px;
+    padding: 22px;
+    text-decoration: none;
+    color: var(--text);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+    border: 1px solid #e2e8f0;
+    transition: transform 0.15s, box-shadow 0.15s;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .tool-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 10px 20px rgba(2, 132, 199, 0.15);
+    border-color: var(--primary);
+  }
+  .tool-badge {
+    display: inline-block;
+    background: #e0f2fe;
+    color: var(--primary);
+    font-size: 12px;
+    font-weight: bold;
+    padding: 3px 8px;
+    border-radius: 6px;
+    margin-bottom: 10px;
+    width: fit-content;
+  }
+  .tool-card h3 { margin: 0 0 6px 0; font-size: 18px; }
+  .tool-card p { margin: 0; font-size: 13px; color: #64748b; line-height: 1.5; }
+</style>
+</head>
+<body>
+
+  <nav class="navbar">
+    <a href="index.html" class="brand">常模與臨床輔助系統</a>
+    <div class="nav-links">
+      <a href="index.html" class="active">首頁</a>
+      <a href="soap.html">SOAP</a>
+      <a href="bot2.html">BOT-2</a>
+      <a href="vmi6.html">VMI-6</a>
+      <a href="pdms2.html">PDMS-2</a>
+      <a href="bot3.html">BOT-3</a>
+      <a href="tvps4.html">TVPS-4</a>
+      <a href="mabc3.html">MABC-3</a>
+    </div>
+  </nav>
+
+  <section class="hero">
+    <h1>常模系統 Beta 版</h1>
+    <p>兒童職業治療標準化評估常模換算與臨床病歷整合平台</p>
+  </section>
+
+  <main class="grid-container">
+    <a href="soap.html" class="tool-card">
+      <div>
+        <span class="tool-badge">病歷與目標</span>
+        <h3>SOAP 臨床病歷庫</h3>
+        <p>整合評估摘要、短期/長期治療目標及家長/老師建議一鍵生成。</p>
+      </div>
+    </a>
+
+    <a href="bot2.html" class="tool-card">
+      <div>
+        <span class="tool-badge">動作精練度</span>
+        <h3>BOT-2 常模系統</h3>
+        <p>輸入原始分與實足年齡，自動計算分測驗量表分、組合標準分與百分等級。</p>
+      </div>
+    </a>
+
+    <a href="vmi6.html" class="tool-card">
+      <div>
+        <span class="tool-badge">視動整合</span>
+        <h3>VMI-6 常模系統</h3>
+        <p>快速換算 VMI、視覺知覺 (VP) 及動作協調 (MC) 標準分數。</p>
+      </div>
+    </a>
+
+    <a href="pdms2.html" class="tool-card">
+      <div>
+        <span class="tool-badge">幼童動作發展</span>
+        <h3>PDMS-2 常模系統</h3>
+        <p>0–5 歲粗大與精細動作發展商數（GMQ / FMQ / TMQ）自動對照。</p>
+      </div>
+    </a>
+
+    <a href="bot3.html" class="tool-card">
+      <div>
+        <span class="tool-badge">最新標準版</span>
+        <h3>BOT-3 常模系統</h3>
+        <p>新版動作精練度測驗常模數據查詢與自動報告生成。</p>
+      </div>
+    </a>
+
+    <a href="tvps4.html" class="tool-card">
+      <div>
+        <span class="tool-badge">非動作視知覺</span>
+        <h3>TVPS-4 常模系統</h3>
+        <p>七大視知覺分項量表分與整體標準分（Overall Standard Score）換算。</p>
+      </div>
+    </a>
+
+    <a href="mabc3.html" class="tool-card">
+      <div>
+        <span class="tool-badge">動作協調障礙</span>
+        <h3>MABC-3 常模系統</h3>
+        <p>手部靈巧度、瞄準與接住、平衡能力常模百分等級評估。</p>
+      </div>
+    </a>
+  </main>
+
+</body>
+</html>
