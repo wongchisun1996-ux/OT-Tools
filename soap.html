@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>職能治療 (OT) 臨床病歷與目標庫（Google Sheets 雲端版）</title>
+<style>
+  :root {
+    --primary: #0284C7;
+    --primary-hover: #0369A1;
+    --bg-color: #F3F4F6;
+    --surface: #FFFFFF;
+    --text-main: #1F2937;
+    --text-muted: #6B7280;
+    --border: #E5E7EB;
+    --danger: #EF4444;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    background-color: var(--bg-color);
+    color: var(--text-main);
+    line-height: 1.5;
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+  }
+  #authWrapper {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: linear-gradient(135deg, #E0F2FE 0%, #F3F4F6 100%);
+  }
+  .auth-card {
+    background: var(--surface);
+    width: 100%;
+    max-width: 420px;
+    padding: 32px;
+    border-radius: 16px;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
+  }
+  .auth-card h2 { margin: 0 0 8px 0; color: var(--primary); text-align: center; font-size: 22px; }
+  .auth-subtitle { text-align: center; color: var(--text-muted); font-size: 13px; margin-bottom: 24px; }
+  .form-group { margin-bottom: 16px; }
+  .form-group label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; }
+  .form-group input { width: 100%; padding: 11px 14px; border: 1px solid var(--border); border-radius: 8px; font-size: 15px; outline: none; }
+  .btn { width: 100%; padding: 12px; border: none; border-radius: 8px; font-size: 15px; font-weight: bold; cursor: pointer; }
+  .btn-primary { background: var(--primary); color: white; }
+  .btn-primary:hover { background: var(--primary-hover); }
+  .btn-primary:disabled { background: #93C5FD; cursor: wait; }
+  .btn-sm { padding: 6px 12px; font-size: 13px; width: auto; }
+  .btn-danger { background: var(--danger); color: white; }
+
+  #appWrapper { display: none; flex-direction: column; min-height: 100dvh; padding: 15px; }
+  .top-navbar {
+    display: flex; align-items: center; justify-content: space-between;
+    background: var(--surface); padding: 10px 18px; border-radius: 10px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.04); margin-bottom: 15px; flex-wrap: wrap; gap: 10px;
+  }
+  .top-navbar h1 { margin: 0; color: var(--primary); font-size: 19px; }
+  .user-controls { display: flex; align-items: center; gap: 10px; font-size: 13px; flex-wrap: wrap; }
+  .role-tag { padding: 3px 8px; border-radius: 12px; font-weight: bold; font-size: 12px; }
+  .role-admin { background: #FEF3C7; color: #D97706; }
+  .role-user { background: #E0F2FE; color: #0284C7; }
+
+  .container { display: flex; gap: 20px; flex: 1; }
+  .left-panel {
+    flex: 1.2; display: flex; flex-direction: column; background: var(--surface);
+    border-radius: 10px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); max-height: calc(100dvh - 100px);
+  }
+  .filters {
+    padding: 15px; background: #F0F9FF; border-bottom: 1px solid var(--border);
+    display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
+  }
+  .filters select {
+    width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px;
+    font-size: 14px; font-weight: 500; background: var(--surface); outline: none;
+  }
+  .filters select:disabled { background: #E5E7EB; color: #9CA3AF; }
+  #layer3Select { grid-column: span 2; }
+  .goal-list { flex: 1; overflow-y: auto; padding: 15px; -webkit-overflow-scrolling: touch; }
+  .comp-title { font-size: 14px; font-weight: bold; color: #475569; margin: 15px 0 10px 0; padding-bottom: 5px; border-bottom: 2px solid #E2E8F0; }
+  .comp-title:first-child { margin-top: 0; }
+  .goal-card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 8px;
+    padding: 12px; margin-bottom: 10px; display: flex; gap: 12px; align-items: flex-start;
+  }
+  .goal-text { flex: 1; font-size: 14px; color: #334155; white-space: pre-wrap; }
+  .add-btn {
+    background: #E0F2FE; color: var(--primary); border: 1px solid #BAE6FD;
+    border-radius: 6px; padding: 8px 12px; font-size: 13px; font-weight: bold; cursor: pointer; white-space: nowrap;
+  }
+
+  .right-panel {
+    flex: 1; background: var(--surface); border-radius: 10px; padding: 15px;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.05); display: flex; flex-direction: column;
+    max-height: calc(100dvh - 100px);
+  }
+  .toolbar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; align-items: center; }
+  .format-btn { background: #F3F4F6; border: 1px solid var(--border); padding: 6px 10px; border-radius: 6px; cursor: pointer; font-size: 13px; }
+  .insert-title-btn { background: #FEF3C7; color: #D97706; border: 1px solid #FDE68A; font-weight: bold; margin-left: auto; }
+  #editor { flex: 1; min-height: 220px; width: 100%; padding: 15px; border: 1px solid var(--border); border-radius: 8px; resize: none; font-size: 15px; line-height: 1.6; outline: none; font-family: inherit; }
+  .action-btns { display: flex; gap: 10px; margin-top: 12px; }
+
+  .modal-overlay {
+    display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5);
+    align-items: center; justify-content: center; z-index: 1000; padding: 20px;
+  }
+  .modal-box {
+    background: var(--surface); width: 100%; max-width: 680px; max-height: 85dvh;
+    border-radius: 14px; display: flex; flex-direction: column; overflow: hidden;
+  }
+  .modal-header { padding: 16px 20px; background: #F8FAFC; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
+  .modal-body { padding: 20px; overflow-y: auto; flex: 1; }
+  .add-user-grid { display: grid; grid-template-columns: 1.5fr 1fr 1fr auto; gap: 8px; margin-bottom: 20px; background: #F0F9FF; padding: 12px; border-radius: 8px; }
+  .add-user-grid input, .add-user-grid select { padding: 8px 10px; border: 1px solid var(--border); border-radius: 6px; font-size: 13px; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th, td { text-align: left; padding: 10px; border-bottom: 1px solid var(--border); }
+  th { background: #F8FAFC; }
+
+  @media (max-width: 900px) {
+    .container { flex-direction: column; }
+    .left-panel, .right-panel { max-height: none; }
+    .goal-list { max-height: 45dvh; }
+    .add-user-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+  <!-- 1. 登入畫面 -->
+  <div id="authWrapper">
+    <div class="auth-card">
+      <h2>🧠 OT 臨床病歷與目標庫</h2>
+      <p class="auth-subtitle">Google Sheets 雲端資料庫安全驗證</p>
+      <form onsubmit="handleGoogleSheetLogin(event)">
+        <div class="form-group">
+          <label for="loginEmail">電子郵件帳號 (Email)</label>
+          <input type="email" id="loginEmail" placeholder="請輸入授權 Email" required>
+        </div>
+        <div class="form-group">
+          <label for="loginPassword">登入密碼</label>
+          <input type="password" id="loginPassword" placeholder="請輸入密碼" required>
+        </div>
+        <button type="submit" class="btn btn-primary" id="loginBtn">登入系統</button>
+      </form>
+      <p id="loginMsg" style="color: var(--danger); font-size: 13px; text-align: center; margin-top: 12px;"></p>
+    </div>
+  </div>
+
+  <!-- 2. 主系統操作畫面 -->
+  <div id="appWrapper">
+    <header class="top-navbar">
+      <h1>📋 職能治療 (OT) 臨床病歷與目標庫</h1>
+      <div class="user-controls">
+        <span id="currentUserDisplay"></span>
+        <span id="currentRoleBadge" class="role-tag"></span>
+        <span id="syncStatus" style="color:#059669; font-size:12px;"></span>
+        <button id="adminManageBtn" class="btn btn-sm" style="background:#F59E0B; color:white; display:none;" onclick="openAdminModal()">👥 帳號權限管理</button>
+        <button class="btn btn-sm btn-danger" onclick="logoutUser()">登出</button>
+      </div>
+    </header>
+
+    <div class="container">
+      <aside class="left-panel">
+        <div class="filters">
+          <select id="layer1Select" onchange="onLayer1Change()"></select>
+          <select id="layer2Select" onchange="onLayer2Change()"></select>
+          <select id="layer3Select" onchange="renderContent()"></select>
+        </div>
+        <div id="goalList" class="goal-list"></div>
+      </aside>
+
+      <main class="right-panel">
+        <div class="toolbar">
+          <button class="format-btn" onclick="insertText('S: \n')">S (主觀)</button>
+          <button class="format-btn" onclick="insertText('O: \n')">O (客觀)</button>
+          <button class="format-btn" onclick="insertText('A: \n')">A (評估)</button>
+          <button class="format-btn" onclick="insertText('P: \n')">P (計畫)</button>
+          <button class="format-btn" onclick="insertText('【短期目標】\n')">短標</button>
+          <button class="format-btn" onclick="insertText('【長期目標】\n')">長標</button>
+          <button class="format-btn insert-title-btn" onclick="insertCategoryTitle()">➕ 插入【目前分類標題】</button>
+        </div>
+        <textarea id="editor" placeholder="請從左側點擊「+ 加入」，內容會自動輸入至此。"></textarea>
+        <div class="action-btns">
+          <button class="btn btn-danger" style="width:auto; padding:10px 18px;" onclick="clearEditor()">清空</button>
+          <button class="btn btn-primary" onclick="copyToClipboard()">📋 複製所有內容至剪貼簿</button>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- 3. 管理員帳號管理彈窗 -->
+  <div id="adminModal" class="modal-overlay">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 style="margin:0; font-size:17px;">👥 管理員後台：Google Sheets 帳號管理</h3>
+        <button class="btn btn-sm" style="background:#E5E7EB;" onclick="closeAdminModal()">✕ 關閉</button>
+      </div>
+      <div class="modal-body">
+        <div class="add-user-grid">
+          <input type="email" id="newUserEmail" placeholder="輸入新帳號 Email">
+          <input type="text" id="newUserPass" placeholder="設定登入密碼">
+          <select id="newUserRole">
+            <option value="user">一般用戶 (治療師/老師)</option>
+            <option value="admin">管理員 (可管理帳號)</option>
+          </select>
+          <button class="btn btn-sm btn-primary" onclick="addNewUser()">新增帳號</button>
+        </div>
+        <table>
+          <thead>
+            <tr><th>帳號 (Email)</th><th>重設密碼（留空不變）</th><th>權限角色</th><th>操作</th></tr>
+          </thead>
+          <tbody id="userTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+<script>
+// 請貼上你原本的 Google Apps Script 部署網址
+const GAS_API_URL = "https://script.google.com/macros/s/AKfycbwhfwdgLgn52KR9NozwyDYKW9kwt9igAa5ub8x3NVCpAfkhqH2GZxoVbTwdIDHNkRAA/exec";
+
+let currentUser = null;
+let currentPassword = "";
+let usersList = [];
+
+let DB = {
+  "評估工具": {
+    "標準化發展與動作評估": [
+      "【BOT-2】布魯寧斯-歐西瑞斯基動作精練度測驗第二版，評估精細動作控制、手部協調、身體協調及力量敏捷度。",
+      "【PDMS-2】皮巴迪動作發展量表第二版，評估0-5歲幼童粗大動作（反射、姿勢、移動、物體操作）與精細動作（抓握、視覺動作整合）。"
+    ]
+  },
+  "家居訓練與建議": {
+    "家居訓練": {
+      "精細動作：黏土與手部訓練": [
+        "【做披薩遊戲】讓孩子用手掌底根部用力將黏土壓平當餅皮，再用指尖捏極小的黏土碎屑當作起司撒在上面。",
+        "【包水餃/湯圓】練習把小塊黏土放在掌心搓圓，再用雙手食指與拇指捏合邊緣，訓練指尖精細對掌。"
+      ],
+      "後設認知：自我監察與規劃": [
+        "【少給答案多提問】孩子遇到困難(如積木倒了)時，忍住直接幫忙的衝動，改問：「你覺得剛剛哪裡沒放穩？可以怎麼試試看？」",
+        "【困難度紅綠燈】每天寫功課前，請孩子把作業分成綠燈(我自己會)、黃燈(有點難但可以試)、紅燈(需要大人教)，練習評估任務難度。"
+      ]
+    },
+    "老師建議": {
+      "精細動作：課堂黏土與操作策略": [
+        "【字母與筆畫建構】在學習新字母或注音時，請學童用黏土搓成長條，沿著字卡上的字形輪廓排出來，加深肌肉記憶。",
+        "【垂直面書寫準備】請學童將黏土壓在牆壁或黑板上進行捏塑，這能強迫手腕向上伸展(Extension)，是建立正確握筆角度的關鍵姿勢。"
+      ],
+      "後設認知：課堂認知鷹架與管理": [
+        "【教學大聲思考(Think-Aloud)】老師在黑板示範解數學應用題或閱讀理解時，邊寫邊說出大腦的思考過程：「看到『總共』這個詞，代表我要用加法...」。",
+        "【自我監控檢核表(Checklist)】在作文紙或數學學習單下方印製簡易檢核框(如：[ ]寫名字 [ ]檢查標點符號 [ ]字體工整)，交卷前必須逐一打勾。"
+      ]
+    }
+  },
+  "精細動作": { "掌內操作與指尖指力": ["【前三指捏取】能使用前三指(拇、食、中指)獨立捏取一小塊黏土或小珠子，不使用無名指與小指代償，連續10次達標。"] },
+  "粗大動作": { "核心肌力與姿勢穩定": ["【俯臥伸展(Prone Extension)】能在俯臥姿勢下雙手雙腳離地維持「超人姿勢」達20秒，展現足夠的背部伸展肌耐力（連續3節）。"] },
+  "認知": { "注意力與基本概念": ["【多屬性分類】能根據顏色、形狀及大小三個維度將20張混合圖卡進行有系統分類，準確率達90%（連續3節）。"] },
+  "執行功能": { "一、反應抑制（Response Inhibition）": ["【反應抑制】在「神射手」拍豆袋遊戲中，能抑制對非指定顏色的反應，只拍打指定顏色豆袋，在 10 次拋接中準確率達 80% 以上（連續 3 節）。"] },
+  "社交": { "社交互動與輪流等待": ["【眼神接觸與打招呼】進入治療室及離開時，能主動面向治療師保持2秒眼神接觸並說出適當問候語，5次中成功4次（連續3節）。"] },
+  "感覺統合": { "前庭覺與本體覺調節": ["【前庭刺激適應】在治療師控制速度的鞦韆或滑板活動中，能維持頭部與軀幹姿勢穩定達5分鐘，無頭暈噁心或過度尋求衝動（連續3節）。"] },
+  "視知覺": { "基礎視覺區辨與恆常": ["【視覺區辨(Visual Discrimination)】在「找不同」工作紙中，能於2分鐘內準確圈出兩張相似圖片中的8處細微差異，準確率達85%（連續3節）。"] },
+  "視覺運動整合": { "圖形仿畫與運筆控制": ["【基礎幾何圖形仿畫】能不使用尺規，獨立仿畫交叉線、正方形、三角形及斜線，線條閉合且角度誤差小於15度，準確率達85%（連續3節）。"] },
+  "視覺信息處理": { "視覺搜尋與掃描策略": ["【系統化視覺掃描】在密集符號搜尋任務（如劃消測驗）中，能運用「由左至右、由上至下」的系統掃描策略，遺漏率低於10%（連續3節）。"] }
+};
+
+function callGAS(payload) {
+  return new Promise((resolve, reject) => {
+    const callbackName = "gas_cb_" + Date.now() + "_" + Math.floor(Math.random() * 10000);
+    const params = new URLSearchParams();
+    params.append("callback", callbackName);
+    for (const key in payload) {
+      if (payload[key] !== null && payload[key] !== undefined) {
+        params.append(key, payload[key]);
+      }
+    }
+
+    const script = document.createElement("script");
+    const timer = setTimeout(() => {
+      cleanup();
+      reject(new Error("連線逾時，請確認網路狀態或 Apps Script 部署權限設為「所有人」"));
+    }, 15000);
+
+    function cleanup() {
+      clearTimeout(timer);
+      delete window[callbackName];
+      if (script.parentNode) script.parentNode.removeChild(script);
+    }
+
+    window[callbackName] = function(data) {
+      cleanup();
+      resolve(data);
+    };
+
+    script.onerror = function() {
+      cleanup();
+      reject(new Error("無法載入後端指令碼，請確認 Apps Script 已選擇「建立新版本」並部署"));
+    };
+
+    script.src = `${GAS_API_URL}?${params.toString()}`;
+    document.body.appendChild(script);
+  });
+}
+
+async function handleGoogleSheetLogin(event) {
+  event.preventDefault();
+  const email = document.getElementById("loginEmail").value.trim().toLowerCase();
+  const password = document.getElementById("loginPassword").value;
+  const btn = document.getElementById("loginBtn");
+  const msg = document.getElementById("loginMsg");
+
+  btn.disabled = true;
+  btn.textContent = "驗證中，請稍候...";
+  msg.textContent = "";
+
+  try {
+    const res = await callGAS({ action: "login", email, password });
+    if (res.status === "success") {
+      currentUser = res.user;
+      currentPassword = password;
+      usersList = res.usersList || [];
+      if (res.goalsDB && Object.keys(res.goalsDB).length > 0) {
+        DB = res.goalsDB;
+        document.getElementById("syncStatus").textContent = "✅ 已載入 Google 試算表目標庫";
+      } else {
+        document.getElementById("syncStatus").textContent = "✅ 已連接 Google 試算表帳號庫";
+      }
+      enterMainApp();
+    } else {
+      msg.textContent = "❌ " + (res.message || "登入失敗");
+    }
+  } catch (err) {
+    msg.textContent = "❌ " + err.message;
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "登入系統";
+  }
+}
+
+// 動態初始化第一層選單（確保完全對應試算表分類）
+function initLayer1Select() {
+  const layer1Sel = document.getElementById("layer1Select");
+  layer1Sel.innerHTML = "";
+  const categories = Object.keys(DB);
+  categories.forEach(cat => {
+    const opt = document.createElement("option");
+    opt.value = cat;
+    opt.textContent = cat;
+    if (cat === "家居訓練與建議") opt.selected = true;
+    layer1Sel.appendChild(opt);
+  });
+}
+
+function enterMainApp() {
+  document.getElementById("authWrapper").style.display = "none";
+  document.getElementById("appWrapper").style.display = "flex";
+  document.getElementById("currentUserDisplay").textContent = currentUser.email;
+
+  const badge = document.getElementById("currentRoleBadge");
+  const adminBtn = document.getElementById("adminManageBtn");
+  if (currentUser.role === "admin") {
+    badge.textContent = "管理員";
+    badge.className = "role-tag role-admin";
+    adminBtn.style.display = "inline-block";
+  } else {
+    badge.textContent = "一般用戶";
+    badge.className = "role-tag role-user";
+    adminBtn.style.display = "none";
+  }
+  initLayer1Select();
+  onLayer1Change();
+}
+
+function logoutUser() {
+  currentUser = null;
+  currentPassword = "";
+  usersList = [];
+  document.getElementById("loginPassword").value = "";
+  document.getElementById("appWrapper").style.display = "none";
+  document.getElementById("authWrapper").style.display = "flex";
+}
+
+function openAdminModal() {
+  renderUserTable();
+  document.getElementById("adminModal").style.display = "flex";
+}
+function closeAdminModal() { document.getElementById("adminModal").style.display = "none"; }
+
+function renderUserTable() {
+  const tbody = document.getElementById("userTableBody");
+  tbody.innerHTML = "";
+  usersList.forEach(user => {
+    const tr = document.createElement("tr");
+    const isSelf = user.email.toLowerCase() === currentUser.email.toLowerCase();
+    tr.innerHTML = `
+      <td><strong>${user.email}</strong> ${isSelf ? '<span style="color:#0284C7;font-size:12px;">(目前登入)</span>' : ''}</td>
+      <td><input type="password" placeholder="輸入新密碼後按Enter" style="width:140px; padding:4px;" onchange="if(this.value.trim()) updateUser('${user.email}', this.value.trim(), null)"></td>
+      <td>
+        <select style="padding:4px;" onchange="updateUser('${user.email}', null, this.value)" ${isSelf ? 'disabled' : ''}>
+          <option value="admin" ${user.role === 'admin' ? 'selected' : ''}>管理員</option>
+          <option value="user" ${user.role === 'user' ? 'selected' : ''}>一般用戶</option>
+        </select>
+      </td>
+      <td>${isSelf ? '<span style="color:#9CA3AF;font-size:12px;">不可刪除自己</span>' : `<button class="btn btn-sm btn-danger" onclick="deleteUser('${user.email}')">刪除</button>`}</td>
+    `;
+    tbody.appendChild(tr);
+  });
+}
+
+async function addNewUser() {
+  const newEmail = document.getElementById("newUserEmail").value.trim().toLowerCase();
+  const newPassword = document.getElementById("newUserPass").value.trim();
+  const newRole = document.getElementById("newUserRole").value;
+  if (!newEmail || !newPassword) return alert("請填寫完整帳號與密碼！");
+
+  document.getElementById("syncStatus").textContent = "⏳ 寫入 Google 試算表中...";
+  const res = await callGAS({
+    action: "addUser",
+    adminEmail: currentUser.email,
+    adminPassword: currentPassword,
+    newEmail, newPassword, newRole
+  });
+  if (res.status === "success") {
+    usersList = res.usersList;
+    document.getElementById("newUserEmail").value = "";
+    document.getElementById("newUserPass").value = "";
+    renderUserTable();
+    document.getElementById("syncStatus").textContent = "✅ 已更新 Google 試算表";
+  } else {
+    alert(res.message);
+  }
+}
+
+async function updateUser(targetEmail, newPassword, newRole) {
+  document.getElementById("syncStatus").textContent = "⏳ 同步更新中...";
+  const res = await callGAS({
+    action: "updateUser",
+    adminEmail: currentUser.email,
+    adminPassword: currentPassword,
+    targetEmail, newPassword, newRole
+  });
+  if (res.status === "success") {
+    usersList = res.usersList;
+    if (targetEmail === currentUser.email && newPassword) currentPassword = newPassword;
+    document.getElementById("syncStatus").textContent = "✅ 已更新 Google 試算表";
+  }
+}
+
+async function deleteUser(targetEmail) {
+  if (!confirm(`確定要從 Google 試算表刪除帳號「${targetEmail}」嗎？`)) return;
+  document.getElementById("syncStatus").textContent = "⏳ 刪除中...";
+  const res = await callGAS({
+    action: "deleteUser",
+    adminEmail: currentUser.email,
+    adminPassword: currentPassword,
+    targetEmail
+  });
+  if (res.status === "success") {
+    usersList = res.usersList;
+    renderUserTable();
+    document.getElementById("syncStatus").textContent = "✅ 已更新 Google 試算表";
+  }
+}
+
+function onLayer1Change() {
+  const layer1 = document.getElementById('layer1Select').value;
+  const layer2Sel = document.getElementById('layer2Select');
+  const layer1Data = DB[layer1] || {};
+  const firstChildVal = Object.values(layer1Data)[0];
+
+  // 自動判斷該分類是「三層結構（如家居訓練與建議）」還是「兩層結構」
+  if (firstChildVal && !Array.isArray(firstChildVal) && typeof firstChildVal === 'object') {
+    layer2Sel.disabled = false;
+    layer2Sel.innerHTML = "";
+    Object.keys(layer1Data).forEach(subKey => {
+      const opt = document.createElement("option");
+      opt.value = subKey;
+      opt.textContent = subKey;
+      layer2Sel.appendChild(opt);
+    });
+    onLayer2Change();
+  } else {
+    layer2Sel.disabled = true;
+    layer2Sel.innerHTML = `<option value="">（無需選擇對象，請看下方目標）</option>`;
+    populateLayer3(layer1Data, layer1);
+  }
+}
+
+function onLayer2Change() {
+  const layer1 = document.getElementById('layer1Select').value;
+  const layer2 = document.getElementById('layer2Select').value;
+  populateLayer3((DB[layer1] && DB[layer1][layer2]) || {}, `${layer1} - ${layer2}`);
+}
+
+function populateLayer3(dataObj, labelPrefix) {
+  const layer3Sel = document.getElementById('layer3Select');
+  layer3Sel.innerHTML = '';
+  const keys = Object.keys(dataObj);
+  const optAll = document.createElement('option');
+  optAll.value = '';
+  optAll.textContent = `全部細項 (${labelPrefix} - 共${keys.length}類)`;
+  layer3Sel.appendChild(optAll);
+  keys.forEach(k => {
+    const opt = document.createElement('option');
+    opt.value = k; opt.textContent = k;
+    layer3Sel.appendChild(opt);
+  });
+  renderContent();
+}
+
+function renderContent() {
+  const layer1 = document.getElementById('layer1Select').value;
+  const layer2 = document.getElementById('layer2Select').value;
+  const layer3 = document.getElementById('layer3Select').value;
+  const box = document.getElementById('goalList');
+  box.innerHTML = '';
+
+  const layer1Data = DB[layer1] || {};
+  const firstChildVal = Object.values(layer1Data)[0];
+  const isThreeLayer = firstChildVal && !Array.isArray(firstChildVal) && typeof firstChildVal === 'object';
+
+  const targetData = isThreeLayer ? (layer1Data[layer2] || {}) : layer1Data;
+  const comps = layer3 ? [layer3] : Object.keys(targetData);
+  let hasItems = false;
+
+  comps.forEach(c => {
+    const list = targetData[c] || [];
+    if (!list.length) return;
+    hasItems = true;
+    const title = document.createElement('div');
+    title.className = 'comp-title';
+    title.innerHTML = `📌 <span>${c}</span> <span style="font-weight:normal; font-size:12px;">(${list.length}項)</span>`;
+    box.appendChild(title);
+
+    list.forEach(itemText => {
+      const card = document.createElement('div');
+      card.className = 'goal-card';
+      const textSpan = document.createElement('div');
+      textSpan.className = 'goal-text';
+      textSpan.textContent = itemText;
+      const btn = document.createElement('button');
+      btn.className = 'add-btn';
+      btn.textContent = '+ 加入';
+      btn.onclick = () => insertDraft(itemText);
+      card.appendChild(textSpan);
+      card.appendChild(btn);
+      box.appendChild(card);
+    });
+  });
+  if (!hasItems) box.innerHTML = '<div style="color:#94a3b8; text-align:center; padding:30px;">此分類暫無資料。</div>';
+}
+
+function insertDraft(text) {
+  const editor = document.getElementById('editor');
+  const prefix = (editor.value.length > 0 && !editor.value.endsWith('\n')) ? '\n' : '';
+  editor.value += prefix + text + '\n';
+  editor.scrollTop = editor.scrollHeight;
+}
+function insertText(text) {
+  const editor = document.getElementById('editor');
+  const prefix = (editor.value.length > 0 && !editor.value.endsWith('\n')) ? '\n\n' : '';
+  editor.value += prefix + text;
+  editor.focus();
+}
+function insertCategoryTitle() {
+  const l1 = document.getElementById('layer1Select').value;
+  const l2Sel = document.getElementById('layer2Select');
+  const l2 = !l2Sel.disabled ? l2Sel.value : '';
+  const l3 = document.getElementById('layer3Select').value;
+  let titleStr = l1 + (l2 ? ` - ${l2}` : '') + (l3 ? `（${l3}）` : '');
+  insertText(`【${titleStr}】\n`);
+}
+async function copyToClipboard() {
+  const editor = document.getElementById('editor');
+  if (!editor.value.trim()) return alert('編輯區沒有內容可以複製喔！');
+  try {
+    await navigator.clipboard.writeText(editor.value);
+    alert('✅ 內容已成功複製至剪貼簿！');
+  } catch (err) {
+    editor.select();
+    document.execCommand('copy');
+    alert('✅ 內容已成功複製！');
+  }
+}
+function clearEditor() {
+  if (confirm('確定要清空目前撰寫的所有內容嗎？')) document.getElementById('editor').value = '';
+}
+</script>
+</body>
+</html>
