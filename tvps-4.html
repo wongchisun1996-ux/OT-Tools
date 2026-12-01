@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TVPS-4 非動作視知覺測驗常模系統</title>
+<style>
+  :root {
+    --nav-bg: #1e293b;
+    --primary: #0284c7;
+    --primary-hover: #0369a1;
+    --bg: #f1f5f9;
+    --card: #ffffff;
+    --text: #1e293b;
+    --muted: #64748b;
+    --border: #e2e8f0;
+    --danger: #ef4444;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang HK", "Microsoft JhengHei", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .navbar {
+    background: var(--nav-bg);
+    color: white;
+    padding: 0 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    min-height: 56px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.15);
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .brand { font-size: 17px; font-weight: bold; color: #f8fafc; text-decoration: none; padding: 8px 0; }
+  .nav-links { display: flex; gap: 6px; overflow-x: auto; padding: 6px 0; }
+  .nav-links a {
+    color: #cbd5e1; text-decoration: none; font-size: 14px; font-weight: 500;
+    padding: 5px 11px; border-radius: 6px; white-space: nowrap; transition: 0.2s;
+  }
+  .nav-links a:hover, .nav-links a.active { background: rgba(255,255,255,0.15); color: #ffffff; }
+
+  .main-container {
+    max-width: 1050px;
+    width: 100%;
+    margin: 20px auto;
+    padding: 0 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+
+  .card {
+    background: var(--card);
+    border-radius: 12px;
+    padding: 20px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+    border: 1px solid var(--border);
+  }
+  .card h2 { margin: 0 0 14px 0; font-size: 18px; color: var(--primary); display: flex; align-items: center; gap: 8px; }
+
+  .date-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 14px;
+    align-items: end;
+  }
+  .form-group label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; color: #334155; }
+  .form-group input {
+    width: 100%; padding: 10px 12px; border: 1px solid #cbd5e1;
+    border-radius: 8px; font-size: 15px; outline: none; background: #fff;
+  }
+  .form-group input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(2,132,199,0.15); }
+
+  .age-badge {
+    background: #f0f9ff;
+    border: 1px solid #bae6fd;
+    border-radius: 8px;
+    padding: 10px 14px;
+    font-size: 14px;
+    color: #0369a1;
+    font-weight: bold;
+  }
+
+  .subtest-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 12px;
+  }
+  .subtest-item {
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+  }
+  .subtest-info strong { display: block; font-size: 14px; color: #1e293b; }
+  .subtest-info span { font-size: 12px; color: var(--muted); }
+  .subtest-item input {
+    width: 75px; padding: 8px; text-align: center; font-size: 16px; font-weight: bold;
+    border: 1px solid #cbd5e1; border-radius: 6px;
+  }
+
+  .btn {
+    padding: 12px 20px; border: none; border-radius: 8px;
+    font-size: 15px; font-weight: bold; cursor: pointer; transition: 0.15s;
+  }
+  .btn-primary { background: var(--primary); color: white; width: 100%; margin-top: 16px; }
+  .btn-primary:hover { background: var(--primary-hover); }
+  .btn-primary:disabled { background: #93c5fd; cursor: wait; }
+
+  /* 結果表格與摘要 */
+  #resultSection { display: none; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; margin-bottom: 16px; }
+  th, td { padding: 10px 12px; border-bottom: 1px solid var(--border); text-align: center; }
+  th { background: #f8fafc; color: #475569; font-weight: 600; }
+  td:first-child, th:first-child { text-align: left; }
+
+  .summary-box {
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    padding: 14px;
+    font-size: 14px;
+    line-height: 1.6;
+    white-space: pre-wrap;
+    margin-bottom: 12px;
+  }
+  .level-tag { padding: 3px 8px; border-radius: 6px; font-size: 12px; font-weight: bold; }
+  .lvl-above { background: #dcfce7; color: #15803d; }
+  .lvl-avg { background: #e0f2fe; color: #0369a1; }
+  .lvl-below { background: #fef3c7; color: #b45309; }
+  .lvl-poor { background: #fee2e2; color: #b91c1c; }
+</style>
+</head>
+<body>
+
+  <nav class="navbar">
+    <a href="index.html" class="brand">常模與臨床輔助系統</a>
+    <div class="nav-links">
+      <a href="index.html">首頁</a>
+      <a href="soap.html">SOAP 病歷庫</a>
+      <a href="bot2.html">BOT-2</a>
+      <a href="vmi6.html">VMI-6</a>
+      <a href="pdms2.html">PDMS-2</a>
+      <a href="bot3.html">BOT-3</a>
+      <a href="tvps4.html" class="active">TVPS-4</a>
+      <a href="mabc3.html">MABC-3</a>
+    </div>
+  </nav>
+
+  <div class="main-container">
+    <!-- 步驟一：日期與實足年齡計算 -->
+    <div class="card">
+      <h2>📅 1. 評估日期與實足年齡 (CA) 計算</h2>
+      <div class="date-grid">
+        <div class="form-group">
+          <label for="testDate">評估日期 (Test Date)</label>
+          <input type="date" id="testDate" onchange="calculateChronologicalAge()">
+        </div>
+        <div class="form-group">
+          <label for="birthDate">個案出生日期 (Birth Date)</label>
+          <input type="date" id="birthDate" onchange="calculateChronologicalAge()">
+        </div>
+        <div class="form-group">
+          <label>計算結果（自動對照常模年齡層）</label>
+          <div class="age-badge" id="caDisplay">請選擇評估與出生日期</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 步驟二：輸入 7 項原始分 -->
+    <div class="card">
+      <h2>👁️ 2. 輸入 TVPS-4 各分測驗原始分 (Raw Score, 0–18 分)</h2>
+      <div class="subtest-grid">
+        <div class="subtest-item">
+          <div class="subtest-info">
+            <strong>1. 視覺區辨 (DIS)</strong>
+            <span>Visual Discrimination</span>
+          </div>
+          <input type="number" id="raw_DIS" min="0" max="18" value="0">
+        </div>
+        <div class="subtest-item">
+          <div class="subtest-info">
+            <strong>2. 視覺記憶 (MEM)</strong>
+            <span>Visual Memory</span>
+          </div>
+          <input type="number" id="raw_MEM" min="0" max="18" value="0">
+        </div>
+        <div class="subtest-item">
+          <div class="subtest-info">
+            <strong>3. 空間關係 (SPA)</strong>
+            <span>Spatial Relationships</span>
+          </div>
+          <input type="number" id="raw_SPA" min="0" max="18" value="0">
+        </div>
+        <div class="subtest-item">
+          <div class="subtest-info">
+            <strong>4. 視覺恆常 (CON)</strong>
+            <span>Form Constancy</span>
+          </div>
+          <input type="number" id="raw_CON" min="0" max="18" value="0">
+        </div>
+        <div class="subtest-item">
+          <div class="subtest-info">
+            <strong>5. 視覺順序記憶 (SEQ)</strong>
+            <span>Sequential Memory</span>
+          </div>
+          <input type="number" id="raw_SEQ" min="0" max="18" value="0">
+        </div>
+        <div class="subtest-item">
+          <div class="subtest-info">
+            <strong>6. 視覺前景背景 (FGR)</strong>
+            <span>Figure-Ground</span>
+          </div>
+          <input type="number" id="raw_FGR" min="0" max="18" value="0">
+        </div>
+        <div class="subtest-item">
+          <div class="subtest-info">
+            <strong>7. 視覺完形 (CLO)</strong>
+            <span>Visual Closure</span>
+          </div>
+          <input type="number" id="raw_CLO" min="0" max="18" value="0">
+        </div>
+      </div>
+
+      <button class="btn btn-primary" id="calcBtn" onclick="queryTVPS4Norms()">🔍 查詢雲端常模並生成評估結果</button>
+      <p id="errorMsg" style="color:var(--danger); font-size:13px; text-align:center; margin-top:10px;"></p>
+    </div>
+
+    <!-- 步驟三：常模換算結果與報告生成 -->
+    <div class="card" id="resultSection">
+      <h2>📊 3. TVPS-4 常模對照結果（套用年齡層：<span id="matchedAgeLabel"></span>）</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>分測驗項目</th>
+            <th>原始分 (Raw)</th>
+            <th>量表分 (Scaled)</th>
+            <th>百分等級 (PR)</th>
+            <th>表現水平判定</th>
+          </tr>
+        </thead>
+        <tbody id="resultTableBody"></tbody>
+        <tfoot>
+          <tr style="background:#f0f9ff; font-weight:bold;">
+            <td>整體表現 (Overall Performance)</td>
+            <td>總和：<span id="sumScaledCell"></span></td>
+            <td>標準分：<span id="overallStdCell" style="color:#0284c7; font-size:16px;"></span></td>
+            <td>PR：<span id="overallPrCell"></span></td>
+            <td id="overallLevelCell"></td>
+          </tr>
+        </tfoot>
+      </table>
+
+      <h3 style="font-size:15px; margin:14px 0 8px 0;">📝 臨床病歷摘要（可直接貼入 SOAP 系統）：</h3>
+      <div class="summary-box" id="clinicalSummaryText"></div>
+      <button class="btn" style="background:#10b981; color:white; width:100%;" onclick="copyReport()">📋 一鍵複製 TVPS-4 評估摘要</button>
+    </div>
+  </div>
+
+<script>
+// 1. 登入守衛：未從首頁登入者自動導回首頁
+const SESSION_KEY = "ot_system_auth_session_v1";
+const rawSession = sessionStorage.getItem(SESSION_KEY);
+if (!rawSession) window.location.href = "index.html";
+const sessionData = JSON.parse(rawSession || "{}");
+if (!sessionData.user) window.location.href = "index.html";
+
+const GAS_API_URL = "https://script.google.com/macros/s/AKfycbwhfwdgLgn52KR9NozwyDYKW9kwt9igAa5ub8x3NVCpAfkhqH2GZxoVbTwdIDHNkRAA/exec";
+
+let currentCA = null;
+
+// 預設評估日期為今天
+window.addEventListener("DOMContentLoaded", () => {
+  const today = new Date().toISOString().split("T")[0];
+  document.getElementById("testDate").value = today;
+});
+
+// 標準心理計量實足年齡計算（年、月、日相減，不足借 30 天與 12 個月，不四捨五入進位月數）
+function calculateChronologicalAge() {
+  const testStr = document.getElementById("testDate").value;
+  const birthStr = document.getElementById("birthDate").value;
+  const display = document.getElementById("caDisplay");
+
+  if (!testStr || !birthStr) {
+    currentCA = null;
+    display.textContent = "請選擇評估與出生日期";
+    return;
+  }
+
+  const tParts = testStr.split("-").map(Number);
+  const bParts = birthStr.split("-").map(Number);
+
+  let y = tParts[0] - bParts[0];
+  let m = tParts[1] - bParts[1];
+  let d = tParts[2] - bParts[2];
+
+  if (d < 0) {
+    d += 30;
+    m -= 1;
+  }
+  if (m < 0) {
+    m += 12;
+    y -= 1;
+  }
+
+  if (y < 0) {
+    currentCA = null;
+    display.textContent = "❌ 評估日期不可早於出生日期";
+    return;
+  }
+
+  const totalMonths = y * 12 + m;
+  currentCA = { years: y, months: m, days: d, totalMonths };
+  display.textContent = `實足年齡：${y} 歲 ${m} 個月 ${d} 天（總計 ${totalMonths} 個月）`;
+}
+
+function callGAS(payload) {
+  return new Promise((resolve, reject) => {
+    const callbackName = "gas_cb_" + Date.now() + "_" + Math.floor(Math.random() * 10000);
+    const params = new URLSearchParams();
+    params.append("callback", callbackName);
+    for (const key in payload) params.append(key, payload[key]);
+
+    const script = document.createElement("script");
+    const timer = setTimeout(() => { cleanup(); reject(new Error("查詢逾時，請檢查網路狀態")); }, 15000);
+    function cleanup() { clearTimeout(timer); delete window[callbackName]; if (script.parentNode) script.parentNode.removeChild(script); }
+    window[callbackName] = (data) => { cleanup(); resolve(data); };
+    script.onerror = () => { cleanup(); reject(new Error("無法連線至 Google Apps Script")); };
+    script.src = `${GAS_API_URL}?${params.toString()}`;
+    document.body.appendChild(script);
+  });
+}
+
+function getScaledLevel(sc) {
+  if (sc >= 13) return { label: "高於平均", cls: "lvl-above" };
+  if (sc >= 8) return { label: "平均範圍", cls: "lvl-avg" };
+  if (sc >= 6) return { label: "低於平均", cls: "lvl-below" };
+  return { label: "顯著困難", cls: "lvl-poor" };
+}
+
+function getStandardLevel(std) {
+  const n = parseInt(std, 10);
+  if (isNaN(n)) return { label: "-", cls: "lvl-avg" };
+  if (n >= 115) return { label: "高於平均", cls: "lvl-above" };
+  if (n >= 85) return { label: "平均範圍", cls: "lvl-avg" };
+  if (n >= 70) return { label: "低於平均 (邊緣)", cls: "lvl-below" };
+  return { label: "臨床顯著困難", cls: "lvl-poor" };
+}
+
+async function queryTVPS4Norms() {
+  const errEl = document.getElementById("errorMsg");
+  errEl.textContent = "";
+
+  if (!currentCA) {
+    errEl.textContent = "❌ 請先完整輸入「評估日期」與「出生日期」！";
+    return;
+  }
+
+  const codes = ["DIS", "MEM", "SPA", "CON", "SEQ", "FGR", "CLO"];
+  const payload = { action: "calcTVPS4", totalMonths: currentCA.totalMonths };
+
+  for (const c of codes) {
+    const val = parseInt(document.getElementById("raw_" + c).value, 10);
+    if (isNaN(val) || val < 0 || val > 18) {
+      errEl.textContent = `❌ ${c} 原始分必須介於 0 至 18 分之間`;
+      return;
+    }
+    payload[c] = val;
+  }
+
+  const btn = document.getElementById("calcBtn");
+  btn.disabled = true;
+  btn.textContent = "正在從 Google 試算表查詢常模...";
+
+  try {
+    const res = await callGAS(payload);
+    if (res.status !== "success") {
+      errEl.textContent = "❌ " + res.message;
+      return;
+    }
+
+    renderResult(res);
+  } catch (e) {
+    errEl.textContent = "❌ " + e.message;
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "🔍 查詢雲端常模並生成評估結果";
+  }
+}
+
+function renderResult(res) {
+  document.getElementById("resultSection").style.display = "block";
+  document.getElementById("matchedAgeLabel").textContent = res.ageGroup;
+
+  const names = {
+    DIS: "視覺區辨 (DIS)",
+    MEM: "視覺記憶 (MEM)",
+    SPA: "空間關係 (SPA)",
+    CON: "視覺恆常 (CON)",
+    SEQ: "視覺順序記憶 (SEQ)",
+    FGR: "視覺前景背景 (FGR)",
+    CLO: "視覺完形 (CLO)"
+  };
+
+  const tbody = document.getElementById("resultTableBody");
+  tbody.innerHTML = "";
+
+  const weakItems = [];
+  const avgOrAboveItems = [];
+
+  Object.keys(names).forEach(code => {
+    const item = res.subtests[code];
+    const lvl = getScaledLevel(item.scaled);
+    if (item.scaled < 8) weakItems.push(`${names[code]}（量表分 ${item.scaled}，PR ${item.percentile}）`);
+    else avgOrAboveItems.push(names[code]);
+
+    const tr = document.createElement("tr");
+    tr.innerHTML = `
+      <td><strong>${names[code]}</strong></td>
+      <td>${item.raw} / 18</td>
+      <td><strong>${item.scaled}</strong></td>
+      <td>${item.percentile}</td>
+      <td><span class="level-tag ${lvl.cls}">${lvl.label}</span></td>
+    `;
+    tbody.appendChild(tr);
+  });
+
+  document.getElementById("sumScaledCell").textContent = res.sumScaled;
+  document.getElementById("overallStdCell").textContent = res.overallStandard;
+  document.getElementById("overallPrCell").textContent = res.overallPercentile;
+
+  const stdLvl = getStandardLevel(res.overallStandard);
+  document.getElementById("overallLevelCell").innerHTML = `<span class="level-tag ${stdLvl.cls}">${stdLvl.label}</span>`;
+
+  // 自動組裝專業臨床評估摘要
+  let summary = `【非動作視知覺測驗第四版 (TVPS-4)】\n`;
+  summary += `個案實足年齡 ${currentCA.years} 歲 ${currentCA.months} 個月，對照常模年齡組（${res.ageGroup}），其整體視知覺標準分數為 ${res.overallStandard} 分（百分等級 PR ${res.overallPercentile}），整體表現屬「${stdLvl.label}」。\n`;
+  if (weakItems.length > 0) {
+    summary += `• 較弱分項（低於平均範圍）：${weakItems.join("、")}。\n`;
+  }
+  if (avgOrAboveItems.length > 0) {
+    summary += `• 達標分項（平均或以上）：${avgOrAboveItems.join("、")}。`;
+  }
+
+  document.getElementById("clinicalSummaryText").textContent = summary;
+  document.getElementById("resultSection").scrollIntoView({ behavior: "smooth" });
+}
+
+async function copyReport() {
+  const text = document.getElementById("clinicalSummaryText").textContent;
+  try {
+    await navigator.clipboard.writeText(text);
+    alert("✅ 已複製 TVPS-4 評估摘要！可直接貼入 SOAP 病歷庫。");
+  } catch (e) {
+    alert("複製失敗，請手動選取文字複製。");
+  }
+}
+</script>
+</body>
+</html>
