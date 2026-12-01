@@ -28,6 +28,7 @@
     flex-direction: column;
   }
 
+  /* 頂部共用導航列 */
   .navbar {
     background: var(--nav-bg);
     color: white;
@@ -78,6 +79,7 @@
   }
   .card-header h2 { margin: 0; font-size: 18px; color: var(--primary); }
 
+  /* 年齡設定區 */
   .age-grid {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
@@ -106,6 +108,7 @@
     align-items: center;
   }
 
+  /* 3項測驗輸入卡片 */
   .subtest-grid {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
@@ -169,7 +172,7 @@
   .kpi-box .kpi-sub { font-size: 12px; color: #475569; margin-top: 4px; }
 
   .table-wrap { overflow-x: auto; }
-  table { width: 100%; border-collapse: collapse; font-size: 14px; margin-bottom: 18px; min-width: 560px; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; margin-bottom: 18px; min-width: 600px; }
   th, td { padding: 11px 12px; border-bottom: 1px solid var(--border); text-align: center; }
   th { background: #f1f5f9; color: #334155; font-weight: 700; }
   td:first-child, th:first-child { text-align: left; }
@@ -214,7 +217,7 @@
     <div class="card">
       <div class="card-header">
         <h2>📅 1. 實足年齡 (CA) 與常模年齡組對照</h2>
-        <span style="font-size:12px; color:var(--muted);">支援 2歲0個月 起（幼兒版 / 完整版通用）</span>
+        <span style="font-size:12px; color:var(--muted);">支援 3歲0個月 至 17歲11個月（36–215 個月）</span>
       </div>
       <div class="age-grid">
         <div class="form-group">
@@ -226,12 +229,12 @@
           <input type="date" id="birthDate" onchange="calculateChronologicalAge()">
         </div>
         <div class="form-group">
-          <label for="manualMonthInput">或直接輸入總月數（例如 65 代表 5歲5月）</label>
-          <input type="number" id="manualMonthInput" min="24" max="1199" placeholder="輸入總月數..." oninput="onManualMonthInput()">
+          <label for="manualAgeSelect">或直接指定常模年齡組</label>
+          <select id="manualAgeSelect" onchange="onManualAgeSelect()"></select>
         </div>
         <div class="form-group">
           <label>目前套用年齡參數</label>
-          <div class="age-status-box" id="caDisplay">請選擇出生日期或輸入總月數</div>
+          <div class="age-status-box" id="caDisplay">請選擇出生日期或指定年齡組</div>
         </div>
       </div>
     </div>
@@ -239,7 +242,7 @@
     <!-- 步驟二：輸入 3 項原始分 -->
     <div class="card">
       <div class="card-header">
-        <h2>✏️ 2. 輸入 VMI-6 各測驗原始分 (Raw Score, 0–30 分)</h2>
+        <h2>✏️ 2. 輸入 VMI-6 各測驗原始分 (Raw Score, 0–27 分)</h2>
         <button class="btn" style="padding:6px 12px; font-size:13px; background:#f1f5f9; color:#475569;" onclick="resetAllScores()">↺ 全部歸零</button>
       </div>
 
@@ -287,6 +290,7 @@
               <th>標準分 (Standard)</th>
               <th>量表分 (Scaled)</th>
               <th>百分等級 (PR)</th>
+              <th>年齡當量 (AE)</th>
               <th>表現水平判定</th>
             </tr>
           </thead>
@@ -311,14 +315,46 @@ if (!rawSession) window.location.href = "index.html";
 const sessionData = JSON.parse(rawSession || "{}");
 if (!sessionData.user) window.location.href = "index.html";
 
-// 2. 請將下方網址替換為你的「VMI-6 常模數據庫」Apps Script 部署網址
-const GAS_API_URL = "請貼上你的_VMI6_APPS_SCRIPT_部署網址";
+// 2. 已綁定你的 VMI-6 雲端資料庫 Apps Script 網址
+const GAS_API_URL = "https://script.google.com/macros/s/AKfycbyCNsPsowgdRFiNzZri-LJGQs8U6230GT7oyDvTi8GPiSI0hHSXLWrnn_e7ywLEXoYFPQ/exec";
 
 const TESTS = [
   { code: "VMI", zh: "1. 視覺動作統整 (VMI)", en: "Visual-Motor Integration (仿畫幾何圖形)" },
   { code: "VP", zh: "2. 視覺知覺測驗 (VP)", en: "Visual Perception (純視覺辨識配對)" },
   { code: "MC", zh: "3. 動作協調測驗 (MC)", en: "Motor Coordination (軌跡內運筆連線)" }
 ];
+
+// 內建標準年齡當量表 (VMI6_AgeEquiv 原始分 0-27 對照)
+const AGE_EQUIVALENTS = {
+  0:  { VMI: "<2-0", VP: "<3-0", MC: "<3-0" },
+  1:  { VMI: "2-0",  VP: "<3-0", MC: "<3-0" },
+  2:  { VMI: "2-6",  VP: "<3-0", MC: "<3-0" },
+  3:  { VMI: "2-9",  VP: "<3-0", MC: "<3-0" },
+  4:  { VMI: "2-11", VP: "<3-0", MC: "<3-0" },
+  5:  { VMI: "3-1",  VP: "<3-0", MC: "<3-0" },
+  6:  { VMI: "3-6",  VP: "<3-0", MC: "<3-0" },
+  7:  { VMI: "3-10", VP: "3-0",  MC: "3-1" },
+  8:  { VMI: "4-2",  VP: "3-5",  MC: "3-5" },
+  9:  { VMI: "4-6",  VP: "3-9",  MC: "3-9" },
+  10: { VMI: "4-10", VP: "4-0",  MC: "4-1" },
+  11: { VMI: "5-2",  VP: "4-5",  MC: "4-6" },
+  12: { VMI: "5-6",  VP: "4-9",  MC: "4-10" },
+  13: { VMI: "5-10", VP: "5-1",  MC: "5-2" },
+  14: { VMI: "6-2",  VP: "5-7",  MC: "5-7" },
+  15: { VMI: "6-6",  VP: "6-1",  MC: "6-0" },
+  16: { VMI: "7-0",  VP: "6-6",  MC: "6-4" },
+  17: { VMI: "7-6",  VP: "7-0",  MC: "6-9" },
+  18: { VMI: "8-1",  VP: "7-8",  MC: "7-3" },
+  19: { VMI: "8-9",  VP: "8-3",  MC: "7-11" },
+  20: { VMI: "9-6",  VP: "8-11", MC: "8-6" },
+  21: { VMI: "10-3", VP: "9-8",  MC: "9-2" },
+  22: { VMI: "11-3", VP: "10-6", MC: "10-0" },
+  23: { VMI: "12-3", VP: "11-9", MC: "11-2" },
+  24: { VMI: "14-0", VP: "12-11",MC: "12-9" },
+  25: { VMI: ">14-0",VP: "14-2", MC: "15-6" },
+  26: { VMI: ">14-0",VP: ">14-2",MC: ">15-6" },
+  27: { VMI: ">14-0",VP: ">14-2",MC: ">15-6" }
+};
 
 let activeAgeState = null;
 let lastSummaryPlain = "";
@@ -327,8 +363,21 @@ let lastSummaryDetailed = "";
 window.addEventListener("DOMContentLoaded", () => {
   const today = new Date().toISOString().split("T")[0];
   document.getElementById("testDate").value = today;
+  populateAgeDropdown();
   renderSubtestInputs();
 });
+
+// 自動產生 36-37 月至 214-215 月共 90 個常模區間選項
+function populateAgeDropdown() {
+  const sel = document.getElementById("manualAgeSelect");
+  let html = `<option value="">-- 依上方日期自動計算 --</option>`;
+  for (let m = 36; m <= 214; m += 2) {
+    const y1 = Math.floor(m / 12), m1 = m % 12;
+    const y2 = Math.floor((m + 1) / 12), m2 = (m + 1) % 12;
+    html += `<option value="${m}">${y1}歲${m1}個月 - ${y2}歲${m2}個月 (${m}-${m+1}月)</option>`;
+  }
+  sel.innerHTML = html;
+}
 
 function renderSubtestInputs() {
   const container = document.getElementById("subtestInputsContainer");
@@ -340,7 +389,7 @@ function renderSubtestInputs() {
       </div>
       <div class="stepper">
         <button type="button" class="step-btn" onclick="stepScore('${t.code}', -1)">−</button>
-        <input type="number" id="raw_${t.code}" min="0" max="30" value="0" onfocus="this.select()">
+        <input type="number" id="raw_${t.code}" min="0" max="27" value="0" onfocus="this.select()">
         <button type="button" class="step-btn" onclick="stepScore('${t.code}', 1)">+</button>
       </div>
     </div>
@@ -351,7 +400,7 @@ function stepScore(code, delta) {
   const input = document.getElementById("raw_" + code);
   let val = parseInt(input.value, 10);
   if (isNaN(val)) val = 0;
-  val = Math.max(0, Math.min(30, val + delta));
+  val = Math.max(0, Math.min(27, val + delta));
   input.value = val;
 }
 
@@ -361,14 +410,14 @@ function resetAllScores() {
 }
 
 function calculateChronologicalAge() {
-  document.getElementById("manualMonthInput").value = "";
+  document.getElementById("manualAgeSelect").value = "";
   const testStr = document.getElementById("testDate").value;
   const birthStr = document.getElementById("birthDate").value;
   const display = document.getElementById("caDisplay");
 
   if (!testStr || !birthStr) {
     activeAgeState = null;
-    display.textContent = "請選擇出生日期或輸入總月數";
+    display.textContent = "請選擇出生日期或指定年齡組";
     return;
   }
 
@@ -397,30 +446,25 @@ function calculateChronologicalAge() {
   display.textContent = `實足年齡：${y} 歲 ${m} 個月 ${d} 天（${totalMonths} 個月）`;
 }
 
-function onManualMonthInput() {
-  const val = parseInt(document.getElementById("manualMonthInput").value, 10);
+function onManualAgeSelect() {
+  const sel = document.getElementById("manualAgeSelect");
   const display = document.getElementById("caDisplay");
-  if (isNaN(val) || val < 24) {
-    activeAgeState = null;
-    display.textContent = "請輸入 24 以上的總月數";
+  if (!sel.value) {
+    calculateChronologicalAge();
     return;
   }
-  const y = Math.floor(val / 12);
-  const m = val % 12;
+  const totalMonths = parseInt(sel.value, 10);
+  const optText = sel.options[sel.selectedIndex].text;
   activeAgeState = {
-    totalMonths: val,
-    label: `${y} 歲 ${m} 個月（${val} 個月）`,
+    totalMonths,
+    label: optText,
     isManual: true
   };
-  display.textContent = `手動指定：${y} 歲 ${m} 個月（總計 ${val} 個月）`;
+  display.textContent = `手動指定：${optText}`;
 }
 
 function callGAS(payload) {
   return new Promise((resolve, reject) => {
-    if (!GAS_API_URL.startsWith("http")) {
-      reject(new Error("尚未設定 VMI-6 的 Google Apps Script 網址"));
-      return;
-    }
     const callbackName = "gas_cb_" + Date.now() + "_" + Math.floor(Math.random() * 10000);
     const params = new URLSearchParams();
     params.append("callback", callbackName);
@@ -436,13 +480,15 @@ function callGAS(payload) {
   });
 }
 
-function getStandardLevel(std) {
+// VMI-6 成就水準分級（甚優 ≥133、優 118-132、普通 87-117、弱 68-86、甚弱 <68）
+function getVMI6AchievementLevel(std) {
   const n = parseInt(std, 10);
   if (isNaN(n)) return { label: "-", cls: "lvl-avg" };
-  if (n >= 115) return { label: "高於平均", cls: "lvl-above" };
-  if (n >= 85) return { label: "平均範圍", cls: "lvl-avg" };
-  if (n >= 70) return { label: "低於平均 (邊緣)", cls: "lvl-below" };
-  return { label: "臨床顯著困難", cls: "lvl-poor" };
+  if (n >= 133) return { label: "甚優 (Very High)", cls: "lvl-above" };
+  if (n >= 118) return { label: "優 (High)", cls: "lvl-above" };
+  if (n >= 87)  return { label: "普通 (Average)", cls: "lvl-avg" };
+  if (n >= 68)  return { label: "弱 (Low)", cls: "lvl-below" };
+  return { label: "甚弱 (Very Low)", cls: "lvl-poor" };
 }
 
 async function queryVMI6Norms() {
@@ -450,7 +496,12 @@ async function queryVMI6Norms() {
   errEl.textContent = "";
 
   if (!activeAgeState) {
-    errEl.textContent = "❌ 請先輸入「出生日期」或「總月數」！";
+    errEl.textContent = "❌ 請先輸入「出生日期」或從下拉選單指定常模年齡組！";
+    return;
+  }
+
+  if (activeAgeState.totalMonths < 36 || activeAgeState.totalMonths > 215) {
+    errEl.textContent = "❌ 目前常模資料庫支援 3歲0個月 至 17歲11個月（36–215 個月）";
     return;
   }
 
@@ -458,8 +509,8 @@ async function queryVMI6Norms() {
 
   for (const t of TESTS) {
     const val = parseInt(document.getElementById("raw_" + t.code).value, 10);
-    if (isNaN(val) || val < 0 || val > 30) {
-      errEl.textContent = `❌ ${t.zh} 原始分必須介於 0 至 30 分之間`;
+    if (isNaN(val) || val < 0 || val > 27) {
+      errEl.textContent = `❌ ${t.zh} 原始分必須介於 0 至 27 分之間`;
       return;
     }
     payload[t.code] = val;
@@ -494,40 +545,42 @@ function renderResult(res) {
 
   TESTS.forEach(t => {
     const item = res.results[t.code];
-    const lvl = getStandardLevel(item.standard);
+    const lvl = getVMI6AchievementLevel(item.standard);
+    const ae = (AGE_EQUIVALENTS[item.raw] && AGE_EQUIVALENTS[item.raw][t.code]) ? AGE_EQUIVALENTS[item.raw][t.code] : "-";
 
     document.getElementById("kpi_" + t.code).textContent = item.standard;
     document.getElementById("kpiSub_" + t.code).innerHTML = `PR ${item.percentile}｜<span class="level-tag ${lvl.cls}">${lvl.label}</span>`;
 
-    detailLines.push(`  - ${t.zh}：原始分 ${item.raw}/30｜標準分 ${item.standard}｜量表分 ${item.scaled}｜PR ${item.percentile}（${lvl.label}）`);
+    detailLines.push(`  - ${t.zh}：原始分 ${item.raw}/27｜標準分 ${item.standard}｜量表分 ${item.scaled}｜PR ${item.percentile}｜年齡當量 ${ae}（${lvl.label}）`);
 
     const tr = document.createElement("tr");
     tr.innerHTML = `
       <td><strong>${t.zh}</strong></td>
-      <td>${item.raw} / 30</td>
+      <td>${item.raw} / 27</td>
       <td><strong style="font-size:15px;">${item.standard}</strong></td>
       <td>${item.scaled}</td>
       <td>${item.percentile}</td>
+      <td>${ae}</td>
       <td><span class="level-tag ${lvl.cls}">${lvl.label}</span></td>
     `;
     tbody.appendChild(tr);
   });
 
-  // 臨床差異分析（VMI vs VP vs MC）
+  // 臨床差異分析（VMI vs VP vs MC，以 87 分為普通下限）
   const vmiStd = parseInt(res.results.VMI.standard, 10);
   const vpStd = parseInt(res.results.VP.standard, 10);
   const mcStd = parseInt(res.results.MC.standard, 10);
 
   let clinicalNote = "";
   if (!isNaN(vmiStd) && !isNaN(vpStd) && !isNaN(mcStd)) {
-    if (vmiStd < 85 && vpStd >= 85 && mcStd >= 85) {
-      clinicalNote = "臨床分析顯示個案單純視覺辨識（VP）與手部運筆控制（MC）皆達平均水平，但兩者整合輸出（VMI）偏弱，提示核心困難在於「視覺－動作整合協調能力」。";
-    } else if (vpStd < 85 && mcStd >= 85) {
+    if (vmiStd < 87 && vpStd >= 87 && mcStd >= 87) {
+      clinicalNote = "臨床分析顯示個案單純視覺辨識（VP）與手部運筆控制（MC）皆達普通水平，但兩者整合輸出（VMI）偏弱，提示核心困難在於「視覺－動作整合協調能力」。";
+    } else if (vpStd < 87 && mcStd >= 87) {
       clinicalNote = "臨床分析顯示個案視覺知覺辨識（VP）相對較弱，可能連帶影響圖形仿畫的空間結構判斷。";
-    } else if (mcStd < 85 && vpStd >= 85) {
-      clinicalNote = "臨床分析顯示個案視覺知覺（VP）正常，但精細動作協調與運筆控制（MC）較弱，提示動作執行層面為主要限制因素。";
-    } else if (vmiStd >= 85 && vpStd >= 85 && mcStd >= 85) {
-      clinicalNote = "整體視覺動作統整、視覺知覺辨識及手部動作協調三項能力均達同齡平均或以上水平。";
+    } else if (mcStd < 87 && vpStd >= 87) {
+      clinicalNote = "臨床分析顯示個案視覺知覺（VP）達標，但精細動作協調與運筆控制（MC）較弱，提示動作執行層面為主要限制因素。";
+    } else if (vmiStd >= 87 && vpStd >= 87 && mcStd >= 87) {
+      clinicalNote = "整體視覺動作統整、視覺知覺辨識及手部動作協調三項能力均達同齡普通或以上水平。";
     }
   }
 
@@ -535,15 +588,15 @@ function renderResult(res) {
     ? `對照常模年齡組（${res.ageGroup}）`
     : `個案實足年齡 ${activeAgeState.label}，對照常模年齡組（${res.ageGroup}）`;
 
-  const vmiLvl = getStandardLevel(vmiStd).label;
-  const vpLvl = getStandardLevel(vpStd).label;
-  const mcLvl = getStandardLevel(mcStd).label;
+  const vmiLvl = getVMI6AchievementLevel(vmiStd).label;
+  const vpLvl = getVMI6AchievementLevel(vpStd).label;
+  const mcLvl = getVMI6AchievementLevel(mcStd).label;
 
   let plain = `【Beery-Buktenica 視覺動作統整發展測驗第六版 (Beery VMI-6)】\n`;
   plain += `${ageDesc}，各項表現如下：\n`;
-  plain += `• 視覺動作統整 (VMI)：標準分 ${res.results.VMI.standard}（PR ${res.results.VMI.percentile}），屬「${vmiLvl}」。\n`;
-  plain += `• 視覺知覺測驗 (VP)：標準分 ${res.results.VP.standard}（PR ${res.results.VP.percentile}），屬「${vpLvl}」。\n`;
-  plain += `• 動作協調測驗 (MC)：標準分 ${res.results.MC.standard}（PR ${res.results.MC.percentile}），屬「${mcLvl}」。`;
+  plain += `• 視覺動作統整 (VMI)：標準分 ${res.results.VMI.standard}（PR ${res.results.VMI.percentile}），成就水準屬「${vmiLvl}」。\n`;
+  plain += `• 視覺知覺測驗 (VP)：標準分 ${res.results.VP.standard}（PR ${res.results.VP.percentile}），成就水準屬「${vpLvl}」。\n`;
+  plain += `• 動作協調測驗 (MC)：標準分 ${res.results.MC.standard}（PR ${res.results.MC.percentile}），成就水準屬「${mcLvl}」。`;
   if (clinicalNote) plain += `\n• 評估分析：${clinicalNote}`;
 
   lastSummaryPlain = plain;
