@@ -421,9 +421,9 @@
       <a href="bot2.html">BOT-2</a>
       <a href="vmi6.html">VMI-6</a>
       <a href="pdms2.html">PDMS-2</a>
-      <a href="bot3.html" class="active">BOT-3</a>
+      <a href="bot3.html">BOT-3</a>
       <a href="tvps4.html">TVPS-4</a>
-      <a href="mabc3.html">MABC-3</a>
+      <a href="mabc3.html" class="active">MABC-3</a>
     </div>
   </nav>
 
@@ -441,8 +441,8 @@
 
       <div class="api-config-drawer" id="apiConfigDrawer">
         <label for="gasUrl" style="font-size:13px; font-weight:700; color:#334155;">MABC-3 常模 GAS 網址：</label>
-        <input type="text" id="gasUrl" placeholder="貼上 MABC3_Master_Norms 的 Google Apps Script /exec 網址...">
-        <button type="button" class="btn btn-sm btn-primary" style="flex:0; min-width:auto;" onclick="saveAndFetchNorms()">☁️ 同步常模</button>
+        <input type="text" id="gasUrl" value="https://script.google.com/macros/s/AKfycbzvhLeI63lylHq_gUWFVfLZfQXnu81niWVNVeRLj-m_znKWfy3K7ddR43aE3D8mpdaU/exec" placeholder="貼上 MABC3_Master_Norms 的 Google Apps Script /exec 網址...">
+        <button type="button" class="btn btn-sm btn-primary" style="flex:0; min-width:auto;" onclick="saveAndFetchNorms(false, true)">☁️ 同步常模</button>
         <button type="button" class="btn btn-sm btn-ghost" onclick="loadDemoNorms()">⚡ 載入示範常模 (Demo)</button>
       </div>
 
@@ -902,8 +902,9 @@ const NON_MOTOR_ITEMS = [
   "14. 缺乏組織條理 (Disorganised)"
 ];
 
-// 3. 全域狀態與快取
-const NORM_CACHE_KEY = "mabc3_unisex_norms_cache_v1";
+// 3. 全域狀態與預設 GAS 端點
+const DEFAULT_GAS_URL = "https://script.google.com/macros/s/AKfycbzvhLeI63lylHq_gUWFVfLZfQXnu81niWVNVeRLj-m_znKWfy3K7ddR43aE3D8mpdaU/exec";
+const NORM_CACHE_KEY = "mabc3_unisex_norms_cache_v2";
 const GAS_URL_KEY = "MABC3_GAS_URL";
 
 let normDB = {
@@ -955,21 +956,19 @@ function toggleSingleQualDrawer(key) {
   document.getElementById("drawer_" + key).classList.toggle("open");
 }
 
-// 4. 常模預載與 GAS 連線
+// 4. 常模預載與 GAS 連線（自動綁定預設 GAS 網址）
 async function preloadMABC3Norms() {
   const badge = document.getElementById("cacheStatusBadge");
-  const savedUrl = localStorage.getItem(GAS_URL_KEY);
-  if (savedUrl) document.getElementById("gasUrl").value = savedUrl;
+  const savedUrl = localStorage.getItem(GAS_URL_KEY) || DEFAULT_GAS_URL;
+  document.getElementById("gasUrl").value = savedUrl;
 
   const cached = sessionStorage.getItem(NORM_CACHE_KEY);
   if (cached) {
     try {
       const parsed = JSON.parse(cached);
-      if (parsed && parsed.loaded) {
+      if (parsed && parsed.loaded && parsed.source === "GAS") {
         normDB = parsed;
-        badge.textContent = normDB.source === "DEMO"
-          ? "⚡ 示範常模已就緒 (Demo)"
-          : "⚡ 統一常模已就緒（極速模式）";
+        badge.textContent = "⚡ 統一常模已就緒（極速快取）";
         badge.classList.add("ready");
         recalculateLive();
         return;
@@ -977,66 +976,88 @@ async function preloadMABC3Norms() {
     } catch (e) {}
   }
 
-  if (savedUrl) {
-    saveAndFetchNorms(true);
-  }
+  saveAndFetchNorms(true, false);
 }
 
-function saveAndFetchNorms(silent = false) {
-  const url = document.getElementById("gasUrl").value.trim();
-  if (!url) {
-    if (!silent) alert("請先貼上 MABC3_Master_Norms 的 Google Apps Script Web App 網址！");
-    return;
-  }
+function normalizeGasPayload(json) {
+  const payload = json.data ? json.data : json;
+
+  const ageGroups = (payload.ageGroups || []).map(r =>
+    Array.isArray(r) ? r : [r.age_group, r.band_code, Number(r.min_months), Number(r.max_months)]
+  );
+
+  const taskNorms = (payload.taskNorms || []).map(r =>
+    Array.isArray(r)
+      ? [r[0], r[1] || "ALL", r[1], Number(r[2]), Number(r[3]), Number(r[4])]
+      : [r.age_group, r.band_code, r.code, Number(r.min_val), Number(r.max_val), Number(r.score)]
+  );
+
+  const domainNorms = (payload.domainNorms || []).map(r =>
+    Array.isArray(r)
+      ? [r[0], r[0], r[1], Number(r[2]), Number(r[3]), String(r[4])]
+      : [r.age_group, r.band_code, r.code, Number(r.sum_score), Number(r.t_score), String(r.percentile)]
+  );
+
+  const tmsNorms = (payload.tmsNorms || []).map(r =>
+    Array.isArray(r)
+      ? [r[0], r[0], "TMS", Number(r[2]), Number(r[3]), String(r[4])]
+      : [r.age_group, r.band_code, "TMS", Number(r.sum_score), Number(r.t_score), String(r.percentile)]
+  );
+
+  const ciTable = (payload.ciTable || []).map(r =>
+    Array.isArray(r)
+      ? [r[0], r[0], String(r[1]), r[2], Number(r[3])]
+      : [r.age_group, r.band_code, String(r.ci_level), r.code, Number(r.plus_minus)]
+  );
+
+  return {
+    loaded: true,
+    source: "GAS",
+    ageGroups,
+    taskNorms,
+    domainNorms,
+    tmsNorms,
+    ciTable
+  };
+}
+
+async function saveAndFetchNorms(silent = false, forceRefresh = false) {
+  const urlInput = document.getElementById("gasUrl").value.trim();
+  const url = urlInput || DEFAULT_GAS_URL;
+  document.getElementById("gasUrl").value = url;
   localStorage.setItem(GAS_URL_KEY, url);
+
   const badge = document.getElementById("cacheStatusBadge");
   badge.classList.remove("ready");
   badge.textContent = "⏳ 正在同步雲端常模...";
 
-  const cbName = "mabc3Callback_" + Date.now();
-  const script = document.createElement("script");
   const sep = url.includes("?") ? "&" : "?";
-  script.src = `${url}${sep}action=getAllNorms&callback=${cbName}`;
+  const reqUrl = `${url}${sep}action=getAllNorms${forceRefresh ? "&_t=" + Date.now() : ""}`;
 
-  const timer = setTimeout(() => {
-    cleanup();
-    badge.textContent = "⚠️ 連線逾時，可先載入示範常模";
-  }, 12000);
-
-  function cleanup() {
+  try {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 15000);
+    const res = await fetch(reqUrl, { signal: controller.signal });
     clearTimeout(timer);
-    delete window[cbName];
-    if (script.parentNode) script.parentNode.removeChild(script);
-  }
 
-  window[cbName] = (data) => {
-    cleanup();
-    if (data && data.status === "success") {
-      normDB = {
-        loaded: true,
-        source: "GAS",
-        ageGroups: data.ageGroups || [],
-        taskNorms: data.taskNorms || [],
-        domainNorms: data.domainNorms || [],
-        tmsNorms: data.tmsNorms || [],
-        ciTable: data.ciTable || []
-      };
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    const json = await res.json();
+
+    if (json && json.status === "success") {
+      normDB = normalizeGasPayload(json);
       try { sessionStorage.setItem(NORM_CACHE_KEY, JSON.stringify(normDB)); } catch (e) {}
-      badge.textContent = "⚡ 統一常模已就緒（極速模式）";
+      badge.textContent = `⚡ 統一常模已就緒（${normDB.taskNorms.length} 筆常模）`;
       badge.classList.add("ready");
       if (activeAgeState) calculateChronologicalAge();
       recalculateLive();
     } else {
       badge.textContent = "⚠️ 載入失敗，請檢查部署權限";
+      if (!silent) alert("常模回傳異常：" + (json?.message || "未知錯誤"));
     }
-  };
-
-  script.onerror = () => {
-    cleanup();
-    badge.textContent = "⚠️ 無法連線至常模網址";
-  };
-
-  document.body.appendChild(script);
+  } catch (err) {
+    badge.textContent = "⚠️ 雲端連線異常，可先用示範常模";
+    if (!silent) alert("無法連線至 MABC-3 GAS 資料庫，請確認網路或部署權限。");
+  }
 }
 
 function loadDemoNorms() {
@@ -1050,35 +1071,43 @@ function loadDemoNorms() {
       ["12:0-25:11", "AB3", 144, 311]
     ],
     taskNorms: [
-      ["ALL", "MD1", 0, 0, 14], ["ALL", "MD1", 1, 2, 11], ["ALL", "MD1", 3, 5, 8], ["ALL", "MD1", 6, 99, 5],
-      ["ALL", "MD1_TIME", 0, 20, 13], ["ALL", "MD1_TIME", 20.01, 35, 10], ["ALL", "MD1_TIME", 35.01, 999, 7],
-      ["ALL", "MD2", 0, 18, 13], ["ALL", "MD2", 18.01, 25, 10], ["ALL", "MD2", 25.01, 35, 7], ["ALL", "MD2", 35.01, 999, 4],
-      ["ALL", "MD3", 0, 22, 13], ["ALL", "MD3", 22.01, 32, 10], ["ALL", "MD3", 32.01, 45, 7], ["ALL", "MD3", 45.01, 999, 4],
-      ["ALL", "MD4", 0, 25, 13], ["ALL", "MD4", 25.01, 38, 10], ["ALL", "MD4", 38.01, 55, 7], ["ALL", "MD4", 55.01, 999, 4],
-      ["ALL", "A&C1", 9, 10, 13], ["ALL", "A&C1", 7, 8, 10], ["ALL", "A&C1", 4, 6, 7], ["ALL", "A&C1", 0, 3, 4],
-      ["ALL", "A&C2", 8, 10, 13], ["ALL", "A&C2", 6, 7, 10], ["ALL", "A&C2", 3, 5, 7], ["ALL", "A&C2", 0, 2, 4],
-      ["ALL", "A&C3", 8, 10, 13], ["ALL", "A&C3", 5, 7, 10], ["ALL", "A&C3", 3, 4, 7], ["ALL", "A&C3", 0, 2, 4],
-      ["ALL", "B&L1", 28, 30, 13], ["ALL", "B&L1", 18, 27.99, 10], ["ALL", "B&L1", 8, 17.99, 7], ["ALL", "B&L1", 0, 7.99, 4],
-      ["ALL", "B&L2", 15, 15, 13], ["ALL", "B&L2", 10, 14, 10], ["ALL", "B&L2", 5, 9, 7], ["ALL", "B&L2", 0, 4, 4],
-      ["ALL", "B&L3", 10, 10, 13], ["ALL", "B&L3", 8, 9, 10], ["ALL", "B&L3", 5, 7, 7], ["ALL", "B&L3", 0, 4, 4]
+      ["ALL", "ALL", "MD1_IC", 0, 0, 14], ["ALL", "ALL", "MD1_IC", 1, 2, 11], ["ALL", "ALL", "MD1_IC", 3, 5, 8], ["ALL", "ALL", "MD1_IC", 6, 99, 5],
+      ["ALL", "ALL", "MD1_T", 0, 20, 13], ["ALL", "ALL", "MD1_T", 20.01, 35, 10], ["ALL", "ALL", "MD1_T", 35.01, 999, 7],
+      ["ALL", "ALL", "MD2_PH", 0, 18, 13], ["ALL", "ALL", "MD2_PH", 18.01, 25, 10], ["ALL", "ALL", "MD2_PH", 25.01, 35, 7], ["ALL", "ALL", "MD2_PH", 35.01, 999, 4],
+      ["ALL", "ALL", "MD2_OH", 0, 20, 13], ["ALL", "ALL", "MD2_OH", 20.01, 28, 10], ["ALL", "ALL", "MD2_OH", 28.01, 38, 7], ["ALL", "ALL", "MD2_OH", 38.01, 999, 4],
+      ["ALL", "ALL", "MD3", 0, 22, 13], ["ALL", "ALL", "MD3", 22.01, 32, 10], ["ALL", "ALL", "MD3", 32.01, 45, 7], ["ALL", "ALL", "MD3", 45.01, 999, 4],
+      ["ALL", "ALL", "MD4", 0, 25, 13], ["ALL", "ALL", "MD4", 25.01, 38, 10], ["ALL", "ALL", "MD4", 38.01, 55, 7], ["ALL", "ALL", "MD4", 55.01, 999, 4],
+      ["ALL", "ALL", "A&C1", 9, 10, 13], ["ALL", "ALL", "A&C1", 7, 8, 10], ["ALL", "ALL", "A&C1", 4, 6, 7], ["ALL", "ALL", "A&C1", 0, 3, 4],
+      ["ALL", "ALL", "A&C1_PH", 9, 10, 13], ["ALL", "ALL", "A&C1_PH", 7, 8, 10], ["ALL", "ALL", "A&C1_PH", 4, 6, 7], ["ALL", "ALL", "A&C1_PH", 0, 3, 4],
+      ["ALL", "ALL", "A&C1_OH", 8, 10, 13], ["ALL", "ALL", "A&C1_OH", 6, 7, 10], ["ALL", "ALL", "A&C1_OH", 3, 5, 7], ["ALL", "ALL", "A&C1_OH", 0, 2, 4],
+      ["ALL", "ALL", "A&C2", 8, 10, 13], ["ALL", "ALL", "A&C2", 6, 7, 10], ["ALL", "ALL", "A&C2", 3, 5, 7], ["ALL", "ALL", "A&C2", 0, 2, 4],
+      ["ALL", "ALL", "A&C3", 8, 10, 13], ["ALL", "ALL", "A&C3", 5, 7, 10], ["ALL", "ALL", "A&C3", 3, 4, 7], ["ALL", "ALL", "A&C3", 0, 2, 4],
+      ["ALL", "ALL", "A&C3_PH", 8, 10, 13], ["ALL", "ALL", "A&C3_PH", 5, 7, 10], ["ALL", "ALL", "A&C3_PH", 3, 4, 7], ["ALL", "ALL", "A&C3_PH", 0, 2, 4],
+      ["ALL", "ALL", "A&C3_OH", 7, 10, 13], ["ALL", "ALL", "A&C3_OH", 4, 6, 10], ["ALL", "ALL", "A&C3_OH", 2, 3, 7], ["ALL", "ALL", "A&C3_OH", 0, 1, 4],
+      ["ALL", "ALL", "B&L1", 28, 30, 13], ["ALL", "ALL", "B&L1", 18, 27.99, 10], ["ALL", "ALL", "B&L1", 8, 17.99, 7], ["ALL", "ALL", "B&L1", 0, 7.99, 4],
+      ["ALL", "ALL", "B&L1_BL", 28, 30, 13], ["ALL", "ALL", "B&L1_BL", 18, 27.99, 10], ["ALL", "ALL", "B&L1_BL", 8, 17.99, 7], ["ALL", "ALL", "B&L1_BL", 0, 7.99, 4],
+      ["ALL", "ALL", "B&L1_OL", 24, 30, 13], ["ALL", "ALL", "B&L1_OL", 14, 23.99, 10], ["ALL", "ALL", "B&L1_OL", 6, 13.99, 7], ["ALL", "ALL", "B&L1_OL", 0, 5.99, 4],
+      ["ALL", "ALL", "B&L2", 15, 15, 13], ["ALL", "ALL", "B&L2", 10, 14, 10], ["ALL", "ALL", "B&L2", 5, 9, 7], ["ALL", "ALL", "B&L2", 0, 4, 4],
+      ["ALL", "ALL", "B&L3", 10, 10, 13], ["ALL", "ALL", "B&L3", 8, 9, 10], ["ALL", "ALL", "B&L3", 5, 7, 7], ["ALL", "ALL", "B&L3", 0, 4, 4],
+      ["ALL", "ALL", "B&L3_BL", 10, 10, 13], ["ALL", "ALL", "B&L3_BL", 8, 9, 10], ["ALL", "ALL", "B&L3_BL", 5, 7, 7], ["ALL", "ALL", "B&L3_BL", 0, 4, 4],
+      ["ALL", "ALL", "B&L3_OL", 9, 10, 13], ["ALL", "ALL", "B&L3_OL", 7, 8, 10], ["ALL", "ALL", "B&L3_OL", 4, 6, 7], ["ALL", "ALL", "B&L3_OL", 0, 3, 4]
     ],
     domainNorms: [],
     tmsNorms: [],
     ciTable: [
-      ["ALL", "95", "MD", 6], ["ALL", "95", "AC", 7], ["ALL", "95", "BL", 6], ["ALL", "95", "TMS", 5],
-      ["ALL", "90", "MD", 5], ["ALL", "90", "AC", 6], ["ALL", "90", "BL", 5], ["ALL", "90", "TMS", 4]
+      ["ALL", "ALL", "95", "MD", 6], ["ALL", "ALL", "95", "AC", 7], ["ALL", "ALL", "95", "BL", 6], ["ALL", "ALL", "95", "TMS", 5],
+      ["ALL", "ALL", "90", "MD", 5], ["ALL", "ALL", "90", "AC", 6], ["ALL", "ALL", "90", "BL", 5], ["ALL", "ALL", "90", "TMS", 4]
     ]
   };
   for (let s = 1; s <= 190; s++) {
     const mdT = Math.min(80, Math.max(20, Math.round(50 + (s - 40) * 0.8)));
     const acBLT = Math.min(80, Math.max(20, Math.round(50 + (s - 30) * 1.0)));
     const tmsT = Math.min(80, Math.max(20, Math.round(50 + (s - 100) * 0.4)));
-    normDB.domainNorms.push(["ALL", "MD", s, mdT, tToPercentile(mdT)]);
-    normDB.domainNorms.push(["ALL", "AC", s, acBLT, tToPercentile(acBLT)]);
-    normDB.domainNorms.push(["ALL", "BL", s, acBLT, tToPercentile(acBLT)]);
-    normDB.tmsNorms.push(["ALL", "TMS", s, tmsT, tToPercentile(tmsT)]);
+    normDB.domainNorms.push(["ALL", "ALL", "MD", s, mdT, tToPercentile(mdT)]);
+    normDB.domainNorms.push(["ALL", "ALL", "AC", s, acBLT, tToPercentile(acBLT)]);
+    normDB.domainNorms.push(["ALL", "ALL", "BL", s, acBLT, tToPercentile(acBLT)]);
+    normDB.tmsNorms.push(["ALL", "ALL", "TMS", s, tmsT, tToPercentile(tmsT)]);
   }
-  try { sessionStorage.setItem(NORM_CACHE_KEY, JSON.stringify(normDB)); } catch (e) {}
 
   const badge = document.getElementById("cacheStatusBadge");
   badge.textContent = "⚡ 示範常模已就緒 (Demo)";
@@ -1099,7 +1128,7 @@ function tToPercentile(t) {
   return "<1";
 }
 
-// 5. 實足年齡計算（與 bot3.html 完全一致：天數不進位）
+// 5. 實足年齡計算（天數不進位）
 function calculateChronologicalAge() {
   document.getElementById("manualMonthInput").value = "";
   const testStr = document.getElementById("testDate").value;
@@ -1144,7 +1173,7 @@ function calculateChronologicalAge() {
   };
 
   applyBandSwitch(detectedBand);
-  display.innerHTML = `<span>實足年齡：${y} 歲 ${m} 個月 ${d} 天（總計 ${totalMonths} 個月，天數不進位）</span><span style="font-size:12px; color:#1d4ed8;">✓ ${BAND_CONFIG[currentBand].shortLabel}</span>`;
+  display.innerHTML = `<span>實足年齡：${y} 歲 ${m} 個月 ${d} 天（總計 ${totalMonths} 個月，天數不進位）</span><span style="font-size:12px; color:#1d4ed8;">✓ ${BAND_CONFIG[currentBand].shortLabel}（常模組 ${ageGroupLabel}）</span>`;
 }
 
 function onManualMonthInput() {
@@ -1166,7 +1195,7 @@ function onManualMonthInput() {
   };
 
   applyBandSwitch(detectedBand);
-  display.innerHTML = `<span>手動指定：${y} 歲 ${m} 個月（總計 ${val} 個月）</span><span style="font-size:12px; color:#1d4ed8;">✓ ${BAND_CONFIG[currentBand].shortLabel}</span>`;
+  display.innerHTML = `<span>手動指定：${y} 歲 ${m} 個月（總計 ${val} 個月）</span><span style="font-size:12px; color:#1d4ed8;">✓ ${BAND_CONFIG[currentBand].shortLabel}（常模組 ${ageGroupLabel}）</span>`;
 }
 
 function resolveBandFromMonths(totalMonths) {
@@ -1527,18 +1556,28 @@ function toggleQual(key, group, idx, checked) {
   else state.qualChecks[key][group].delete(idx);
 }
 
-// 7. 計分與查表邏輯
+// 7. 計分與查表邏輯（精準對接 MABC3_Master_Norms 欄位）
 function lookupTaskScaled(taskCode, rawVal) {
   if (rawVal === null || rawVal === undefined || rawVal === "" || Number.isNaN(rawVal)) return "-";
   if (!normDB.loaded) return "?";
-  const baseBand = currentBand === "AB1_3Y" ? "AB1" : currentBand;
   const ageGroup = activeAgeState?.ageGroup || "";
-  const match = normDB.taskNorms.find(r =>
-    (r[0] === ageGroup || r[0] === currentBand || r[0] === baseBand || r[0] === "ALL") &&
-    r[1] === taskCode &&
-    rawVal >= Number(r[2]) && rawVal <= Number(r[3])
+
+  let match = normDB.taskNorms.find(r =>
+    (r[0] === ageGroup || r[0] === "ALL") &&
+    (r[1] === currentBand || r[1] === "ALL") &&
+    r[2] === taskCode &&
+    rawVal >= Number(r[3]) && rawVal <= Number(r[4])
   );
-  return match ? Number(match[4]) : "-";
+
+  // 若手動切換跨版本 Age Band，退回以 band_code 查詢
+  if (!match) {
+    match = normDB.taskNorms.find(r =>
+      (r[1] === currentBand || r[1] === "ALL") &&
+      r[2] === taskCode &&
+      rawVal >= Number(r[3]) && rawVal <= Number(r[4])
+    );
+  }
+  return match ? Number(match[5]) : "-";
 }
 
 function calcBilateralScaled(s1, s2) {
@@ -1594,8 +1633,8 @@ function computeAllScores() {
       if (cand.length > 0) {
         cand.sort((a, b) => a.err - b.err || a.time - b.time);
         const best = cand[0];
-        const scErr = lookupTaskScaled("MD1", best.err);
-        const scTime = best.rawTime !== null ? lookupTaskScaled("MD1_TIME", best.rawTime) : "-";
+        const scErr = lookupTaskScaled("MD1_IC", best.err);
+        const scTime = best.rawTime !== null ? lookupTaskScaled("MD1_T", best.rawTime) : "-";
         results[key] = { rawDisplay: `${best.err} 個錯誤 (${best.rawTime ?? "-"}秒)`, sideDisplay: "-", scaled: scErr };
         md1Supp = { raw: best.rawTime !== null ? `${best.rawTime} 秒` : "-", scaled: scTime };
       } else {
@@ -1623,8 +1662,8 @@ function computeAllScores() {
     else if (t.type === "time_bilateral_hand") {
       const pBest = getBestMinTime(`${key}_P_t1`, `${key}_P_t2`, `${key}_P_st`);
       const oBest = getBestMinTime(`${key}_O_t1`, `${key}_O_t2`, `${key}_O_st`);
-      const scP = pBest.status === "OK" ? lookupTaskScaled(key, pBest.raw) : "-";
-      const scO = oBest.status === "OK" ? lookupTaskScaled(key, oBest.raw) : "-";
+      const scP = pBest.status === "OK" ? lookupTaskScaled(`${key}_PH`, pBest.raw) : "-";
+      const scO = oBest.status === "OK" ? lookupTaskScaled(`${key}_OH`, oBest.raw) : "-";
       results[key] = {
         rawDisplay: `慣用 ${pBest.status === "OK" ? pBest.raw + "秒" : (pBest.raw || "-")} / 非慣用 ${oBest.status === "OK" ? oBest.raw + "秒" : (oBest.raw || "-")}`,
         sideDisplay: `慣用:${scP} / 非慣用:${scO}`,
@@ -1645,8 +1684,8 @@ function computeAllScores() {
       const stO = document.getElementById(`${key}_O_st`)?.value || "OK";
       const vP = parseInt(document.getElementById(`${key}_P_total`)?.value, 10);
       const vO = parseInt(document.getElementById(`${key}_O_total`)?.value, 10);
-      const scP = (stP === "OK" && !Number.isNaN(vP)) ? lookupTaskScaled(key, vP) : "-";
-      const scO = (stO === "OK" && !Number.isNaN(vO)) ? lookupTaskScaled(key, vO) : "-";
+      const scP = (stP === "OK" && !Number.isNaN(vP)) ? lookupTaskScaled(`${key}_PH`, vP) : "-";
+      const scO = (stO === "OK" && !Number.isNaN(vO)) ? lookupTaskScaled(`${key}_OH`, vO) : "-";
       results[key] = {
         rawDisplay: `慣用 ${!Number.isNaN(vP) ? vP : "-"}/10 · 非慣用 ${!Number.isNaN(vO) ? vO : "-"}/10`,
         sideDisplay: `慣用:${scP} / 非慣用:${scO}`,
@@ -1656,8 +1695,20 @@ function computeAllScores() {
     else if (t.type === "balance_bilateral_leg") {
       const rBest = getBestMaxVal(`${key}_R_t1`, `${key}_R_t2`, `${key}_R_st`);
       const lBest = getBestMaxVal(`${key}_L_t1`, `${key}_L_t2`, `${key}_L_st`);
-      const scR = rBest.status === "OK" ? lookupTaskScaled(key, rBest.raw) : "-";
-      const scL = lBest.status === "OK" ? lookupTaskScaled(key, lBest.raw) : "-";
+      let scR = "-", scL = "-";
+      if (rBest.status === "OK" && lBest.status === "OK") {
+        if (rBest.raw >= lBest.raw) {
+          scR = lookupTaskScaled(`${key}_BL`, rBest.raw);
+          scL = lookupTaskScaled(`${key}_OL`, lBest.raw);
+        } else {
+          scL = lookupTaskScaled(`${key}_BL`, lBest.raw);
+          scR = lookupTaskScaled(`${key}_OL`, rBest.raw);
+        }
+      } else if (rBest.status === "OK") {
+        scR = lookupTaskScaled(`${key}_BL`, rBest.raw);
+      } else if (lBest.status === "OK") {
+        scL = lookupTaskScaled(`${key}_BL`, lBest.raw);
+      }
       results[key] = {
         rawDisplay: `右腳 ${rBest.status === "OK" ? rBest.raw + "秒" : (rBest.raw || "-")} / 左腳 ${lBest.status === "OK" ? lBest.raw + "秒" : (lBest.raw || "-")}`,
         sideDisplay: `右:${scR} / 左:${scL}`,
@@ -1711,8 +1762,20 @@ function computeAllScores() {
       const l2 = parseInt(document.getElementById(`${key}_L_t2`)?.value, 10);
       const totR = (stR === "OK" && !Number.isNaN(r1) && !Number.isNaN(r2)) ? r1 + r2 : null;
       const totL = (stL === "OK" && !Number.isNaN(l1) && !Number.isNaN(l2)) ? l1 + l2 : null;
-      const scR = totR !== null ? lookupTaskScaled(key, totR) : "-";
-      const scL = totL !== null ? lookupTaskScaled(key, totL) : "-";
+      let scR = "-", scL = "-";
+      if (totR !== null && totL !== null) {
+        if (totR >= totL) {
+          scR = lookupTaskScaled(`${key}_BL`, totR);
+          scL = lookupTaskScaled(`${key}_OL`, totL);
+        } else {
+          scL = lookupTaskScaled(`${key}_BL`, totL);
+          scR = lookupTaskScaled(`${key}_OL`, totR);
+        }
+      } else if (totR !== null) {
+        scR = lookupTaskScaled(`${key}_BL`, totR);
+      } else if (totL !== null) {
+        scL = lookupTaskScaled(`${key}_BL`, totL);
+      }
       results[key] = {
         rawDisplay: `右腳 ${totR ?? "-"}/10 · 左腳 ${totL ?? "-"}/10`,
         sideDisplay: `右:${scR} / 左:${scL}`,
@@ -1739,28 +1802,27 @@ function lookupComposite(table, code, sumVal) {
   if (typeof sumVal !== "number") return { sum: "-", tScore: "-", percentile: "-", ci: "-" };
   if (!normDB.loaded) return { sum: sumVal, tScore: "?", percentile: "?", ci: "?" };
 
-  const baseBand = currentBand === "AB1_3Y" ? "AB1" : currentBand;
   const ageGroup = activeAgeState?.ageGroup || "";
   const ciLevel = document.getElementById("ciLevel").value;
 
   const match = table.find(r =>
-    (r[0] === ageGroup || r[0] === currentBand || r[0] === baseBand || r[0] === "ALL") &&
-    r[1] === code && Number(r[2]) === sumVal
+    (r[1] === currentBand || r[0] === ageGroup || r[1] === "ALL") &&
+    r[2] === code && Number(r[3]) === sumVal
   );
   const ciMatch = normDB.ciTable.find(r =>
-    (r[0] === ageGroup || r[0] === currentBand || r[0] === baseBand || r[0] === "ALL") &&
-    String(r[1]) === String(ciLevel) && r[2] === code
+    (r[1] === currentBand || r[0] === ageGroup || r[1] === "ALL") &&
+    String(r[2]) === String(ciLevel) && r[3] === code
   );
 
-  const tScore = match ? Number(match[3]) : "-";
+  const tScore = match ? Number(match[4]) : "-";
   const ciStr = (typeof tScore === "number" && ciMatch)
-    ? `${tScore - Number(ciMatch[3])}–${tScore + Number(ciMatch[3])}`
+    ? `${tScore - Number(ciMatch[4])}–${tScore + Number(ciMatch[4])}`
     : "-";
 
   return {
     sum: sumVal,
     tScore,
-    percentile: match ? match[4] : "-",
+    percentile: match ? match[5] : "-",
     ci: ciStr
   };
 }
@@ -1946,7 +2008,7 @@ function fillDemoCase() {
   document.getElementById("prefHand").value = "R";
   document.getElementById("assessor").value = "黃sir (OT)";
   document.getElementById("testDate").value = "2026-12-02";
-  document.getElementById("dobDate").value = "2017-05-15";
+  document.getElementById("birthDate").value = "2017-05-15";
   calculateChronologicalAge();
 
   const setV = (id, v) => { const el = document.getElementById(id); if (el) el.value = v; };
