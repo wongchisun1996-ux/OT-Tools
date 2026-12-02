@@ -349,8 +349,8 @@ if (!rawSession) window.location.href = "index.html";
 const sessionData = JSON.parse(rawSession || "{}");
 if (!sessionData.user) window.location.href = "index.html";
 
-// 2. 請貼上你的 BOT-3 雲端資料庫 Apps Script 部署網址
-const GAS_API_URL = "請貼上你的_BOT3_APPS_SCRIPT_部署網址";
+// 2. BOT-3 雲端資料庫 Apps Script 部署網址
+const GAS_API_URL = "https://script.google.com/macros/s/AKfycbwZ6osY_0xU3kcJWGWKttHb3dKLmxtX-4WbethyFVXW0BIqBqehnzb-Wqm2SPfWo0JaMQ/exec";
 
 const BOT3_SUBTESTS = [
   { code: "FMP", domain: "精細手部控制", zh: "1. 精細動作精確度 (FMP)", en: "Fine Motor Precision", max: 50 },
