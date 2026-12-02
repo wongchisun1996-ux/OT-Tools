@@ -1,726 +1,951 @@
 <!DOCTYPE html>
 <html lang="zh-Hant">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MABC-3 兒童動作評估量表（第三版）電子計分與報告系統</title>
-  <style>
-    :root {
-      --primary: #1e40af;
-      --primary-light: #eff6ff;
-      --primary-border: #bfdbfe;
-      --accent: #0f766e;
-      --accent-light: #f0fdfa;
-      --bg: #f8fafc;
-      --card: #ffffff;
-      --text: #0f172a;
-      --muted: #64748b;
-      --border: #cbd5e1;
-      --danger: #dc2626;
-      --warning: #d97706;
-      --success: #15803d;
-    }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MABC-3 常模換算系統｜兒童職業治療臨床系統</title>
+<style>
+  :root {
+    --nav-bg: #1e293b;
+    --primary: #0284c7;
+    --primary-hover: #0369a1;
+    --primary-light: #e0f2fe;
+    --primary-soft: #f0f9ff;
+    --primary-border: #bae6fd;
+    --accent: #0f766e;
+    --bg: #f1f5f9;
+    --card: #ffffff;
+    --text: #1e293b;
+    --muted: #64748b;
+    --border: #e2e8f0;
+    --input-border: #cbd5e1;
+    --danger: #ef4444;
+    --success: #15803d;
+  }
 
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: "Microsoft JhengHei", "PingFang TC", -apple-system, BlinkMacSystemFont, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      line-height: 1.5;
-    }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang HK", "Microsoft JhengHei", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    line-height: 1.5;
+  }
 
-    /* 頂部導覽與 API 設定列 */
-    header {
-      background: linear-gradient(135deg, #1e3a8a, #1d4ed8);
-      color: #fff;
-      padding: 16px 24px;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.12);
-    }
-    .header-top {
-      max-width: 1280px;
-      margin: 0 auto;
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-    }
-    .header-title h1 {
-      margin: 0;
-      font-size: 1.35rem;
-      letter-spacing: 0.5px;
-    }
-    .header-title p {
-      margin: 2px 0 0;
-      font-size: 0.85rem;
-      opacity: 0.88;
-    }
-    .api-bar {
-      max-width: 1280px;
-      margin: 12px auto 0;
-      background: rgba(255,255,255,0.12);
-      padding: 10px 14px;
-      border-radius: 8px;
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      align-items: center;
-      font-size: 0.85rem;
-    }
-    .api-bar input {
-      flex: 1;
-      min-width: 260px;
-      padding: 6px 10px;
-      border-radius: 6px;
-      border: 1px solid rgba(255,255,255,0.35);
-      background: rgba(255,255,255,0.95);
-      color: #0f172a;
-      font-size: 0.85rem;
-    }
-    .status-pill {
-      padding: 4px 10px;
-      border-radius: 999px;
-      font-size: 0.78rem;
-      font-weight: 600;
-      background: #fef3c7;
-      color: #92400e;
-    }
-    .status-pill.ready {
-      background: #dcfce7;
-      color: #166534;
-    }
+  /* 1. 未登入時的統一驗證畫面（與主頁一致） */
+  #authWrapper {
+    flex: 1;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: linear-gradient(135deg, #0f172a 0%, #1e293b 60%, #0369a1 100%);
+  }
+  .auth-card {
+    background: var(--card);
+    width: 100%;
+    max-width: 420px;
+    padding: 34px;
+    border-radius: 16px;
+    box-shadow: 0 15px 35px rgba(0, 0, 0, 0.25);
+  }
+  .auth-card h2 { margin: 0 0 8px 0; color: var(--primary); text-align: center; font-size: 22px; }
+  .auth-subtitle { text-align: center; color: var(--muted); font-size: 13px; margin-bottom: 24px; }
+  .form-group { margin-bottom: 16px; }
+  .form-group label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; }
+  .form-group input {
+    width: 100%; padding: 11px 14px; border: 1px solid var(--input-border);
+    border-radius: 8px; font-size: 15px; outline: none;
+  }
+  .form-group input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(2,132,199,0.15); }
 
-    /* 按鈕樣式 */
-    button {
-      cursor: pointer;
-      border: none;
-      border-radius: 6px;
-      padding: 7px 14px;
-      font-size: 0.88rem;
-      font-weight: 600;
-      transition: all 0.15s ease;
-    }
-    .btn-white { background: #fff; color: var(--primary); }
-    .btn-white:hover { background: #e2e8f0; }
-    .btn-outline-white { background: transparent; color: #fff; border: 1px solid rgba(255,255,255,0.6); }
-    .btn-outline-white:hover { background: rgba(255,255,255,0.15); }
-    .btn-primary { background: var(--primary); color: #fff; }
-    .btn-primary:hover { background: #1e3a8a; }
-    .btn-accent { background: var(--accent); color: #fff; }
-    .btn-accent:hover { background: #115e59; }
-    .btn-secondary { background: #e2e8f0; color: #334155; }
-    .btn-secondary:hover { background: #cbd5e1; }
-    .btn-danger { background: #fee2e2; color: var(--danger); }
-    .btn-danger:hover { background: #fecaca; }
+  /* 按鈕樣式（對齊主頁） */
+  .btn {
+    padding: 10px 16px; border: none; border-radius: 8px;
+    font-size: 14px; font-weight: bold; cursor: pointer; transition: 0.15s;
+    font-family: inherit;
+  }
+  .btn-block { width: 100%; padding: 12px; font-size: 15px; }
+  .btn-primary { background: var(--primary); color: white; }
+  .btn-primary:hover { background: var(--primary-hover); }
+  .btn-primary:disabled { background: #93c5fd; cursor: wait; }
+  .btn-accent { background: var(--accent); color: white; }
+  .btn-accent:hover { background: #115e59; }
+  .btn-secondary { background: #e2e8f0; color: var(--text); }
+  .btn-secondary:hover { background: #cbd5e1; }
+  .btn-outline-light {
+    background: rgba(255,255,255,0.12); color: #ffffff;
+    border: 1px solid rgba(255,255,255,0.3);
+  }
+  .btn-outline-light:hover { background: rgba(255,255,255,0.22); }
+  .btn-white { background: #ffffff; color: var(--primary); }
+  .btn-white:hover { background: #f8fafc; }
+  .btn-sm { padding: 6px 12px; font-size: 13px; border-radius: 6px; }
+  .btn-danger { background: var(--danger); color: white; }
+  .btn-danger:hover { background: #dc2626; }
 
-    /* 主容器與分頁籤 */
-    .container {
-      max-width: 1280px;
-      margin: 20px auto 90px;
-      padding: 0 16px;
-    }
-    .tabs {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-bottom: 16px;
-      border-bottom: 2px solid var(--border);
-      padding-bottom: 10px;
-    }
-    .tab-btn {
-      background: #e2e8f0;
-      color: #334155;
-      padding: 9px 16px;
-      border-radius: 8px;
-      font-size: 0.92rem;
-    }
-    .tab-btn.active {
-      background: var(--primary);
-      color: #fff;
-      box-shadow: 0 2px 6px rgba(30,64,175,0.25);
-    }
-    .tab-panel { display: none; }
-    .tab-panel.active { display: block; }
+  /* 2. 導覽列與使用者狀態列（與主頁完全一致） */
+  #mainWrapper { display: flex; flex-direction: column; flex: 1; }
+  .navbar {
+    background: var(--nav-bg);
+    color: white;
+    padding: 0 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    min-height: 60px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.15);
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .brand { font-size: 18px; font-weight: bold; color: #f8fafc; text-decoration: none; padding: 10px 0; }
+  .nav-links { display: flex; gap: 6px; overflow-x: auto; padding: 6px 0; }
+  .nav-links a {
+    color: #cbd5e1; text-decoration: none; font-size: 14px; font-weight: 500;
+    padding: 6px 12px; border-radius: 6px; white-space: nowrap; transition: 0.2s;
+  }
+  .nav-links a:hover, .nav-links a.active { background: rgba(255,255,255,0.15); color: #ffffff; }
 
-    /* 卡片與表單網格 */
+  .user-bar {
+    background: #ffffff;
+    border-bottom: 1px solid var(--border);
+    padding: 8px 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    font-size: 13px;
+  }
+  .role-tag { padding: 2px 8px; border-radius: 12px; font-weight: bold; font-size: 12px; }
+  .role-admin { background: #fef3c7; color: #d97706; }
+  .role-user { background: #e0f2fe; color: #0284c7; }
+
+  /* 3. 主視覺橫幅（對齊主頁 Hero 漸層風格） */
+  .hero {
+    background: linear-gradient(135deg, #0f172a 0%, #1e293b 60%, #0369a1 100%);
+    color: white;
+    padding: 28px 24px 44px 24px;
+  }
+  .hero-inner {
+    max-width: 1180px;
+    margin: 0 auto;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+  }
+  .hero h1 { margin: 0 0 6px 0; font-size: 26px; letter-spacing: 1px; }
+  .hero p { margin: 0; font-size: 14px; color: #cbd5e1; }
+  .hero-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+
+  .api-bar {
+    max-width: 1180px;
+    margin: 14px auto 0;
+    background: rgba(255,255,255,0.1);
+    border: 1px solid rgba(255,255,255,0.18);
+    padding: 10px 14px;
+    border-radius: 10px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    font-size: 13px;
+  }
+  .api-bar input {
+    flex: 1;
+    min-width: 240px;
+    padding: 7px 10px;
+    border-radius: 6px;
+    border: 1px solid rgba(255,255,255,0.3);
+    background: rgba(255,255,255,0.95);
+    color: var(--text);
+    font-size: 13px;
+  }
+  .status-pill {
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: bold;
+    background: #fef3c7;
+    color: #92400e;
+  }
+  .status-pill.ready {
+    background: #dcfce7;
+    color: #15803d;
+  }
+
+  /* 4. 主容器與分頁籤（微重疊設計呼應主頁卡片感） */
+  .container {
+    max-width: 1180px;
+    width: 100%;
+    margin: -24px auto 90px auto;
+    padding: 0 20px;
+  }
+  .tabs-card {
+    background: var(--card);
+    border-radius: 14px;
+    padding: 10px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+    border: 1px solid var(--border);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 18px;
+  }
+  .tab-btn {
+    flex: 1;
+    min-width: 180px;
+    background: transparent;
+    color: var(--muted);
+    padding: 10px 14px;
+    border: none;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.15s;
+    font-family: inherit;
+  }
+  .tab-btn:hover { background: var(--bg); color: var(--text); }
+  .tab-btn.active {
+    background: var(--primary);
+    color: #ffffff;
+    box-shadow: 0 2px 8px rgba(2, 132, 199, 0.25);
+  }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  /* 5. 卡片與表單網格（對齊 .tool-card） */
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 22px;
+    margin-bottom: 16px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+  }
+  .card-header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 12px;
+    margin-bottom: 16px;
+    gap: 8px;
+  }
+  .card-title {
+    font-size: 17px;
+    font-weight: bold;
+    color: var(--text);
+    margin: 0;
+  }
+  .tool-badge {
+    display: inline-block;
+    background: var(--primary-light);
+    color: var(--primary);
+    font-size: 12px;
+    font-weight: bold;
+    padding: 3px 9px;
+    border-radius: 6px;
+  }
+  .tool-badge.green { background: #dcfce7; color: #15803d; }
+  .tool-badge.amber { background: #fef3c7; color: #d97706; }
+
+  .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
+  .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px; }
+
+  .field { display: flex; flex-direction: column; gap: 5px; }
+  .field label { font-size: 13px; font-weight: 600; color: var(--text); }
+  .field input, .field select, .field textarea {
+    padding: 9px 12px;
+    border: 1px solid var(--input-border);
+    border-radius: 8px;
+    font-size: 14px;
+    font-family: inherit;
+    background: #fff;
+    color: var(--text);
+    outline: none;
+  }
+  .field input:focus, .field select:focus, .field textarea:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(2,132,199,0.15);
+  }
+  .field input[readonly] {
+    background: var(--primary-soft);
+    border-color: var(--primary-border);
+    font-weight: bold;
+    color: var(--primary-hover);
+  }
+
+  /* 6. 分測驗區域樣式 */
+  .domain-banner {
+    background: var(--nav-bg);
+    color: #fff;
+    padding: 12px 18px;
+    border-radius: 10px;
+    margin: 22px 0 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-weight: bold;
+    font-size: 15px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+  }
+  .domain-banner.md { background: linear-gradient(90deg, #0f172a, #0369a1); }
+  .domain-banner.ac { background: linear-gradient(90deg, #0f172a, #0f766e); }
+  .domain-banner.bl { background: linear-gradient(90deg, #0f172a, #4338ca); }
+
+  .trial-box {
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px;
+  }
+  .trial-box h4 {
+    margin: 0 0 10px;
+    font-size: 14px;
+    color: var(--text);
+    display: flex;
+    justify-content: space-between;
+  }
+  .trial-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+    margin-bottom: 8px;
+    font-size: 13px;
+  }
+  .trial-row input[type="number"] {
+    width: 92px;
+    padding: 7px 9px;
+    border: 1px solid var(--input-border);
+    border-radius: 6px;
+    font-size: 14px;
+    font-family: inherit;
+  }
+  .trial-row input[type="number"]:focus {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(2,132,199,0.15);
+  }
+  .trial-row select {
+    padding: 7px 9px;
+    border: 1px solid var(--input-border);
+    border-radius: 6px;
+    font-size: 13px;
+    font-family: inherit;
+    background: #fff;
+  }
+  .result-strip {
+    background: var(--primary-soft);
+    border: 1px solid var(--primary-border);
+    border-radius: 8px;
+    padding: 9px 14px;
+    margin-top: 12px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 18px;
+    align-items: center;
+    font-size: 13px;
+  }
+  .result-strip strong { color: var(--primary); font-size: 15px; }
+
+  /* 10次拋接球快速點擊按鈕 */
+  .shot-grid { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0; }
+  .shot-btn {
+    width: 31px; height: 31px; padding: 0;
+    border-radius: 6px; border: 1px solid var(--input-border);
+    background: #fff; color: var(--muted);
+    font-size: 12px; font-weight: bold; cursor: pointer;
+  }
+  .shot-btn.hit { background: #16a34a; color: #fff; border-color: #15803d; }
+  .shot-btn.miss { background: #fee2e2; color: #b91c1c; border-color: #fca5a5; }
+
+  /* 質性觀察折疊區 */
+  details.qual-details {
+    margin-top: 12px;
+    border: 1px dashed var(--input-border);
+    border-radius: 8px;
+    padding: 9px 14px;
+    background: #fafafa;
+  }
+  details.qual-details summary {
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 13px;
+    color: var(--muted);
+    user-select: none;
+  }
+  details.qual-details summary:hover { color: var(--primary); }
+  .qual-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 14px;
+    margin-top: 10px;
+    font-size: 13px;
+  }
+  .qual-group h5 {
+    margin: 0 0 6px;
+    font-size: 13px;
+    color: var(--primary);
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 4px;
+  }
+  .chk-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 7px;
+    margin-bottom: 6px;
+    cursor: pointer;
+    font-size: 13px;
+  }
+  .chk-item input { margin-top: 3px; accent-color: var(--primary); }
+
+  /* 表格樣式（對齊主頁） */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+    margin-top: 6px;
+  }
+  th, td {
+    border: 1px solid var(--border);
+    padding: 9px 12px;
+    text-align: left;
+  }
+  th {
+    background: #f8fafc;
+    font-weight: bold;
+    color: var(--text);
+  }
+  td.num, th.num { text-align: center; }
+  tr.highlight-row { background: var(--primary-soft); font-weight: bold; }
+
+  /* 底部即時浮動分數列 */
+  .sticky-footer {
+    position: fixed;
+    bottom: 0; left: 0; right: 0;
+    background: var(--nav-bg);
+    color: #fff;
+    padding: 10px 24px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    z-index: 100;
+    box-shadow: 0 -2px 10px rgba(0,0,0,0.18);
+    font-size: 13px;
+  }
+  .score-pills { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+  .s-pill {
+    background: rgba(255,255,255,0.1);
+    border: 1px solid rgba(255,255,255,0.15);
+    padding: 4px 10px;
+    border-radius: 6px;
+  }
+  .s-pill span { color: #7dd3fc; font-weight: bold; margin-left: 4px; }
+
+  /* 列印專用 A4 報告樣式 */
+  @media print {
+    body { background: #fff; font-size: 11pt; }
+    .navbar, .user-bar, .hero, .tabs-card, .sticky-footer, .no-print, #authWrapper { display: none !important; }
+    .container { max-width: 100%; margin: 0; padding: 0; }
+    .tab-panel { display: none !important; }
+    #tab-report { display: block !important; }
     .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 18px 20px;
-      margin-bottom: 16px;
-      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
-    }
-    .card-header {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      border-bottom: 1px solid #e2e8f0;
-      padding-bottom: 10px;
-      margin-bottom: 14px;
-      gap: 8px;
-    }
-    .card-title {
-      font-size: 1.08rem;
-      font-weight: 700;
-      color: var(--primary);
-      margin: 0;
-    }
-    .badge {
-      display: inline-block;
-      padding: 3px 9px;
-      border-radius: 6px;
-      font-size: 0.78rem;
-      font-weight: 700;
-      background: var(--primary-light);
-      color: var(--primary);
-      border: 1px solid var(--primary-border);
-    }
-    .badge.green { background: #dcfce7; color: #166534; border-color: #bbf7d0; }
-    .badge.amber { background: #fef3c7; color: #92400e; border-color: #fde68a; }
-
-    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
-    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
-    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; }
-
-    .field { display: flex; flex-direction: column; gap: 4px; }
-    .field label { font-size: 0.83rem; font-weight: 600; color: #334155; }
-    .field input, .field select, .field textarea {
-      padding: 7px 10px;
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      font-size: 0.92rem;
-      font-family: inherit;
-      background: #fff;
-    }
-    .field input:focus, .field select:focus, .field textarea:focus {
-      outline: none;
-      border-color: var(--primary);
-      box-shadow: 0 0 0 3px rgba(30,64,175,0.12);
-    }
-    .field input[readonly] {
-      background: #f1f5f9;
-      font-weight: 700;
-      color: var(--primary);
-    }
-
-    /* 分測驗卡片樣式 */
-    .domain-banner {
-      background: #1e293b;
-      color: #fff;
-      padding: 10px 16px;
-      border-radius: 8px;
-      margin: 22px 0 12px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-weight: 700;
-    }
-    .domain-banner.md { background: #1e3a8a; }
-    .domain-banner.ac { background: #0f766e; }
-    .domain-banner.bl { background: #6d28d9; }
-
-    .trial-box {
-      background: #f8fafc;
-      border: 1px solid #e2e8f0;
-      border-radius: 8px;
-      padding: 12px;
-    }
-    .trial-box h4 {
-      margin: 0 0 8px;
-      font-size: 0.9rem;
-      color: #1e293b;
-      display: flex;
-      justify-content: space-between;
-    }
-    .trial-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      align-items: center;
-      margin-bottom: 8px;
-    }
-    .trial-row input[type="number"] {
-      width: 92px;
-      padding: 6px 8px;
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      font-size: 0.92rem;
-    }
-    .trial-row select {
-      padding: 6px 8px;
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      font-size: 0.85rem;
-    }
-    .result-strip {
-      background: var(--primary-light);
-      border: 1px solid var(--primary-border);
-      border-radius: 6px;
-      padding: 8px 12px;
-      margin-top: 10px;
-      display: flex;
-      flex-wrap: wrap;
-      gap: 16px;
-      align-items: center;
-      font-size: 0.88rem;
-    }
-    .result-strip strong { color: var(--primary); font-size: 1rem; }
-
-    /* 10次拋接球快速點擊按鈕 */
-    .shot-grid {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 5px;
-      margin: 6px 0;
-    }
-    .shot-btn {
-      width: 30px;
-      height: 30px;
-      padding: 0;
-      border-radius: 6px;
-      border: 1px solid var(--border);
-      background: #fff;
-      color: #475569;
-      font-size: 0.8rem;
-      font-weight: 700;
-    }
-    .shot-btn.hit {
-      background: #16a34a;
-      color: #fff;
-      border-color: #15803d;
-    }
-    .shot-btn.miss {
-      background: #fee2e2;
-      color: #b91c1c;
-      border-color: #fca5a5;
-    }
-
-    /* 質性觀察折疊區 */
-    details.qual-details {
-      margin-top: 12px;
-      border: 1px dashed #cbd5e1;
-      border-radius: 8px;
-      padding: 8px 12px;
-      background: #fafafa;
-    }
-    details.qual-details summary {
-      cursor: pointer;
-      font-weight: 600;
-      font-size: 0.86rem;
-      color: #475569;
-      user-select: none;
-    }
-    .qual-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-      gap: 12px;
-      margin-top: 10px;
-      font-size: 0.84rem;
-    }
-    .qual-group h5 {
-      margin: 0 0 6px;
-      font-size: 0.84rem;
-      color: var(--primary);
-      border-bottom: 1px solid #e2e8f0;
-      padding-bottom: 3px;
-    }
-    .chk-item {
-      display: flex;
-      align-items: flex-start;
-      gap: 6px;
-      margin-bottom: 5px;
-      cursor: pointer;
-    }
-    .chk-item input { margin-top: 3px; }
-
-    /* 表格樣式 */
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 0.88rem;
-      margin-top: 6px;
-    }
-    th, td {
-      border: 1px solid var(--border);
-      padding: 8px 10px;
-      text-align: left;
-    }
-    th {
-      background: #f1f5f9;
-      font-weight: 700;
-      color: #1e293b;
-    }
-    td.num, th.num { text-align: center; }
-    tr.highlight-row { background: #eff6ff; font-weight: 700; }
-
-    /* 底部即時浮動分數列 */
-    .sticky-footer {
-      position: fixed;
-      bottom: 0;
-      left: 0;
-      right: 0;
-      background: #0f172a;
-      color: #fff;
-      padding: 10px 20px;
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      z-index: 100;
-      box-shadow: 0 -2px 10px rgba(0,0,0,0.2);
-      font-size: 0.86rem;
-    }
-    .score-pills {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 12px;
-      align-items: center;
-    }
-    .s-pill {
-      background: rgba(255,255,255,0.12);
-      padding: 4px 10px;
+      border: 1px solid #94a3b8;
+      box-shadow: none;
+      break-inside: avoid;
+      padding: 12px 14px;
+      margin-bottom: 12px;
       border-radius: 6px;
     }
-    .s-pill span { color: #93c5fd; font-weight: 700; margin-left: 4px; }
-
-    /* 列印專用 A4 報告樣式 */
-    @media print {
-      body { background: #fff; font-size: 11pt; }
-      header, .tabs, .sticky-footer, .no-print { display: none !important; }
-      .container { max-width: 100%; margin: 0; padding: 0; }
-      .tab-panel { display: none !important; }
-      #tab-report { display: block !important; }
-      .card {
-        border: 1px solid #94a3b8;
-        box-shadow: none;
-        break-inside: avoid;
-        padding: 12px 14px;
-        margin-bottom: 12px;
-      }
-      .page-break { page-break-before: always; }
-      th { background: #e2e8f0 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-    }
-  </style>
+    .page-break { page-break-before: always; }
+    th { background: #f1f5f9 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  }
+</style>
 </head>
 <body>
 
-<header class="no-print">
-  <div class="header-top">
-    <div class="header-title">
-      <h1>MABC-3 兒童動作評估量表（第三版）電子計分系統</h1>
-      <p>Movement Assessment Battery for Children – Third Edition (Age Band 1 / 2 / 3)</p>
-    </div>
-    <div style="display:flex; gap:8px; flex-wrap:wrap;">
-      <button class="btn-outline-white" onclick="loadDemoNorms()">載入示範常模 (Demo)</button>
-      <button class="btn-outline-white" onclick="fillDemoCase()">填入模擬個案數據</button>
-      <button class="btn-white" onclick="window.print()">列印 / 匯出 A4 報告</button>
-    </div>
-  </div>
-  <div class="api-bar">
-    <label for="gasUrl" style="font-weight:600;">GAS Web App 網址：</label>
-    <input type="text" id="gasUrl" placeholder="請貼上 Google Apps Script 部署後的 /exec 網址..." />
-    <button class="btn-white" onclick="saveAndFetchNorms()">連線並同步常模</button>
-    <span id="normStatus" class="status-pill">尚未載入常模（可先填寫試次或點選 Demo）</span>
-  </div>
-</header>
-
-<div class="container">
-  <div class="tabs no-print">
-    <button class="tab-btn active" onclick="switchTab('tab-client', this)">1. 個案資料與年齡分流</button>
-    <button class="tab-btn" onclick="switchTab('tab-tasks', this)">2. 分測驗施測與質性觀察</button>
-    <button class="tab-btn" onclick="switchTab('tab-nonmotor', this)">3. 非動作因素評估 (P.7)</button>
-    <button class="tab-btn" onclick="switchTab('tab-report', this)">4. 計分總表與 A4 報告 (P.1 & P.8)</button>
-  </div>
-
-  <!-- 分頁 1：個案資料與年齡計算 -->
-  <div id="tab-client" class="tab-panel active">
-    <div class="card">
-      <div class="card-header">
-        <h2 class="card-title">個案基本資料與施測資訊</h2>
-        <span id="bandBadge" class="badge">請輸入出生與評估日期以判定 Age Band</span>
+  <!-- 1. 未登入時顯示的統一入口（與 index.html 同步） -->
+  <div id="authWrapper">
+    <div class="auth-card">
+      <h2>🩺 兒童職業治療臨床系統</h2>
+      <p class="auth-subtitle">請登入授權帳號以存取 MABC-3 常模換算系統</p>
+      <form onsubmit="handleLogin(event)">
+        <div class="form-group">
+          <label for="loginEmail">電子郵件帳號 (Email)</label>
+          <input type="email" id="loginEmail" placeholder="請輸入授權 Email" required>
+        </div>
+        <div class="form-group">
+          <label for="loginPassword">登入密碼</label>
+          <input type="password" id="loginPassword" placeholder="請輸入密碼" required>
+        </div>
+        <button type="submit" class="btn btn-primary btn-block" id="loginBtn">登入系統</button>
+      </form>
+      <p id="loginMsg" style="color: var(--danger); font-size: 13px; text-align: center; margin-top: 12px;"></p>
+      <div style="text-align:center; margin-top:14px; border-top:1px solid var(--border); padding-top:12px;">
+        <button type="button" class="btn btn-sm btn-secondary" onclick="enterLocalDemoMode()">本機離線測試進入</button>
       </div>
-      <div class="grid-3">
-        <div class="field">
-          <label>個案姓名 (Name)</label>
-          <input type="text" id="clientName" placeholder="例如：陳小明" oninput="syncReport()" />
-        </div>
-        <div class="field">
-          <label>性別 (Gender)</label>
-          <select id="clientGender" onchange="syncReport()">
-            <option value="">請選擇</option>
-            <option value="男 (Male)">男 (Male)</option>
-            <option value="女 (Female)">女 (Female)</option>
-            <option value="其他 (Other)">其他 (Other)</option>
-          </select>
-        </div>
-        <div class="field">
-          <label>慣用（書寫）手 (Preferred Hand)</label>
-          <select id="prefHand" onchange="onPrefHandChange()">
-            <option value="R">右手 (Right)</option>
-            <option value="L">左手 (Left)</option>
-            <option value="Both">雙手共用 (Both)</option>
-          </select>
-        </div>
-        <div class="field">
-          <label>學校 / 機構 (School/Setting)</label>
-          <input type="text" id="clientSchool" placeholder="學校或單位名稱" oninput="syncReport()" />
-        </div>
-        <div class="field">
-          <label>年級 / 班別 (Class/Grade)</label>
-          <input type="text" id="clientGrade" placeholder="例如：小三 / P3" oninput="syncReport()" />
-        </div>
-        <div class="field">
-          <label>評估人員 (Assessed by)</label>
-          <input type="text" id="assessor" placeholder="職業治療師姓名" oninput="syncReport()" />
-        </div>
-        <div class="field">
-          <label>轉介 / 評估原因 (Reason for assessment)</label>
-          <input type="text" id="reason" placeholder="例如：書寫與動作協調評估" oninput="syncReport()" />
-        </div>
-        <div class="field">
-          <label>是否已完成檢核表 (Checklist completed?)</label>
-          <select id="checklistDone" onchange="syncReport()">
-            <option value="N">否 (No)</option>
-            <option value="Y">是 (Yes)</option>
-          </select>
-        </div>
-        <div class="field">
-          <label>信賴區間水準 (Confidence Interval)</label>
-          <select id="ciLevel" onchange="recalculateAll()">
-            <option value="95">95% 信賴區間 (95% CI)</option>
-            <option value="90">90% 信賴區間 (90% CI)</option>
-          </select>
-        </div>
+    </div>
+  </div>
+
+  <!-- 2. 主系統畫面（與 index.html 結構一致） -->
+  <div id="mainWrapper">
+    <nav class="navbar">
+      <a href="index.html" class="brand">常模與臨床輔助系統</a>
+      <div class="nav-links">
+        <a href="index.html">首頁</a>
+        <a href="soap.html">SOAP 病歷庫</a>
+        <a href="bot2.html">BOT-2</a>
+        <a href="vmi6.html">VMI-6</a>
+        <a href="pdms2.html">PDMS-2</a>
+        <a href="bot3.html">BOT-3</a>
+        <a href="tvps4.html">TVPS-4</a>
+        <a href="mabc3.html" class="active">MABC-3</a>
+      </div>
+    </nav>
+
+    <div class="user-bar">
+      <div>
+        <span>👤 目前登入：<strong id="userEmailDisplay">未登入</strong></span>
+        <span id="userRoleBadge" class="role-tag role-user" style="margin-left:6px;">一般用戶</span>
+        <span id="syncStatus" style="color:#059669; margin-left:10px;"></span>
+      </div>
+      <div style="display:flex; gap:8px;">
+        <a href="index.html" class="btn btn-sm btn-secondary" style="text-decoration:none;">← 返回工作台</a>
+        <button class="btn btn-sm btn-danger" onclick="logoutSystem()">登出系統</button>
       </div>
     </div>
 
-    <div class="card">
-      <div class="card-header">
-        <h2 class="card-title">實足年齡計算與版本自動切換 (Chronological Age)</h2>
+    <section class="hero">
+      <div class="hero-inner">
         <div>
-          <label style="font-size:0.82rem; color:#475569;">手動覆寫版本：</label>
-          <select id="manualBandOverride" onchange="onManualBandChange()" style="padding:4px 8px; border-radius:6px; border:1px solid #cbd5e1;">
-            <option value="AUTO">自動依年齡判定 (建議)</option>
-            <option value="AB1_3Y">Age Band 1 (3:0–3:11 歲 · 7項減項版)</option>
-            <option value="AB1">Age Band 1 (4:0–6:11 歲 · 10項完整版)</option>
-            <option value="AB2">Age Band 2 (7:0–11:11 歲 · 10項完整版)</option>
-            <option value="AB3">Age Band 3 (12:0–25:11 歲 · 10項完整版)</option>
-          </select>
+          <h1>MABC-3 兒童動作評估量表（第三版）</h1>
+          <p>Movement Assessment Battery for Children – Third Edition (Age Band 1 / 2 / 3)</p>
+        </div>
+        <div class="hero-actions">
+          <button class="btn btn-sm btn-outline-light" onclick="loadDemoNorms()">載入示範常模 (Demo)</button>
+          <button class="btn btn-sm btn-outline-light" onclick="fillDemoCase()">填入模擬個案</button>
+          <button class="btn btn-sm btn-white" onclick="window.print()">🖨️ 列印 / 匯出 A4 報告</button>
         </div>
       </div>
-      <div class="grid-4">
-        <div class="field">
-          <label>評估日期 (Date Tested)</label>
-          <input type="date" id="testDate" onchange="calculateAge()" />
+
+      <div class="api-bar">
+        <label for="gasUrl" style="font-weight:bold; color:#e0f2fe;">MABC-3 常模 API 網址：</label>
+        <input type="text" id="gasUrl" placeholder="請貼上 MABC3_Master_Norms 的 Google Apps Script /exec 網址..." />
+        <button class="btn btn-sm btn-white" onclick="saveAndFetchNorms()">連線並同步常模</button>
+        <span id="normStatus" class="status-pill">尚未載入常模</span>
+      </div>
+    </section>
+
+    <main class="container">
+      <div class="tabs-card no-print">
+        <button class="tab-btn active" onclick="switchTab('tab-client', this)">1. 個案資料與年齡分流</button>
+        <button class="tab-btn" onclick="switchTab('tab-tasks', this)">2. 分測驗施測與質性觀察</button>
+        <button class="tab-btn" onclick="switchTab('tab-nonmotor', this)">3. 非動作因素評估 (P.7)</button>
+        <button class="tab-btn" onclick="switchTab('tab-report', this)">4. 計分總表與 A4 報告 (P.1 & P.8)</button>
+      </div>
+
+      <!-- 分頁 1：個案資料與年齡計算 -->
+      <div id="tab-client" class="tab-panel active">
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">個案基本資料與施測資訊</h2>
+            <span id="bandBadge" class="tool-badge">請輸入出生與評估日期以判定 Age Band</span>
+          </div>
+          <div class="grid-3">
+            <div class="field">
+              <label>個案姓名 (Name)</label>
+              <input type="text" id="clientName" placeholder="例如：陳小明" oninput="syncReport()" />
+            </div>
+            <div class="field">
+              <label>性別 (Gender)</label>
+              <select id="clientGender" onchange="syncReport()">
+                <option value="">請選擇</option>
+                <option value="男 (Male)">男 (Male)</option>
+                <option value="女 (Female)">女 (Female)</option>
+                <option value="其他 (Other)">其他 (Other)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>慣用（書寫）手 (Preferred Hand)</label>
+              <select id="prefHand" onchange="onPrefHandChange()">
+                <option value="R">右手 (Right)</option>
+                <option value="L">左手 (Left)</option>
+                <option value="Both">雙手共用 (Both)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>學校 / 機構 (School/Setting)</label>
+              <input type="text" id="clientSchool" placeholder="學校或單位名稱" oninput="syncReport()" />
+            </div>
+            <div class="field">
+              <label>年級 / 班別 (Class/Grade)</label>
+              <input type="text" id="clientGrade" placeholder="例如：小三 / P3" oninput="syncReport()" />
+            </div>
+            <div class="field">
+              <label>評估人員 (Assessed by)</label>
+              <input type="text" id="assessor" placeholder="職業治療師姓名" oninput="syncReport()" />
+            </div>
+            <div class="field">
+              <label>轉介 / 評估原因 (Reason for assessment)</label>
+              <input type="text" id="reason" placeholder="例如：書寫與動作協調評估" oninput="syncReport()" />
+            </div>
+            <div class="field">
+              <label>是否已完成檢核表 (Checklist completed?)</label>
+              <select id="checklistDone" onchange="syncReport()">
+                <option value="N">否 (No)</option>
+                <option value="Y">是 (Yes)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>信賴區間水準 (Confidence Interval)</label>
+              <select id="ciLevel" onchange="recalculateAll()">
+                <option value="95">95% 信賴區間 (95% CI)</option>
+                <option value="90">90% 信賴區間 (90% CI)</option>
+              </select>
+            </div>
+          </div>
         </div>
-        <div class="field">
-          <label>出生日期 (Date of Birth)</label>
-          <input type="date" id="dobDate" onchange="calculateAge()" />
-        </div>
-        <div class="field">
-          <label>實足年齡 (Years : Months : Days)</label>
-          <input type="text" id="ageDisplay" readonly placeholder="自動計算" />
-        </div>
-        <div class="field">
-          <label>總月齡 / 常模查表區間</label>
-          <input type="text" id="ageGroupDisplay" readonly placeholder="自動對應" />
+
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">實足年齡計算與版本自動切換 (Chronological Age)</h2>
+            <div>
+              <label style="font-size:13px; color:var(--muted);">手動覆寫版本：</label>
+              <select id="manualBandOverride" onchange="onManualBandChange()" style="padding:5px 9px; border-radius:6px; border:1px solid var(--input-border);">
+                <option value="AUTO">自動依年齡判定 (建議)</option>
+                <option value="AB1_3Y">Age Band 1 (3:0–3:11 歲 · 7項減項版)</option>
+                <option value="AB1">Age Band 1 (4:0–6:11 歲 · 10項完整版)</option>
+                <option value="AB2">Age Band 2 (7:0–11:11 歲 · 10項完整版)</option>
+                <option value="AB3">Age Band 3 (12:0–25:11 歲 · 10項完整版)</option>
+              </select>
+            </div>
+          </div>
+          <div class="grid-4">
+            <div class="field">
+              <label>評估日期 (Date Tested)</label>
+              <input type="date" id="testDate" onchange="calculateAge()" />
+            </div>
+            <div class="field">
+              <label>出生日期 (Date of Birth)</label>
+              <input type="date" id="dobDate" onchange="calculateAge()" />
+            </div>
+            <div class="field">
+              <label>實足年齡 (Years : Months : Days)</label>
+              <input type="text" id="ageDisplay" readonly placeholder="自動計算" />
+            </div>
+            <div class="field">
+              <label>總月齡 / 常模查表區間</label>
+              <input type="text" id="ageGroupDisplay" readonly placeholder="自動對應" />
+            </div>
+          </div>
+          <div id="bandNotice" style="margin-top:14px; padding:11px 14px; background:var(--primary-soft); border:1px solid var(--primary-border); border-radius:8px; font-size:13px; color:#0369a1;">
+            系統將依據實足年齡自動切換對應的施測項目名稱、雙側計算規則與質性觀察檢核項目。
+          </div>
         </div>
       </div>
-      <div id="bandNotice" style="margin-top:12px; padding:10px 12px; background:#eff6ff; border-radius:6px; font-size:0.88rem; color:#1e3a8a;">
-        系統將依據實足年齡自動切換對應的施測項目名稱、雙側計算規則與質性觀察檢核項目。
+
+      <!-- 分頁 2：分測驗施測與質性觀察 -->
+      <div id="tab-tasks" class="tab-panel">
+        <div id="tasksContainer"></div>
+      </div>
+
+      <!-- 分頁 3：非動作因素評估 (P.7) -->
+      <div id="tab-nonmotor" class="tab-panel">
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">可能影響動作表現的非動作因素 (Non-Motor Factors - Page 7)</h2>
+            <span class="tool-badge amber">總分：<span id="nmTotalBadge">0</span> / 14 分</span>
+          </div>
+          <p style="font-size:13px; color:var(--muted); margin-top:0;">
+            請評估受測者在整個施測過程中（包含測驗進行中與測驗間隔），是否出現下列行為特徵並影響其動作表現（0 = 否 No，1 = 是 Yes）：
+          </p>
+          <table>
+            <thead>
+              <tr>
+                <th style="width:48px;" class="num">#</th>
+                <th>行為與非動作觀察項目</th>
+                <th style="width:125px;" class="num">計分 (0 / 1)</th>
+              </tr>
+            </thead>
+            <tbody id="nonMotorTableBody"></tbody>
+          </table>
+
+          <div class="grid-2" style="margin-top:16px;">
+            <div class="field">
+              <label>其他觀察（請註明，但不計入總分 Other - specify, do not score）</label>
+              <input type="text" id="nmOtherText" placeholder="選填補充觀察..." oninput="syncReport()" />
+            </div>
+            <div class="field">
+              <label>整體而言，這些行為是否影響受測者展現其真實動作能力？</label>
+              <select id="nmAffected" onchange="syncReport()">
+                <option value="N">否 (No)</option>
+                <option value="Y">是 (Yes)</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-header">
+              <h3 class="card-title">可能影響動作的生理因素 (Physical Factors)</h3>
+            </div>
+            <div id="physicalFactorsBox"></div>
+          </div>
+          <div class="card">
+            <div class="card-header">
+              <h3 class="card-title">已知診斷或額外需求 (Known Difficulties / Additional Needs)</h3>
+            </div>
+            <div id="additionalNeedsBox"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 分頁 4：計分總表與 A4 報告 -->
+      <div id="tab-report" class="tab-panel">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title" style="font-size:19px;">MABC-3 評估計分總表與臨床報告 (Record Form Summary)</h2>
+              <span style="font-size:13px; color:var(--muted);" id="reportBandSubtitle">Age Band 未設定</span>
+            </div>
+            <button class="btn btn-primary no-print" onclick="window.print()">🖨️ 列印 / 另存 PDF (A4)</button>
+          </div>
+
+          <table>
+            <tbody>
+              <tr>
+                <th style="width:14%;">個案姓名</th><td style="width:19%;" id="repName">-</td>
+                <th style="width:14%;">性別 / 慣用手</th><td style="width:19%;" id="repGenderHand">-</td>
+                <th style="width:14%;">實足年齡</th><td style="width:20%;" id="repAge">-</td>
+              </tr>
+              <tr>
+                <th>出生日期</th><td id="repDob">-</td>
+                <th>評估日期</th><td id="repTestDate">-</td>
+                <th>學校 / 年級</th><td id="repSchoolGrade">-</td>
+              </tr>
+              <tr>
+                <th>評估人員</th><td id="repAssessor">-</td>
+                <th>轉介原因</th><td id="repReason">-</td>
+                <th>檢核表 / CI</th><td id="repCheckCi">-</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <h3 style="margin:20px 0 6px; font-size:15px; color:var(--primary-hover);">一、各分測驗原始分與量表分數 (Task Scores & Equivalent Scaled Scores)</h3>
+          <table>
+            <thead>
+              <tr>
+                <th style="width:11%;">項目代碼</th>
+                <th style="width:33%;">分測驗名稱 (Task Name)</th>
+                <th style="width:24%;">最佳試次原始分 (Best Raw)</th>
+                <th style="width:16%;" class="num">單側量表分</th>
+                <th style="width:16%;" class="num">任務量表分</th>
+              </tr>
+            </thead>
+            <tbody id="repTaskBody"></tbody>
+          </table>
+          <p style="font-size:12px; color:var(--muted); margin:5px 0 0;">
+            * 雙側項目（標記 * 者）計算規則：分別查詢兩側肢體量表分數後相加除以 2；若平均值大於 10 則無條件進位，小於 10 則無條件捨去。
+          </p>
+
+          <h3 style="margin:20px 0 6px; font-size:15px; color:var(--primary-hover);">二、三大領域分數與總動作分數 (Domain Scores & Total Motor Score)</h3>
+          <table>
+            <thead>
+              <tr>
+                <th style="width:28%;">分數類別 (Composite / Domain)</th>
+                <th style="width:24%;">組成項目</th>
+                <th style="width:12%;" class="num">量表分總和</th>
+                <th style="width:12%;" class="num">T 分數</th>
+                <th style="width:12%;" class="num">百分等級</th>
+                <th style="width:12%;" class="num" id="repCiHeader">95% CI</th>
+              </tr>
+            </thead>
+            <tbody id="repDomainBody"></tbody>
+          </table>
+
+          <h3 style="margin:20px 0 6px; font-size:15px; color:var(--primary-hover);">三、非動作因素與相關背景摘要 (Non-Motor & Background Factors)</h3>
+          <table>
+            <tbody>
+              <tr>
+                <th style="width:24%;">非動作因素總分</th>
+                <td style="width:26%;"><strong id="repNmScore">0</strong> / 14 分（影響真實表現：<strong id="repNmAff">否</strong>）</td>
+                <th style="width:24%;">勾選之非動作行為</th>
+                <td style="width:26%;" id="repNmList">無</td>
+              </tr>
+              <tr>
+                <th>生理影響因素</th>
+                <td id="repPhysList">無</td>
+                <th>已知診斷 / 額外需求</th>
+                <td id="repNeedsList">無</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Page 8 質性觀察總表 -->
+        <div class="card page-break">
+          <div class="card-header">
+            <h2 class="card-title">四、質性觀察總表 (Qualitative Observations Summary - Page 8)</h2>
+            <span style="font-size:12px; color:var(--muted);">自動彙整各分測驗勾選之姿勢控制與任務適應觀察</span>
+          </div>
+          <table>
+            <thead>
+              <tr>
+                <th style="width:26%;">領域與任務性質 (Task Description)</th>
+                <th style="width:37%;">姿勢與身體控制 (Posture / Body Control)</th>
+                <th style="width:37%;">任務需求適應 (Adaptation to Task Requirements)</th>
+              </tr>
+            </thead>
+            <tbody id="repQualSummaryBody"></tbody>
+          </table>
+
+          <div class="field" style="margin-top:16px;">
+            <label>臨床總結與治療建議 (Clinical Summary & Recommendations)</label>
+            <textarea id="clinicalConclusion" rows="4" placeholder="可在此撰寫整體動作表現分析、臨床判讀與後續職業治療建議..."></textarea>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- 底部即時分數狀態列 -->
+    <div class="sticky-footer no-print">
+      <div class="score-pills">
+        <div class="s-pill">版本：<span id="footBand">-</span></div>
+        <div class="s-pill">MD 手部靈巧：<span id="footMD">-</span></div>
+        <div class="s-pill">A&C 瞄準接球：<span id="footAC">-</span></div>
+        <div class="s-pill">B&L 平衡移動：<span id="footBL">-</span></div>
+        <div class="s-pill">TMS 總分：<span id="footTMS">-</span></div>
+        <div class="s-pill">非動作：<span id="footNM">0/14</span></div>
+      </div>
+      <div style="display:flex; gap:8px;">
+        <button class="btn btn-sm btn-secondary" onclick="resetForm()">清空重填</button>
+        <button class="btn btn-sm btn-primary" onclick="switchTab('tab-report', document.querySelectorAll('.tab-btn')[3])">檢視總表與報告 →</button>
       </div>
     </div>
   </div>
-
-  <!-- 分頁 2：分測驗施測與質性觀察（動態渲染） -->
-  <div id="tab-tasks" class="tab-panel">
-    <div id="tasksContainer"></div>
-  </div>
-
-  <!-- 分頁 3：非動作因素評估 (P.7) -->
-  <div id="tab-nonmotor" class="tab-panel">
-    <div class="card">
-      <div class="card-header">
-        <h2 class="card-title">可能影響動作表現的非動作因素 (Non-Motor Factors - Page 7)</h2>
-        <span class="badge amber">總分：<span id="nmTotalBadge">0</span> / 14 分</span>
-      </div>
-      <p style="font-size:0.86rem; color:#475569; margin-top:0;">
-        請評估受測者在整個施測過程中（包含測驗進行中與測驗間隔），是否出現下列行為特徵並影響其動作表現（0 = 否 No，1 = 是 Yes）：
-      </p>
-      <table>
-        <thead>
-          <tr>
-            <th style="width:45px;" class="num">#</th>
-            <th>行為與非動作觀察項目</th>
-            <th style="width:120px;" class="num">計分 (0 / 1)</th>
-          </tr>
-        </thead>
-        <tbody id="nonMotorTableBody"></tbody>
-      </table>
-
-      <div class="grid-2" style="margin-top:14px;">
-        <div class="field">
-          <label>其他觀察（請註明，但不計入總分 Other - specify, do not score）</label>
-          <input type="text" id="nmOtherText" placeholder="選填補充觀察..." oninput="syncReport()" />
-        </div>
-        <div class="field">
-          <label>整體而言，這些行為是否影響受測者展現其真實動作能力？</label>
-          <select id="nmAffected" onchange="syncReport()">
-            <option value="N">否 (No)</option>
-            <option value="Y">是 (Yes)</option>
-          </select>
-        </div>
-      </div>
-    </div>
-
-    <div class="grid-2">
-      <div class="card">
-        <div class="card-header">
-          <h3 class="card-title">可能影響動作的生理因素 (Physical Factors)</h3>
-        </div>
-        <div id="physicalFactorsBox"></div>
-      </div>
-      <div class="card">
-        <div class="card-header">
-          <h3 class="card-title">已知診斷或額外需求 (Known Difficulties / Additional Needs)</h3>
-        </div>
-        <div id="additionalNeedsBox"></div>
-      </div>
-    </div>
-  </div>
-
-  <!-- 分頁 4：計分總表與 A4 報告 -->
-  <div id="tab-report" class="tab-panel">
-    <div class="card">
-      <div class="card-header">
-        <div>
-          <h2 class="card-title" style="font-size:1.25rem;">MABC-3 評估計分總表與臨床報告 (Record Form Summary)</h2>
-          <span style="font-size:0.83rem; color:#64748b;" id="reportBandSubtitle">Age Band 未設定</span>
-        </div>
-        <button class="btn-primary no-print" onclick="window.print()">列印 / 另存 PDF (A4)</button>
-      </div>
-
-      <!-- 個案摘要列 -->
-      <table>
-        <tbody>
-          <tr>
-            <th style="width:14%;">個案姓名</th><td style="width:19%;" id="repName">-</td>
-            <th style="width:14%;">性別 / 慣用手</th><td style="width:19%;" id="repGenderHand">-</td>
-            <th style="width:14%;">實足年齡</th><td style="width:20%;" id="repAge">-</td>
-          </tr>
-          <tr>
-            <th>出生日期</th><td id="repDob">-</td>
-            <th>評估日期</th><td id="repTestDate">-</td>
-            <th>學校 / 年級</th><td id="repSchoolGrade">-</td>
-          </tr>
-          <tr>
-            <th>評估人員</th><td id="repAssessor">-</td>
-            <th>轉介原因</th><td id="repReason">-</td>
-            <th>檢核表 / CI</th><td id="repCheckCi">-</td>
-          </tr>
-        </tbody>
-      </table>
-
-      <!-- 任務量表分數總表 -->
-      <h3 style="margin:18px 0 6px; font-size:1rem; color:#1e3a8a;">一、各分測驗原始分與量表分數 (Task Scores & Equivalent Scaled Scores)</h3>
-      <table>
-        <thead>
-          <tr>
-            <th style="width:11%;">項目代碼</th>
-            <th style="width:33%;">分測驗名稱 (Task Name)</th>
-            <th style="width:24%;">最佳試次原始分 (Best Raw)</th>
-            <th style="width:16%;" class="num">單側量表分</th>
-            <th style="width:16%;" class="num">任務量表分</th>
-          </tr>
-        </thead>
-        <tbody id="repTaskBody"></tbody>
-      </table>
-      <p style="font-size:0.8rem; color:#475569; margin:4px 0 0;">
-        * 雙側項目（標記 * 者）計算規則：分別查詢兩側肢體量表分數後相加除以 2；若平均值大於 10 則無條件進位，小於 10 則無條件捨去。
-      </p>
-
-      <!-- 三大領域與總動作分數 -->
-      <h3 style="margin:18px 0 6px; font-size:1rem; color:#1e3a8a;">二、三大領域分數與總動作分數 (Domain Scores & Total Motor Score)</h3>
-      <table>
-        <thead>
-          <tr>
-            <th style="width:28%;">分數類別 (Composite / Domain)</th>
-            <th style="width:24%;">組成項目</th>
-            <th style="width:12%;" class="num">量表分總和</th>
-            <th style="width:12%;" class="num">T 分數</th>
-            <th style="width:12%;" class="num">百分等級</th>
-            <th style="width:12%;" class="num" id="repCiHeader">95% CI</th>
-          </tr>
-        </thead>
-        <tbody id="repDomainBody"></tbody>
-      </table>
-
-      <!-- 非動作因素摘要 -->
-      <h3 style="margin:18px 0 6px; font-size:1rem; color:#1e3a8a;">三、非動作因素與相關背景摘要 (Non-Motor & Background Factors)</h3>
-      <table>
-        <tbody>
-          <tr>
-            <th style="width:24%;">非動作因素總分</th>
-            <td style="width:26%;"><strong id="repNmScore">0</strong> / 14 分（影響真實表現：<strong id="repNmAff">否</strong>）</td>
-            <th style="width:24%;">勾選之非動作行為</th>
-            <td style="width:26%;" id="repNmList">無</td>
-          </tr>
-          <tr>
-            <th>生理影響因素</th>
-            <td id="repPhysList">無</td>
-            <th>已知診斷 / 額外需求</th>
-            <td id="repNeedsList">無</td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
-
-    <!-- Page 8 質性觀察總表 -->
-    <div class="card page-break">
-      <div class="card-header">
-        <h2 class="card-title">四、質性觀察總表 (Qualitative Observations Summary - Page 8)</h2>
-        <span style="font-size:0.82rem; color:#64748b;">自動彙整各分測驗勾選之姿勢控制與任務適應觀察</span>
-      </div>
-      <table>
-        <thead>
-          <tr>
-            <th style="width:26%;">領域與任務性質 (Task Description)</th>
-            <th style="width:37%;">姿勢與身體控制 (Posture / Body Control)</th>
-            <th style="width:37%;">任務需求適應 (Adaptation to Task Requirements)</th>
-          </tr>
-        </thead>
-        <tbody id="repQualSummaryBody"></tbody>
-      </table>
-
-      <div class="field" style="margin-top:14px;">
-        <label>臨床總結與治療建議 (Clinical Summary & Recommendations)</label>
-        <textarea id="clinicalConclusion" rows="4" placeholder="可在此撰寫整體動作表現分析、臨床判讀與後續職能治療建議..."></textarea>
-      </div>
-    </div>
-  </div>
-</div>
-
-<!-- 底部即時分數狀態列 -->
-<div class="sticky-footer no-print">
-  <div class="score-pills">
-    <div class="s-pill">版本：<span id="footBand">-</span></div>
-    <div class="s-pill">MD 手部靈巧：<span id="footMD">-</span></div>
-    <div class="s-pill">A&C 瞄準接球：<span id="footAC">-</span></div>
-    <div class="s-pill">B&L 平衡移動：<span id="footBL">-</span></div>
-    <div class="s-pill">TMS 總分：<span id="footTMS">-</span></div>
-    <div class="s-pill">非動作：<span id="footNM">0/14</span></div>
-  </div>
-  <div style="display:flex; gap:8px;">
-    <button class="btn-secondary" onclick="resetForm()">清空重填</button>
-    <button class="btn-accent" onclick="switchTab('tab-report', document.querySelectorAll('.tab-btn')[3])">檢視總表與報告</button>
-  </div>
-</div>
 
 <script>
+/**
+ * ==========================================
+ * 0. 主系統單一登入 (SSO) 與 API 設定
+ * ==========================================
+ */
+const AUTH_GAS_URL = "https://script.google.com/macros/s/AKfycbwhfwdgLgn52KR9NozwyDYKW9kwt9igAa5ub8x3NVCpAfkhqH2GZxoVbTwdIDHNkRAA/exec";
+const SESSION_KEY = "ot_system_auth_session_v1";
+let sessionData = null;
+
+function callAuthGAS(payload) {
+  return new Promise((resolve, reject) => {
+    const callbackName = "auth_cb_" + Date.now() + "_" + Math.floor(Math.random() * 10000);
+    const params = new URLSearchParams();
+    params.append("callback", callbackName);
+    for (const key in payload) {
+      if (payload[key] !== null && payload[key] !== undefined) {
+        params.append(key, payload[key]);
+      }
+    }
+    const script = document.createElement("script");
+    const timer = setTimeout(() => {
+      cleanup();
+      reject(new Error("連線逾時，請確認網路狀態或 Apps Script 部署權限"));
+    }, 15000);
+
+    function cleanup() {
+      clearTimeout(timer);
+      delete window[callbackName];
+      if (script.parentNode) script.parentNode.removeChild(script);
+    }
+    window[callbackName] = (data) => { cleanup(); resolve(data); };
+    script.onerror = () => { cleanup(); reject(new Error("無法載入後端指令碼")); };
+    script.src = `${AUTH_GAS_URL}?${params.toString()}`;
+    document.body.appendChild(script);
+  });
+}
+
+async function handleLogin(event) {
+  event.preventDefault();
+  const email = document.getElementById("loginEmail").value.trim().toLowerCase();
+  const password = document.getElementById("loginPassword").value;
+  const btn = document.getElementById("loginBtn");
+  const msg = document.getElementById("loginMsg");
+
+  btn.disabled = true;
+  btn.textContent = "雲端驗證中，請稍候...";
+  msg.textContent = "";
+
+  try {
+    const res = await callAuthGAS({ action: "login", email, password });
+    if (res.status === "success") {
+      sessionData = {
+        user: res.user,
+        password: password,
+        usersList: res.usersList || [],
+        goalsDB: res.goalsDB || null,
+        loginTime: Date.now()
+      };
+      sessionStorage.setItem(SESSION_KEY, JSON.stringify(sessionData));
+      applySessionUI();
+    } else {
+      msg.textContent = "❌ " + (res.message || "帳號或密碼錯誤");
+    }
+  } catch (err) {
+    msg.textContent = "❌ " + err.message;
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "登入系統";
+  }
+}
+
+function enterLocalDemoMode() {
+  sessionData = {
+    user: { email: "local-test@ot-clinic.local", role: "admin" },
+    isLocalDemo: true
+  };
+  applySessionUI();
+}
+
+function applySessionUI() {
+  document.getElementById("authWrapper").style.display = "none";
+  document.getElementById("mainWrapper").style.display = "flex";
+  document.getElementById("userEmailDisplay").textContent = sessionData.user.email;
+
+  const badge = document.getElementById("userRoleBadge");
+  if (sessionData.user.role === "admin") {
+    badge.textContent = "管理員";
+    badge.className = "role-tag role-admin";
+  } else {
+    badge.textContent = "一般用戶";
+    badge.className = "role-tag role-user";
+  }
+  document.getElementById("syncStatus").textContent = sessionData.isLocalDemo
+    ? "⚠️ 本機離線測試模式"
+    : "✅ 已通過雲端驗證";
+}
+
+function logoutSystem() {
+  sessionStorage.removeItem(SESSION_KEY);
+  sessionData = null;
+  document.getElementById("loginPassword").value = "";
+  document.getElementById("mainWrapper").style.display = "none";
+  document.getElementById("authWrapper").style.display = "flex";
+}
+
 /**
  * ==========================================
  * 1. MABC-3 三大年齡層完整結構與觀察題庫定義
@@ -1445,11 +1670,10 @@ let currentBand = "AB2";
 let matchedAgeGroup = "";
 let totalMonths = null;
 
-// 儲存各測驗輸入資料與質性勾選
 const state = {
   trials: {},
-  shots: {},      // 10次試作按鈕狀態陣列 [null|1|0]
-  qualChecks: {}, // { taskCode: { posture: Set, adapt: Set } }
+  shots: {},
+  qualChecks: {},
   comments: {},
   nmScores: new Array(14).fill(0),
   physChecks: new Set(),
@@ -1457,16 +1681,40 @@ const state = {
 };
 
 window.addEventListener("DOMContentLoaded", () => {
-  const savedUrl = localStorage.getItem("MABC3_GAS_URL");
-  if (savedUrl) {
-    document.getElementById("gasUrl").value = savedUrl;
+  // 1. 檢查主系統 SSO Session
+  const savedSession = sessionStorage.getItem(SESSION_KEY);
+  if (savedSession) {
+    try {
+      sessionData = JSON.parse(savedSession);
+      if (sessionData && sessionData.user) {
+        applySessionUI();
+      } else {
+        document.getElementById("authWrapper").style.display = "flex";
+        document.getElementById("mainWrapper").style.display = "none";
+      }
+    } catch (e) {
+      document.getElementById("authWrapper").style.display = "flex";
+      document.getElementById("mainWrapper").style.display = "none";
+    }
+  } else {
+    document.getElementById("authWrapper").style.display = "flex";
+    document.getElementById("mainWrapper").style.display = "none";
   }
+
+  // 2. 初始化日期與介面
   const today = new Date().toISOString().split("T")[0];
   document.getElementById("testDate").value = today;
 
   renderNonMotorSection();
   renderTasksUI();
   recalculateAll();
+
+  // 3. 若已儲存 MABC-3 常模 GAS 網址，自動同步
+  const savedUrl = localStorage.getItem("MABC3_GAS_URL");
+  if (savedUrl) {
+    document.getElementById("gasUrl").value = savedUrl;
+    saveAndFetchNorms(true);
+  }
 });
 
 function switchTab(tabId, btnEl) {
@@ -1479,19 +1727,19 @@ function switchTab(tabId, btnEl) {
 
 /**
  * ==========================================
- * 3. Google Apps Script 連線與 Demo 常模
+ * 3. Google Apps Script 常模連線與 Demo 常模
  * ==========================================
  */
-function saveAndFetchNorms() {
+function saveAndFetchNorms(silent = false) {
   const url = document.getElementById("gasUrl").value.trim();
   if (!url) {
-    alert("請先輸入 Google Apps Script Web App 網址！");
+    if (!silent) alert("請先輸入 MABC3_Master_Norms 的 Google Apps Script Web App 網址！");
     return;
   }
   localStorage.setItem("MABC3_GAS_URL", url);
   const statusEl = document.getElementById("normStatus");
   statusEl.className = "status-pill";
-  statusEl.textContent = "正在從 Google Sheet 讀取常模...";
+  statusEl.textContent = "正在同步常模...";
 
   const cbName = "mabc3Callback_" + Date.now();
   const script = document.createElement("script");
@@ -1500,7 +1748,7 @@ function saveAndFetchNorms() {
 
   const timer = setTimeout(() => {
     cleanup();
-    statusEl.textContent = "連線逾時，請檢查 GAS 權限是否設為「所有人 (Anyone)」";
+    statusEl.textContent = "連線逾時，請檢查部署權限";
   }, 12000);
 
   function cleanup() {
@@ -1522,7 +1770,7 @@ function saveAndFetchNorms() {
         ciTable: data.ciTable || []
       };
       statusEl.className = "status-pill ready";
-      statusEl.textContent = `已同步 GAS 常模 (${normDB.taskNorms.length} 筆任務常模)`;
+      statusEl.textContent = `已同步 GAS 常模 (${normDB.taskNorms.length} 筆)`;
       calculateAge();
       recalculateAll();
     } else {
@@ -1532,15 +1780,12 @@ function saveAndFetchNorms() {
 
   script.onerror = () => {
     cleanup();
-    statusEl.textContent = "載入失敗，請確認網址是否正確";
+    statusEl.textContent = "載入失敗，請確認網址";
   };
 
   document.body.appendChild(script);
 }
 
-/**
- * 內建示範常模（方便測試功能與排版，正式臨床請以 GAS 同步 Pearson 官方常模為準）
- */
 function loadDemoNorms() {
   normDB = {
     loaded: true,
@@ -1551,24 +1796,17 @@ function loadDemoNorms() {
       ["7:0-11:11", "AB2", 84, 143],
       ["12:0-25:11", "AB3", 144, 311]
     ],
-    // 通用示範常模區間（所有 BAND 共用，僅供系統測試驗證邏輯）
     taskNorms: [
-      // MD1 錯誤數（越少越高分）
       ["ALL", "MD1", 0, 0, 14], ["ALL", "MD1", 1, 2, 11], ["ALL", "MD1", 3, 5, 8], ["ALL", "MD1", 6, 99, 5],
       ["ALL", "MD1_TIME", 0, 20, 13], ["ALL", "MD1_TIME", 20.01, 35, 10], ["ALL", "MD1_TIME", 35.01, 999, 7],
-      // MD2, MD3, MD4 秒數（越快越高分）
       ["ALL", "MD2", 0, 18, 13], ["ALL", "MD2", 18.01, 25, 10], ["ALL", "MD2", 25.01, 35, 7], ["ALL", "MD2", 35.01, 999, 4],
       ["ALL", "MD3", 0, 22, 13], ["ALL", "MD3", 22.01, 32, 10], ["ALL", "MD3", 32.01, 45, 7], ["ALL", "MD3", 45.01, 999, 4],
       ["ALL", "MD4", 0, 25, 13], ["ALL", "MD4", 25.01, 38, 10], ["ALL", "MD4", 38.01, 55, 7], ["ALL", "MD4", 55.01, 999, 4],
-      // A&C1, A&C2, A&C3 命中次數（0-10，越多越高分）
       ["ALL", "A&C1", 9, 10, 13], ["ALL", "A&C1", 7, 8, 10], ["ALL", "A&C1", 4, 6, 7], ["ALL", "A&C1", 0, 3, 4],
       ["ALL", "A&C2", 8, 10, 13], ["ALL", "A&C2", 6, 7, 10], ["ALL", "A&C2", 3, 5, 7], ["ALL", "A&C2", 0, 2, 4],
       ["ALL", "A&C3", 8, 10, 13], ["ALL", "A&C3", 5, 7, 10], ["ALL", "A&C3", 3, 4, 7], ["ALL", "A&C3", 0, 2, 4],
-      // B&L1 平衡秒數（0-30，越久越高分）
       ["ALL", "B&L1", 28, 30, 13], ["ALL", "B&L1", 18, 27.99, 10], ["ALL", "B&L1", 8, 17.99, 7], ["ALL", "B&L1", 0, 7.99, 4],
-      // B&L2 步數（0-15，越多越高分）
       ["ALL", "B&L2", 15, 15, 13], ["ALL", "B&L2", 10, 14, 10], ["ALL", "B&L2", 5, 9, 7], ["ALL", "B&L2", 0, 4, 4],
-      // B&L3 跳躍加總（0-10，越多越高分）
       ["ALL", "B&L3", 10, 10, 13], ["ALL", "B&L3", 8, 9, 10], ["ALL", "B&L3", 5, 7, 7], ["ALL", "B&L3", 0, 4, 4]
     ],
     domainNorms: [],
@@ -1578,7 +1816,6 @@ function loadDemoNorms() {
       ["ALL", "90", "MD", 5], ["ALL", "90", "AC", 6], ["ALL", "90", "BL", 5], ["ALL", "90", "TMS", 4]
     ]
   };
-  // 自動產生示範領域與 TMS 對照表（T=50 為平均）
   for (let s = 1; s <= 190; s++) {
     const mdT = Math.min(80, Math.max(20, Math.round(50 + (s - 40) * 0.8)));
     const acBLT = Math.min(80, Math.max(20, Math.round(50 + (s - 30) * 1.0)));
@@ -1591,7 +1828,7 @@ function loadDemoNorms() {
 
   const statusEl = document.getElementById("normStatus");
   statusEl.className = "status-pill ready";
-  statusEl.textContent = "已載入示範常模 (Demo Mode — 僅供功能測試)";
+  statusEl.textContent = "已載入示範常模 (Demo Mode)";
   calculateAge();
   recalculateAll();
 }
@@ -1611,7 +1848,7 @@ function tToPercentile(t) {
 
 function fillDemoCase() {
   if (!normDB.loaded) loadDemoNorms();
-  document.getElementById("clientName").value = "林子轩";
+  document.getElementById("clientName").value = "林子軒";
   document.getElementById("clientGender").value = "男 (Male)";
   document.getElementById("prefHand").value = "R";
   document.getElementById("clientSchool").value = "澳門某公立學校";
@@ -1619,10 +1856,9 @@ function fillDemoCase() {
   document.getElementById("assessor").value = "黃sir (OT)";
   document.getElementById("reason").value = "書寫速度慢與動作協調評估";
   document.getElementById("testDate").value = "2026-12-02";
-  document.getElementById("dobDate").value = "2017-05-15"; // 9歲6個月 -> AB2
+  document.getElementById("dobDate").value = "2017-05-15";
   calculateAge();
 
-  // 填入模擬試次數據
   setVal("MD1_t1_err", 3); setVal("MD1_t1_time", 24.5);
   setVal("MD1_t2_err", 2); setVal("MD1_t2_time", 22.8);
   setVal("MD2_P_t1", 23.4); setVal("MD2_P_t2", 21.8);
@@ -1681,7 +1917,6 @@ function calculateAge() {
   totalMonths = years * 12 + months;
   document.getElementById("ageDisplay").value = `${years} 歲 ${months} 個月 ${days} 天 (${years}:${months})`;
 
-  // 查找常模表或依標準年齡判定 Band
   let detectedBand = "AB2";
   matchedAgeGroup = `${years}:${months}`;
 
@@ -1779,12 +2014,12 @@ function renderTasksUI() {
       <div class="card" id="card_${taskKey}">
         <div class="card-header">
           <div>
-            <span class="badge" style="margin-right:6px;">${t.code}</span>
-            <strong style="font-size:1.02rem;">${t.name}</strong>
+            <span class="tool-badge" style="margin-right:6px;">${t.code}</span>
+            <strong style="font-size:16px;">${t.name}</strong>
           </div>
-          <span style="font-size:0.8rem; color:#64748b;">${t.desc}</span>
+          <span style="font-size:12px; color:var(--muted);">${t.desc}</span>
         </div>
-        <p style="margin:0 0 10px; font-size:0.84rem; color:#475569;">${t.note}</p>
+        <p style="margin:0 0 12px; font-size:13px; color:var(--muted);">${t.note}</p>
         ${renderTaskInputBlock(taskKey, t, prefLabel, otherLabel)}
         <div class="result-strip" id="strip_${taskKey}">
           <span>最佳試次原始分：<strong>-</strong></span>
@@ -1810,7 +2045,6 @@ function renderStatusSelect(id) {
 }
 
 function renderTaskInputBlock(key, t, prefLabel, otherLabel) {
-  // 1. MD1 畫圓圈（錯誤數 + 秒數）
   if (t.type === "md1") {
     return `
       <div class="trial-box">
@@ -1830,7 +2064,6 @@ function renderTaskInputBlock(key, t, prefLabel, otherLabel) {
     `;
   }
 
-  // 2. 單側計時 (MD3, MD4)
   if (t.type === "time_single") {
     return `
       <div class="trial-box">
@@ -1848,7 +2081,6 @@ function renderTaskInputBlock(key, t, prefLabel, otherLabel) {
     `;
   }
 
-  // 3. 雙側手部計時 (MD2*)
   if (t.type === "time_bilateral_hand") {
     return `
       <div class="grid-2">
@@ -1878,7 +2110,6 @@ function renderTaskInputBlock(key, t, prefLabel, otherLabel) {
     `;
   }
 
-  // 4. 單側 10 次拋接球 (A&C1, A&C2, A&C3)
   if (t.type === "count10_single") {
     return `
       <div class="trial-box">
@@ -1887,13 +2118,12 @@ function renderTaskInputBlock(key, t, prefLabel, otherLabel) {
           <input type="number" id="${key}_total" min="0" max="10" step="1" oninput="recalculateAll()" />
           ${renderStatusSelect(`${key}_st`)}
         </div>
-        <div style="font-size:0.8rem; color:#64748b;">快速逐次點選（綠=成功，紅=失敗，自動加總）：</div>
+        <div style="font-size:12px; color:var(--muted);">快速逐次點選（綠=成功，紅=失敗，自動加總）：</div>
         <div class="shot-grid" id="shots_${key}">${renderShotButtons(key)}</div>
       </div>
     `;
   }
 
-  // 5. 雙側手部 10 次拋接球 (AB3 A&C1*, A&C3*)
   if (t.type === "count10_bilateral_hand") {
     return `
       <div class="grid-2">
@@ -1919,7 +2149,6 @@ function renderTaskInputBlock(key, t, prefLabel, otherLabel) {
     `;
   }
 
-  // 6. 雙側單腳平衡 (AB1 & AB2 B&L1*)
   if (t.type === "balance_bilateral_leg") {
     return `
       <div class="grid-2">
@@ -1949,7 +2178,6 @@ function renderTaskInputBlock(key, t, prefLabel, otherLabel) {
     `;
   }
 
-  // 7. 單項平衡板 (AB3 B&L1)
   if (t.type === "balance_single") {
     return `
       <div class="trial-box">
@@ -1967,7 +2195,6 @@ function renderTaskInputBlock(key, t, prefLabel, otherLabel) {
     `;
   }
 
-  // 8. 走直線步數 (B&L2)
   if (t.type === "steps_single") {
     return `
       <div class="trial-box">
@@ -1995,7 +2222,6 @@ function renderTaskInputBlock(key, t, prefLabel, otherLabel) {
     `;
   }
 
-  // 9. 雙腳跳墊子兩次加總 (AB1 B&L3)
   if (t.type === "hops_sum2_single") {
     return `
       <div class="trial-box">
@@ -2008,7 +2234,6 @@ function renderTaskInputBlock(key, t, prefLabel, otherLabel) {
     `;
   }
 
-  // 10. 雙側單腳跳墊子 (AB2 & AB3 B&L3*)
   if (t.type === "hops_bilateral_leg") {
     return `
       <div class="grid-2">
@@ -2127,7 +2352,7 @@ function renderQualDetails(key, t) {
           ${aHtml}
         </div>
       </div>
-      <div class="field" style="margin-top:8px;">
+      <div class="field" style="margin-top:10px;">
         <label>臨床觀察備註 (Comments)：</label>
         <input type="text" placeholder="選填此分測驗之行為或動作細節..." oninput="state.comments['${key}']=this.value; syncReport();" />
       </div>
@@ -2154,7 +2379,7 @@ function renderNonMotorSection() {
       <td class="num">${idx + 1}</td>
       <td>${text}</td>
       <td class="num">
-        <select onchange="state.nmScores[${idx}]=Number(this.value); updateNonMotorTotal();">
+        <select style="padding:4px 8px; border-radius:6px; border:1px solid var(--input-border);" onchange="state.nmScores[${idx}]=Number(this.value); updateNonMotorTotal();">
           <option value="0">0 (否)</option>
           <option value="1">1 (是)</option>
         </select>
@@ -2162,14 +2387,14 @@ function renderNonMotorSection() {
     </tr>
   `).join("");
 
-  document.getElementById("physicalFactorsBox").innerHTML = PHYSICAL_FACTORS.map((item, idx) => `
+  document.getElementById("physicalFactorsBox").innerHTML = PHYSICAL_FACTORS.map(item => `
     <label class="chk-item">
       <input type="checkbox" onchange="toggleSetItem(state.physChecks, '${item}', this.checked)" />
       <span>${item}</span>
     </label>
   `).join("");
 
-  document.getElementById("additionalNeedsBox").innerHTML = ADDITIONAL_NEEDS.map((item, idx) => `
+  document.getElementById("additionalNeedsBox").innerHTML = ADDITIONAL_NEEDS.map(item => `
     <label class="chk-item">
       <input type="checkbox" onchange="toggleSetItem(state.needsChecks, '${item}', this.checked)" />
       <span>${item}</span>
@@ -2329,12 +2554,9 @@ function recalculateAll() {
       const scP = (stP === "OK" && !Number.isNaN(vP)) ? lookupTaskScaled(key, vP) : "-";
       const scO = (stO === "OK" && !Number.isNaN(vO)) ? lookupTaskScaled(key, vO) : "-";
       const comb = calcBilateralScaled(scP, scO);
-      // 判定 Best vs Other
       let sideStr = `慣用:${scP} / 非慣用:${scO}`;
       if (typeof scP === "number" && typeof scO === "number") {
-        const bestS = Math.max(scP, scO);
-        const otherS = Math.min(scP, scO);
-        sideStr = `Best:${bestS} / Other:${otherS}`;
+        sideStr = `Best:${Math.max(scP, scO)} / Other:${Math.min(scP, scO)}`;
       }
       results[key] = {
         rawDisplay: `慣用 ${!Number.isNaN(vP) ? vP : "-"}/10 · 非慣用 ${!Number.isNaN(vO) ? vO : "-"}/10`,
@@ -2382,7 +2604,6 @@ function recalculateAll() {
       if (valid.length > 0) {
         valid.sort((a, b) => (b.line === "YES" ? 1 : 0) - (a.line === "YES" ? 1 : 0) || b.steps - a.steps);
         const best = valid[0];
-        // 若走完全線但步數少於 15，依手冊視為滿分表現（15步）查表
         const lookupVal = best.line === "YES" ? Math.max(best.steps, 15) : best.steps;
         results[key] = {
           rawDisplay: `${best.steps} 步 (全線: ${best.line})`,
@@ -2429,7 +2650,6 @@ function recalculateAll() {
       };
     }
 
-    // 更新各分測驗卡片底部的即時顯示條
     const strip = document.getElementById(`strip_${key}`);
     if (strip && results[key]) {
       let extra = "";
@@ -2446,7 +2666,6 @@ function recalculateAll() {
     }
   });
 
-  // 計算三大領域與 TMS
   const mdKeys = cfg.activeTasks.filter(k => cfg.tasks[k].domain === "MD");
   const acKeys = cfg.activeTasks.filter(k => cfg.tasks[k].domain === "AC");
   const blKeys = cfg.activeTasks.filter(k => cfg.tasks[k].domain === "BL");
@@ -2474,7 +2693,6 @@ function recalculateAll() {
     tms: tmsComp
   };
 
-  // 更新底部狀態列
   document.getElementById("footMD").textContent = typeof mdSum === "number" ? `${mdSum} (T=${mdComp.tScore})` : "-";
   document.getElementById("footAC").textContent = typeof acSum === "number" ? `${acSum} (T=${acComp.tScore})` : "-";
   document.getElementById("footBL").textContent = typeof blSum === "number" ? `${blSum} (T=${blComp.tScore})` : "-";
@@ -2523,7 +2741,6 @@ function syncReport() {
   const cfg = BAND_CONFIG[currentBand];
   const ciLevel = document.getElementById("ciLevel").value;
 
-  // 基本資料
   document.getElementById("repName").textContent = document.getElementById("clientName").value || "-";
   const gender = document.getElementById("clientGender").value || "-";
   const hand = document.getElementById("prefHand").value;
@@ -2539,7 +2756,6 @@ function syncReport() {
   document.getElementById("repCheckCi").textContent = `Checklist: ${document.getElementById("checklistDone").value} / ${ciLevel}% CI`;
   document.getElementById("repCiHeader").textContent = `${ciLevel}% CI`;
 
-  // 任務量表總表
   const taskBody = document.getElementById("repTaskBody");
   let tHtml = cfg.activeTasks.map(k => {
     const t = cfg.tasks[k];
@@ -2568,7 +2784,6 @@ function syncReport() {
   }
   taskBody.innerHTML = tHtml;
 
-  // 三大領域與 TMS 總表
   const mdFormula = currentBand === "AB1_3Y" ? "MD2 + MD3" : "MD1 + MD2 + MD3 + MD4";
   const acFormula = currentBand === "AB1_3Y" ? "A&C1 + A&C2" : "A&C1 + A&C2 + A&C3";
   const blFormula = "B&L1 + B&L2 + B&L3";
@@ -2611,7 +2826,6 @@ function syncReport() {
     </tr>
   `;
 
-  // 非動作因素摘要
   const nmSum = state.nmScores.reduce((a, b) => a + b, 0);
   document.getElementById("repNmScore").textContent = nmSum;
   document.getElementById("repNmAff").textContent = document.getElementById("nmAffected").value === "Y" ? "是 (Yes)" : "否 (No)";
@@ -2629,17 +2843,16 @@ function syncReport() {
   document.getElementById("repNeedsList").textContent = state.needsChecks.size > 0
     ? Array.from(state.needsChecks).map(s => s.split(" (")[0]).join("、") : "無";
 
-  // Page 8 質性觀察總表自動彙整
   const qualBody = document.getElementById("repQualSummaryBody");
   qualBody.innerHTML = cfg.activeTasks.map(k => {
     const t = cfg.tasks[k];
     const q = state.qualChecks[k] || { posture: new Set(), adapt: new Set() };
     const pList = Array.from(q.posture).map(idx => `• ${t.postureOpts[idx]}`).join("<br>");
     const aList = Array.from(q.adapt).map(idx => `• ${t.adaptOpts[idx]}`).join("<br>");
-    const cmt = state.comments[k] ? `<div style="margin-top:4px; color:#1e40af;"><em>備註：${state.comments[k]}</em></div>` : "";
+    const cmt = state.comments[k] ? `<div style="margin-top:4px; color:#0284c7;"><em>備註：${state.comments[k]}</em></div>` : "";
     return `
       <tr>
-        <td><strong>${t.code}</strong><br><span style="font-size:0.8rem; color:#475569;">${t.desc}</span></td>
+        <td><strong>${t.code}</strong><br><span style="font-size:12px; color:var(--muted);">${t.desc}</span></td>
         <td>${pList || "<span style='color:#94a3b8;'>未發現明顯姿勢控制異常</span>"}</td>
         <td>${aList || "<span style='color:#94a3b8;'>無異常勾選</span>"}${cmt}</td>
       </tr>
