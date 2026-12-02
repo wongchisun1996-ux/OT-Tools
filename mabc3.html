@@ -1,1 +1,2673 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MABC-3 兒童動作評估量表（第三版）電子計分與報告系統</title>
+  <style>
+    :root {
+      --primary: #1e40af;
+      --primary-light: #eff6ff;
+      --primary-border: #bfdbfe;
+      --accent: #0f766e;
+      --accent-light: #f0fdfa;
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #cbd5e1;
+      --danger: #dc2626;
+      --warning: #d97706;
+      --success: #15803d;
+    }
 
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Microsoft JhengHei", "PingFang TC", -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    /* 頂部導覽與 API 設定列 */
+    header {
+      background: linear-gradient(135deg, #1e3a8a, #1d4ed8);
+      color: #fff;
+      padding: 16px 24px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.12);
+    }
+    .header-top {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    .header-title h1 {
+      margin: 0;
+      font-size: 1.35rem;
+      letter-spacing: 0.5px;
+    }
+    .header-title p {
+      margin: 2px 0 0;
+      font-size: 0.85rem;
+      opacity: 0.88;
+    }
+    .api-bar {
+      max-width: 1280px;
+      margin: 12px auto 0;
+      background: rgba(255,255,255,0.12);
+      padding: 10px 14px;
+      border-radius: 8px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      font-size: 0.85rem;
+    }
+    .api-bar input {
+      flex: 1;
+      min-width: 260px;
+      padding: 6px 10px;
+      border-radius: 6px;
+      border: 1px solid rgba(255,255,255,0.35);
+      background: rgba(255,255,255,0.95);
+      color: #0f172a;
+      font-size: 0.85rem;
+    }
+    .status-pill {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      background: #fef3c7;
+      color: #92400e;
+    }
+    .status-pill.ready {
+      background: #dcfce7;
+      color: #166534;
+    }
+
+    /* 按鈕樣式 */
+    button {
+      cursor: pointer;
+      border: none;
+      border-radius: 6px;
+      padding: 7px 14px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      transition: all 0.15s ease;
+    }
+    .btn-white { background: #fff; color: var(--primary); }
+    .btn-white:hover { background: #e2e8f0; }
+    .btn-outline-white { background: transparent; color: #fff; border: 1px solid rgba(255,255,255,0.6); }
+    .btn-outline-white:hover { background: rgba(255,255,255,0.15); }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: #1e3a8a; }
+    .btn-accent { background: var(--accent); color: #fff; }
+    .btn-accent:hover { background: #115e59; }
+    .btn-secondary { background: #e2e8f0; color: #334155; }
+    .btn-secondary:hover { background: #cbd5e1; }
+    .btn-danger { background: #fee2e2; color: var(--danger); }
+    .btn-danger:hover { background: #fecaca; }
+
+    /* 主容器與分頁籤 */
+    .container {
+      max-width: 1280px;
+      margin: 20px auto 90px;
+      padding: 0 16px;
+    }
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+      border-bottom: 2px solid var(--border);
+      padding-bottom: 10px;
+    }
+    .tab-btn {
+      background: #e2e8f0;
+      color: #334155;
+      padding: 9px 16px;
+      border-radius: 8px;
+      font-size: 0.92rem;
+    }
+    .tab-btn.active {
+      background: var(--primary);
+      color: #fff;
+      box-shadow: 0 2px 6px rgba(30,64,175,0.25);
+    }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    /* 卡片與表單網格 */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 18px 20px;
+      margin-bottom: 16px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    }
+    .card-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid #e2e8f0;
+      padding-bottom: 10px;
+      margin-bottom: 14px;
+      gap: 8px;
+    }
+    .card-title {
+      font-size: 1.08rem;
+      font-weight: 700;
+      color: var(--primary);
+      margin: 0;
+    }
+    .badge {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 6px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      background: var(--primary-light);
+      color: var(--primary);
+      border: 1px solid var(--primary-border);
+    }
+    .badge.green { background: #dcfce7; color: #166534; border-color: #bbf7d0; }
+    .badge.amber { background: #fef3c7; color: #92400e; border-color: #fde68a; }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; }
+
+    .field { display: flex; flex-direction: column; gap: 4px; }
+    .field label { font-size: 0.83rem; font-weight: 600; color: #334155; }
+    .field input, .field select, .field textarea {
+      padding: 7px 10px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 0.92rem;
+      font-family: inherit;
+      background: #fff;
+    }
+    .field input:focus, .field select:focus, .field textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(30,64,175,0.12);
+    }
+    .field input[readonly] {
+      background: #f1f5f9;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    /* 分測驗卡片樣式 */
+    .domain-banner {
+      background: #1e293b;
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 8px;
+      margin: 22px 0 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 700;
+    }
+    .domain-banner.md { background: #1e3a8a; }
+    .domain-banner.ac { background: #0f766e; }
+    .domain-banner.bl { background: #6d28d9; }
+
+    .trial-box {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 12px;
+    }
+    .trial-box h4 {
+      margin: 0 0 8px;
+      font-size: 0.9rem;
+      color: #1e293b;
+      display: flex;
+      justify-content: space-between;
+    }
+    .trial-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+    .trial-row input[type="number"] {
+      width: 92px;
+      padding: 6px 8px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 0.92rem;
+    }
+    .trial-row select {
+      padding: 6px 8px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 0.85rem;
+    }
+    .result-strip {
+      background: var(--primary-light);
+      border: 1px solid var(--primary-border);
+      border-radius: 6px;
+      padding: 8px 12px;
+      margin-top: 10px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      align-items: center;
+      font-size: 0.88rem;
+    }
+    .result-strip strong { color: var(--primary); font-size: 1rem; }
+
+    /* 10次拋接球快速點擊按鈕 */
+    .shot-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin: 6px 0;
+    }
+    .shot-btn {
+      width: 30px;
+      height: 30px;
+      padding: 0;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: #475569;
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+    .shot-btn.hit {
+      background: #16a34a;
+      color: #fff;
+      border-color: #15803d;
+    }
+    .shot-btn.miss {
+      background: #fee2e2;
+      color: #b91c1c;
+      border-color: #fca5a5;
+    }
+
+    /* 質性觀察折疊區 */
+    details.qual-details {
+      margin-top: 12px;
+      border: 1px dashed #cbd5e1;
+      border-radius: 8px;
+      padding: 8px 12px;
+      background: #fafafa;
+    }
+    details.qual-details summary {
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.86rem;
+      color: #475569;
+      user-select: none;
+    }
+    .qual-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 12px;
+      margin-top: 10px;
+      font-size: 0.84rem;
+    }
+    .qual-group h5 {
+      margin: 0 0 6px;
+      font-size: 0.84rem;
+      color: var(--primary);
+      border-bottom: 1px solid #e2e8f0;
+      padding-bottom: 3px;
+    }
+    .chk-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 6px;
+      margin-bottom: 5px;
+      cursor: pointer;
+    }
+    .chk-item input { margin-top: 3px; }
+
+    /* 表格樣式 */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+      margin-top: 6px;
+    }
+    th, td {
+      border: 1px solid var(--border);
+      padding: 8px 10px;
+      text-align: left;
+    }
+    th {
+      background: #f1f5f9;
+      font-weight: 700;
+      color: #1e293b;
+    }
+    td.num, th.num { text-align: center; }
+    tr.highlight-row { background: #eff6ff; font-weight: 700; }
+
+    /* 底部即時浮動分數列 */
+    .sticky-footer {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: #0f172a;
+      color: #fff;
+      padding: 10px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      z-index: 100;
+      box-shadow: 0 -2px 10px rgba(0,0,0,0.2);
+      font-size: 0.86rem;
+    }
+    .score-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+    }
+    .s-pill {
+      background: rgba(255,255,255,0.12);
+      padding: 4px 10px;
+      border-radius: 6px;
+    }
+    .s-pill span { color: #93c5fd; font-weight: 700; margin-left: 4px; }
+
+    /* 列印專用 A4 報告樣式 */
+    @media print {
+      body { background: #fff; font-size: 11pt; }
+      header, .tabs, .sticky-footer, .no-print { display: none !important; }
+      .container { max-width: 100%; margin: 0; padding: 0; }
+      .tab-panel { display: none !important; }
+      #tab-report { display: block !important; }
+      .card {
+        border: 1px solid #94a3b8;
+        box-shadow: none;
+        break-inside: avoid;
+        padding: 12px 14px;
+        margin-bottom: 12px;
+      }
+      .page-break { page-break-before: always; }
+      th { background: #e2e8f0 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    }
+  </style>
+</head>
+<body>
+
+<header class="no-print">
+  <div class="header-top">
+    <div class="header-title">
+      <h1>MABC-3 兒童動作評估量表（第三版）電子計分系統</h1>
+      <p>Movement Assessment Battery for Children – Third Edition (Age Band 1 / 2 / 3)</p>
+    </div>
+    <div style="display:flex; gap:8px; flex-wrap:wrap;">
+      <button class="btn-outline-white" onclick="loadDemoNorms()">載入示範常模 (Demo)</button>
+      <button class="btn-outline-white" onclick="fillDemoCase()">填入模擬個案數據</button>
+      <button class="btn-white" onclick="window.print()">列印 / 匯出 A4 報告</button>
+    </div>
+  </div>
+  <div class="api-bar">
+    <label for="gasUrl" style="font-weight:600;">GAS Web App 網址：</label>
+    <input type="text" id="gasUrl" placeholder="請貼上 Google Apps Script 部署後的 /exec 網址..." />
+    <button class="btn-white" onclick="saveAndFetchNorms()">連線並同步常模</button>
+    <span id="normStatus" class="status-pill">尚未載入常模（可先填寫試次或點選 Demo）</span>
+  </div>
+</header>
+
+<div class="container">
+  <div class="tabs no-print">
+    <button class="tab-btn active" onclick="switchTab('tab-client', this)">1. 個案資料與年齡分流</button>
+    <button class="tab-btn" onclick="switchTab('tab-tasks', this)">2. 分測驗施測與質性觀察</button>
+    <button class="tab-btn" onclick="switchTab('tab-nonmotor', this)">3. 非動作因素評估 (P.7)</button>
+    <button class="tab-btn" onclick="switchTab('tab-report', this)">4. 計分總表與 A4 報告 (P.1 & P.8)</button>
+  </div>
+
+  <!-- 分頁 1：個案資料與年齡計算 -->
+  <div id="tab-client" class="tab-panel active">
+    <div class="card">
+      <div class="card-header">
+        <h2 class="card-title">個案基本資料與施測資訊</h2>
+        <span id="bandBadge" class="badge">請輸入出生與評估日期以判定 Age Band</span>
+      </div>
+      <div class="grid-3">
+        <div class="field">
+          <label>個案姓名 (Name)</label>
+          <input type="text" id="clientName" placeholder="例如：陳小明" oninput="syncReport()" />
+        </div>
+        <div class="field">
+          <label>性別 (Gender)</label>
+          <select id="clientGender" onchange="syncReport()">
+            <option value="">請選擇</option>
+            <option value="男 (Male)">男 (Male)</option>
+            <option value="女 (Female)">女 (Female)</option>
+            <option value="其他 (Other)">其他 (Other)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>慣用（書寫）手 (Preferred Hand)</label>
+          <select id="prefHand" onchange="onPrefHandChange()">
+            <option value="R">右手 (Right)</option>
+            <option value="L">左手 (Left)</option>
+            <option value="Both">雙手共用 (Both)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>學校 / 機構 (School/Setting)</label>
+          <input type="text" id="clientSchool" placeholder="學校或單位名稱" oninput="syncReport()" />
+        </div>
+        <div class="field">
+          <label>年級 / 班別 (Class/Grade)</label>
+          <input type="text" id="clientGrade" placeholder="例如：小三 / P3" oninput="syncReport()" />
+        </div>
+        <div class="field">
+          <label>評估人員 (Assessed by)</label>
+          <input type="text" id="assessor" placeholder="職業治療師姓名" oninput="syncReport()" />
+        </div>
+        <div class="field">
+          <label>轉介 / 評估原因 (Reason for assessment)</label>
+          <input type="text" id="reason" placeholder="例如：書寫與動作協調評估" oninput="syncReport()" />
+        </div>
+        <div class="field">
+          <label>是否已完成檢核表 (Checklist completed?)</label>
+          <select id="checklistDone" onchange="syncReport()">
+            <option value="N">否 (No)</option>
+            <option value="Y">是 (Yes)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>信賴區間水準 (Confidence Interval)</label>
+          <select id="ciLevel" onchange="recalculateAll()">
+            <option value="95">95% 信賴區間 (95% CI)</option>
+            <option value="90">90% 信賴區間 (90% CI)</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <h2 class="card-title">實足年齡計算與版本自動切換 (Chronological Age)</h2>
+        <div>
+          <label style="font-size:0.82rem; color:#475569;">手動覆寫版本：</label>
+          <select id="manualBandOverride" onchange="onManualBandChange()" style="padding:4px 8px; border-radius:6px; border:1px solid #cbd5e1;">
+            <option value="AUTO">自動依年齡判定 (建議)</option>
+            <option value="AB1_3Y">Age Band 1 (3:0–3:11 歲 · 7項減項版)</option>
+            <option value="AB1">Age Band 1 (4:0–6:11 歲 · 10項完整版)</option>
+            <option value="AB2">Age Band 2 (7:0–11:11 歲 · 10項完整版)</option>
+            <option value="AB3">Age Band 3 (12:0–25:11 歲 · 10項完整版)</option>
+          </select>
+        </div>
+      </div>
+      <div class="grid-4">
+        <div class="field">
+          <label>評估日期 (Date Tested)</label>
+          <input type="date" id="testDate" onchange="calculateAge()" />
+        </div>
+        <div class="field">
+          <label>出生日期 (Date of Birth)</label>
+          <input type="date" id="dobDate" onchange="calculateAge()" />
+        </div>
+        <div class="field">
+          <label>實足年齡 (Years : Months : Days)</label>
+          <input type="text" id="ageDisplay" readonly placeholder="自動計算" />
+        </div>
+        <div class="field">
+          <label>總月齡 / 常模查表區間</label>
+          <input type="text" id="ageGroupDisplay" readonly placeholder="自動對應" />
+        </div>
+      </div>
+      <div id="bandNotice" style="margin-top:12px; padding:10px 12px; background:#eff6ff; border-radius:6px; font-size:0.88rem; color:#1e3a8a;">
+        系統將依據實足年齡自動切換對應的施測項目名稱、雙側計算規則與質性觀察檢核項目。
+      </div>
+    </div>
+  </div>
+
+  <!-- 分頁 2：分測驗施測與質性觀察（動態渲染） -->
+  <div id="tab-tasks" class="tab-panel">
+    <div id="tasksContainer"></div>
+  </div>
+
+  <!-- 分頁 3：非動作因素評估 (P.7) -->
+  <div id="tab-nonmotor" class="tab-panel">
+    <div class="card">
+      <div class="card-header">
+        <h2 class="card-title">可能影響動作表現的非動作因素 (Non-Motor Factors - Page 7)</h2>
+        <span class="badge amber">總分：<span id="nmTotalBadge">0</span> / 14 分</span>
+      </div>
+      <p style="font-size:0.86rem; color:#475569; margin-top:0;">
+        請評估受測者在整個施測過程中（包含測驗進行中與測驗間隔），是否出現下列行為特徵並影響其動作表現（0 = 否 No，1 = 是 Yes）：
+      </p>
+      <table>
+        <thead>
+          <tr>
+            <th style="width:45px;" class="num">#</th>
+            <th>行為與非動作觀察項目</th>
+            <th style="width:120px;" class="num">計分 (0 / 1)</th>
+          </tr>
+        </thead>
+        <tbody id="nonMotorTableBody"></tbody>
+      </table>
+
+      <div class="grid-2" style="margin-top:14px;">
+        <div class="field">
+          <label>其他觀察（請註明，但不計入總分 Other - specify, do not score）</label>
+          <input type="text" id="nmOtherText" placeholder="選填補充觀察..." oninput="syncReport()" />
+        </div>
+        <div class="field">
+          <label>整體而言，這些行為是否影響受測者展現其真實動作能力？</label>
+          <select id="nmAffected" onchange="syncReport()">
+            <option value="N">否 (No)</option>
+            <option value="Y">是 (Yes)</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-header">
+          <h3 class="card-title">可能影響動作的生理因素 (Physical Factors)</h3>
+        </div>
+        <div id="physicalFactorsBox"></div>
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <h3 class="card-title">已知診斷或額外需求 (Known Difficulties / Additional Needs)</h3>
+        </div>
+        <div id="additionalNeedsBox"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 分頁 4：計分總表與 A4 報告 -->
+  <div id="tab-report" class="tab-panel">
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <h2 class="card-title" style="font-size:1.25rem;">MABC-3 評估計分總表與臨床報告 (Record Form Summary)</h2>
+          <span style="font-size:0.83rem; color:#64748b;" id="reportBandSubtitle">Age Band 未設定</span>
+        </div>
+        <button class="btn-primary no-print" onclick="window.print()">列印 / 另存 PDF (A4)</button>
+      </div>
+
+      <!-- 個案摘要列 -->
+      <table>
+        <tbody>
+          <tr>
+            <th style="width:14%;">個案姓名</th><td style="width:19%;" id="repName">-</td>
+            <th style="width:14%;">性別 / 慣用手</th><td style="width:19%;" id="repGenderHand">-</td>
+            <th style="width:14%;">實足年齡</th><td style="width:20%;" id="repAge">-</td>
+          </tr>
+          <tr>
+            <th>出生日期</th><td id="repDob">-</td>
+            <th>評估日期</th><td id="repTestDate">-</td>
+            <th>學校 / 年級</th><td id="repSchoolGrade">-</td>
+          </tr>
+          <tr>
+            <th>評估人員</th><td id="repAssessor">-</td>
+            <th>轉介原因</th><td id="repReason">-</td>
+            <th>檢核表 / CI</th><td id="repCheckCi">-</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <!-- 任務量表分數總表 -->
+      <h3 style="margin:18px 0 6px; font-size:1rem; color:#1e3a8a;">一、各分測驗原始分與量表分數 (Task Scores & Equivalent Scaled Scores)</h3>
+      <table>
+        <thead>
+          <tr>
+            <th style="width:11%;">項目代碼</th>
+            <th style="width:33%;">分測驗名稱 (Task Name)</th>
+            <th style="width:24%;">最佳試次原始分 (Best Raw)</th>
+            <th style="width:16%;" class="num">單側量表分</th>
+            <th style="width:16%;" class="num">任務量表分</th>
+          </tr>
+        </thead>
+        <tbody id="repTaskBody"></tbody>
+      </table>
+      <p style="font-size:0.8rem; color:#475569; margin:4px 0 0;">
+        * 雙側項目（標記 * 者）計算規則：分別查詢兩側肢體量表分數後相加除以 2；若平均值大於 10 則無條件進位，小於 10 則無條件捨去。
+      </p>
+
+      <!-- 三大領域與總動作分數 -->
+      <h3 style="margin:18px 0 6px; font-size:1rem; color:#1e3a8a;">二、三大領域分數與總動作分數 (Domain Scores & Total Motor Score)</h3>
+      <table>
+        <thead>
+          <tr>
+            <th style="width:28%;">分數類別 (Composite / Domain)</th>
+            <th style="width:24%;">組成項目</th>
+            <th style="width:12%;" class="num">量表分總和</th>
+            <th style="width:12%;" class="num">T 分數</th>
+            <th style="width:12%;" class="num">百分等級</th>
+            <th style="width:12%;" class="num" id="repCiHeader">95% CI</th>
+          </tr>
+        </thead>
+        <tbody id="repDomainBody"></tbody>
+      </table>
+
+      <!-- 非動作因素摘要 -->
+      <h3 style="margin:18px 0 6px; font-size:1rem; color:#1e3a8a;">三、非動作因素與相關背景摘要 (Non-Motor & Background Factors)</h3>
+      <table>
+        <tbody>
+          <tr>
+            <th style="width:24%;">非動作因素總分</th>
+            <td style="width:26%;"><strong id="repNmScore">0</strong> / 14 分（影響真實表現：<strong id="repNmAff">否</strong>）</td>
+            <th style="width:24%;">勾選之非動作行為</th>
+            <td style="width:26%;" id="repNmList">無</td>
+          </tr>
+          <tr>
+            <th>生理影響因素</th>
+            <td id="repPhysList">無</td>
+            <th>已知診斷 / 額外需求</th>
+            <td id="repNeedsList">無</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Page 8 質性觀察總表 -->
+    <div class="card page-break">
+      <div class="card-header">
+        <h2 class="card-title">四、質性觀察總表 (Qualitative Observations Summary - Page 8)</h2>
+        <span style="font-size:0.82rem; color:#64748b;">自動彙整各分測驗勾選之姿勢控制與任務適應觀察</span>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th style="width:26%;">領域與任務性質 (Task Description)</th>
+            <th style="width:37%;">姿勢與身體控制 (Posture / Body Control)</th>
+            <th style="width:37%;">任務需求適應 (Adaptation to Task Requirements)</th>
+          </tr>
+        </thead>
+        <tbody id="repQualSummaryBody"></tbody>
+      </table>
+
+      <div class="field" style="margin-top:14px;">
+        <label>臨床總結與治療建議 (Clinical Summary & Recommendations)</label>
+        <textarea id="clinicalConclusion" rows="4" placeholder="可在此撰寫整體動作表現分析、臨床判讀與後續職能治療建議..."></textarea>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 底部即時分數狀態列 -->
+<div class="sticky-footer no-print">
+  <div class="score-pills">
+    <div class="s-pill">版本：<span id="footBand">-</span></div>
+    <div class="s-pill">MD 手部靈巧：<span id="footMD">-</span></div>
+    <div class="s-pill">A&C 瞄準接球：<span id="footAC">-</span></div>
+    <div class="s-pill">B&L 平衡移動：<span id="footBL">-</span></div>
+    <div class="s-pill">TMS 總分：<span id="footTMS">-</span></div>
+    <div class="s-pill">非動作：<span id="footNM">0/14</span></div>
+  </div>
+  <div style="display:flex; gap:8px;">
+    <button class="btn-secondary" onclick="resetForm()">清空重填</button>
+    <button class="btn-accent" onclick="switchTab('tab-report', document.querySelectorAll('.tab-btn')[3])">檢視總表與報告</button>
+  </div>
+</div>
+
+<script>
+/**
+ * ==========================================
+ * 1. MABC-3 三大年齡層完整結構與觀察題庫定義
+ * ==========================================
+ */
+const BAND_CONFIG = {
+  AB1_3Y: {
+    label: "Age Band 1 (3:0–3:11 歲 · 7 項減項版)",
+    shortLabel: "AB1 (3歲組·7項)",
+    activeTasks: ["MD2", "MD3", "A&C1", "A&C2", "B&L1", "B&L2", "B&L3"],
+    bilateralTasks: ["MD2", "B&L1"],
+    hasMD1: false,
+    tasks: {
+      MD2: {
+        domain: "MD", code: "MD2*", name: "投入硬幣 Posting Coins (9 coins)",
+        desc: "Unimanual task/speed", type: "time_bilateral_hand", unit: "秒",
+        note: "慣用手與非慣用手各練習 3 枚後施測 2 次，取較短秒數。",
+        postureOpts: [
+          "姿勢：難以維持穩定的坐姿與頭部位置",
+          "抓握：未使用指尖捏握 (pincer grip) 拾取硬幣",
+          "抓握：手內操作或調整硬幣方向有困難",
+          "雙手協調：未使用輔助手順利扶穩投幣盒",
+          "流暢度：動作缺乏流暢度與連貫性"
+        ],
+        adaptOpts: [
+          "空間：對準或調整硬幣方向時出現空間誤差",
+          "時間：動作緩慢費力，或過快導致失誤",
+          "施力：插入硬幣時用力過度"
+        ]
+      },
+      MD3: {
+        domain: "MD", code: "MD3", name: "串珠子 Threading Beads (9 yellow beads)",
+        desc: "Bimanual task/speed", type: "time_single", unit: "秒",
+        note: "練習 3 顆後施測 2 次，取較短秒數。",
+        postureOpts: [
+          "姿勢：難以維持穩定的坐姿與頭部位置",
+          "抓握：未使用指尖捏握拾取／手內調整珠子有困難",
+          "抓握：握鞋帶位置離前端過遠或過近",
+          "雙手協調：難以協調推入與拉出鞋帶的動作",
+          "用手順利性：試作中途更換慣用手",
+          "流暢度：動作缺乏流暢度"
+        ],
+        adaptOpts: [
+          "空間：對準珠孔時出現空間誤差",
+          "時間：動作緩慢費力，或過快導致失誤",
+          "施力：穿過珠孔時用力過度或力道控制不穩"
+        ]
+      },
+      "A&C1": {
+        domain: "AC", code: "A&C1", name: "接沙包 Catching Beanbag (3歲允許抱接 Trapping)",
+        desc: "Reception of a moving object", type: "count10_single", unit: "次/10",
+        note: "3–4 歲允許用身體或雙臂抱接 (Trapping)；共 10 次正式試作。",
+        postureOpts: [
+          "姿勢：難以維持身體平衡與頭部位置",
+          "抓握：手部擺位不當／手掌攤平僵硬或張得過開",
+          "視覺追蹤：未注視或追蹤飛來沙包軌跡／閉眼",
+          "手臂協調：準備接球的手臂動作不當或笨拙",
+          "流暢度：動作缺乏流暢度"
+        ],
+        adaptOpts: [
+          "空間：難以依沙包飛行軌跡調整手臂與手部位置",
+          "時間：動作時機掌握不佳／手指過早或過晚合攏",
+          "施力：未能順應拋接力道／接住瞬間缺乏緩衝 ('give')"
+        ]
+      },
+      "A&C2": {
+        domain: "AC", code: "A&C2", name: "擲沙包至目標墊 Throwing Beanbag onto Mat (整塊墊子)",
+        desc: "Aiming at a target", type: "count10_single", unit: "次/10",
+        note: "AB1 目標為「整塊目標墊（不只是紅圈）」；共 10 次正式試作。",
+        postureOpts: [
+          "姿勢：難以維持身體平衡與頭部位置",
+          "視覺追蹤：眼睛未持續注視目標墊",
+          "手臂協調：手臂揮動笨拙／缺乏跟隨動作 (follow through)",
+          "用手順利性：試作之間更換投擲手",
+          "流暢度：動作缺乏流暢度"
+        ],
+        adaptOpts: [
+          "空間：方向控制不穩／誤差持續偏向同一側",
+          "時間：過早或過晚放開沙包",
+          "施力：難以判斷投擲力道（過大或過小）"
+        ]
+      },
+      "B&L1": {
+        domain: "BL", code: "B&L1*", name: "單腳站立平衡 One-Leg Balance (上限 30 秒)",
+        desc: "Static balance", type: "balance_bilateral_leg", unit: "秒",
+        note: "右腳與左腳各練習最多 10 秒；若第一次即維持 30 秒，則無需施測第二次。",
+        postureOpts: [
+          "姿勢：難以維持頭部穩定位置",
+          "姿勢控制：身體顯得僵硬 (rigid) 或軟弱無力 (floppy)",
+          "下肢控制：原地站立時過度晃動",
+          "上下肢協調：未適當使用雙臂代償／過度擺動破壞平衡",
+          "流暢度：動作缺乏流暢度"
+        ],
+        adaptOpts: []
+      },
+      "B&L2": {
+        domain: "BL", code: "B&L2", name: "墊腳尖走直線 Walking Heels Raised (上限 15 步)",
+        desc: "Dynamic balance/slow accurate movement", type: "steps_single", unit: "步",
+        note: "若第一次完成 15 步或以少於 15 步正確走完全線，無需施測第二次。",
+        postureOpts: [
+          "姿勢：難以維持頭部穩定位置",
+          "姿勢控制：身體顯得僵硬或軟弱無力",
+          "下肢控制：踩線時腳部晃動不穩",
+          "上下肢協調：未適當使用雙臂代償／過度擺動破壞平衡",
+          "流暢度：動作缺乏流暢度"
+        ],
+        adaptOpts: [
+          "空間：難以將腳步準確踩在線上",
+          "時間：步伐順序不順暢／頻繁停頓"
+        ]
+      },
+      "B&L3": {
+        domain: "BL", code: "B&L3", name: "雙腳跳墊子 Jumping on Mats (兩次加總滿分 10)",
+        desc: "Dynamic balance/fast explosive movement", type: "hops_sum2_single", unit: "次/10",
+        note: "務必施測兩次（每次滿分 5 次），將 Trial 1 與 Trial 2 相加得 0–10 分。",
+        postureOpts: [
+          "姿勢：難以維持頭部穩定位置",
+          "姿勢控制：身體顯得僵硬或軟弱無力",
+          "下肢控制：缺乏彈性／膝蓋僵直平腳落地／落地絆倒",
+          "上下肢協調：未使用雙臂擺動協助向前跳躍",
+          "流暢度：動作缺乏流暢度"
+        ],
+        adaptOpts: [
+          "空間：難以維持在墊子邊界內跳躍",
+          "時間：動作緩慢費力，或過快導致失誤",
+          "施力：每次落地難以吸收衝擊力／全程過度用力"
+        ]
+      }
+    }
+  },
+
+  AB1: {
+    label: "Age Band 1 (4:0–6:11 歲 · 10 項完整版)",
+    shortLabel: "AB1 (4-6歲·10項)",
+    activeTasks: ["MD1", "MD2", "MD3", "MD4", "A&C1", "A&C2", "A&C3", "B&L1", "B&L2", "B&L3"],
+    bilateralTasks: ["MD2", "B&L1"],
+    hasMD1: true,
+    tasks: {
+      MD1: {
+        domain: "MD", code: "MD1", name: "畫圓圈 Drawing Circles (紅筆·僅測慣用手)",
+        desc: "Unimanual task/accuracy", type: "md1", unit: "個錯誤",
+        note: "僅測慣用手（紅筆）；「錯誤圓圈數」計入量表分，「完成秒數」計入補充分數。",
+        postureOpts: [
+          "姿勢：難以維持穩定的坐姿與頭部位置",
+          "握筆：握筆姿勢怪異不當",
+          "握筆：握筆位置離筆尖過遠或過近",
+          "雙手協調：未使用輔助手順利扶穩紙張",
+          "用手順利性：試作中途換手",
+          "流暢度：難以維持流暢連續的線條"
+        ],
+        adaptOpts: [
+          "空間：難以將線條維持在雙線之間",
+          "時間：動作緩慢費力，或過快導致準確度下降",
+          "施力：用力過猛、重壓紙面／筆壓忽輕忽重"
+        ]
+      },
+      MD2: {
+        domain: "MD", code: "MD2*", name: "投入硬幣 Posting Coins (9 coins)",
+        desc: "Unimanual task/speed", type: "time_bilateral_hand", unit: "秒",
+        note: "慣用手與非慣用手各練習 3 枚後施測 2 次，取較短秒數。",
+        postureOpts: [
+          "姿勢：難以維持穩定的坐姿與頭部位置",
+          "抓握：未使用指尖捏握拾取硬幣",
+          "抓握：手內操作或調整硬幣方向有困難",
+          "雙手協調：未使用輔助手順利扶穩投幣盒",
+          "流暢度：動作缺乏流暢度與連貫性"
+        ],
+        adaptOpts: [
+          "空間：對準或調整硬幣方向時出現空間誤差",
+          "時間：動作緩慢費力，或過快導致失誤",
+          "施力：插入硬幣時用力過度"
+        ]
+      },
+      MD3: {
+        domain: "MD", code: "MD3", name: "串珠子 Threading Beads (9 yellow beads)",
+        desc: "Bimanual task/speed", type: "time_single", unit: "秒",
+        note: "練習 3 顆後施測 2 次，取較短秒數。",
+        postureOpts: [
+          "姿勢：難以維持穩定的坐姿與頭部位置",
+          "抓握：未使用指尖捏握拾取／手內調整珠子有困難",
+          "抓握：握鞋帶位置離前端過遠或過近",
+          "雙手協調：難以協調推入與拉出鞋帶的動作",
+          "用手順利性：試作中途更換慣用手",
+          "流暢度：動作缺乏流暢度"
+        ],
+        adaptOpts: [
+          "空間：對準珠孔時出現空間誤差",
+          "時間：動作緩慢費力，或過快導致失誤",
+          "施力：穿過珠孔時用力過度或力道控制不穩"
+        ]
+      },
+      MD4: {
+        domain: "MD", code: "MD4", name: "穿鞋帶板 Threading Lace",
+        desc: "Bimanual task with planning/speed", type: "time_single", unit: "秒",
+        note: "練習 4 個孔後施測 2 次，取較短秒數。",
+        postureOpts: [
+          "姿勢：難以維持穩定的坐姿與頭部姿勢",
+          "抓握：未使用指尖捏握鞋帶／手內調整方向有困難",
+          "抓握：握鞋帶位置離前端過遠或過近",
+          "雙手協調：難以協調推入與拉出動作",
+          "用手順利性：試作中途換手",
+          "流暢度：動作缺乏流暢度"
+        ],
+        adaptOpts: [
+          "空間：對準穿孔時出現空間誤差",
+          "時間：動作緩慢費力，或過快導致失誤",
+          "施力：穿孔時用力過度或力道控制不穩",
+          "順序規劃：未能遵循規定的穿孔順序"
+        ]
+      },
+      "A&C1": {
+        domain: "AC", code: "A&C1", name: "接沙包 Catching Beanbag (4歲可抱接；5-6歲不可抱接)",
+        desc: "Reception of a moving object", type: "count10_single", unit: "次/10",
+        note: "4 歲允許抱接 (Trapping)；5–6 歲須純用手接住不可靠身體抱接。",
+        postureOpts: [
+          "姿勢：難以維持身體平衡與頭部位置",
+          "抓握：手部擺位不當／手掌攤平僵硬或張得過開",
+          "視覺追蹤：未注視或追蹤飛來沙包軌跡／閉眼",
+          "手臂協調：準備接球的手臂動作不當或笨拙",
+          "流暢度：動作缺乏流暢度"
+        ],
+        adaptOpts: [
+          "空間：難以依沙包飛行軌跡調整手臂與手部位置",
+          "時間：動作時機掌握不佳／手指過早或過晚合攏",
+          "施力：未能順應拋接力道／接住瞬間缺乏緩衝"
+        ]
+      },
+      "A&C2": {
+        domain: "AC", code: "A&C2", name: "擲沙包至目標墊 Throwing Beanbag onto Mat (整塊墊子)",
+        desc: "Aiming at a target", type: "count10_single", unit: "次/10",
+        note: "AB1 目標為「整塊目標墊（不只是紅圈）」；共 10 次正式試作。",
+        postureOpts: [
+          "姿勢：難以維持身體平衡與頭部位置",
+          "視覺追蹤：眼睛未持續注視目標墊",
+          "手臂協調：手臂揮動笨拙／缺乏跟隨動作",
+          "用手順利性：試作之間更換投擲手",
+          "流暢度：動作缺乏流暢度"
+        ],
+        adaptOpts: [
+          "空間：方向控制不穩／誤差持續偏向同一側",
+          "時間：過早或過晚放開沙包",
+          "施力：難以判斷投擲力道（過大或過小）"
+        ]
+      },
+      "A&C3": {
+        domain: "AC", code: "A&C3", name: "雙手拍接大綠球 Bouncing and Catching with Two Hands",
+        desc: "Projection & reception of moving object", type: "count10_single", unit: "次/10",
+        note: "使用大綠球向下拍彈後雙手接住，共 10 次正式試作。",
+        postureOpts: [
+          "姿勢：難以維持身體平衡與頭部位置",
+          "視覺追蹤：未注視或追蹤球的彈跳軌跡",
+          "手臂協調：難以結合拍球與接球的連續動作",
+          "用手順利性：更換拍球手",
+          "流暢度：動作缺乏流暢度"
+        ],
+        adaptOpts: [
+          "空間：難以控制拍球反彈的方向",
+          "空間：難以依回彈軌跡調整接球位置",
+          "時間：手指過早或過晚合攏",
+          "施力：難以協調拍球與接球的力道"
+        ]
+      },
+      "B&L1": {
+        domain: "BL", code: "B&L1*", name: "單腳站立平衡 One-Leg Balance (上限 30 秒)",
+        desc: "Static balance", type: "balance_bilateral_leg", unit: "秒",
+        note: "若第一次即維持 30 秒，則無需施測第二次。",
+        postureOpts: [
+          "姿勢：難以維持頭部穩定位置",
+          "姿勢控制：身體顯得僵硬或軟弱無力",
+          "下肢控制：原地站立時過度晃動",
+          "上下肢協調：未適當使用雙臂代償／過度擺動破壞平衡",
+          "流暢度：動作缺乏流暢度"
+        ],
+        adaptOpts: []
+      },
+      "B&L2": {
+        domain: "BL", code: "B&L2", name: "墊腳尖走直線 Walking Heels Raised (上限 15 步)",
+        desc: "Dynamic balance/slow accurate movement", type: "steps_single", unit: "步",
+        note: "若第一次完成 15 步或以少於 15 步走完全線，無需施測第二次。",
+        postureOpts: [
+          "姿勢：難以維持頭部穩定位置",
+          "姿勢控制：身體顯得僵硬或軟弱無力",
+          "下肢控制：踩線時腳部晃動不穩",
+          "上下肢協調：未適當使用雙臂代償／過度擺動破壞平衡",
+          "流暢度：動作缺乏流暢度"
+        ],
+        adaptOpts: [
+          "空間：難以將腳步準確踩在線上",
+          "時間：步伐順序不順暢／頻繁停頓"
+        ]
+      },
+      "B&L3": {
+        domain: "BL", code: "B&L3", name: "雙腳跳墊子 Jumping on Mats (5-6歲須連續跳躍)",
+        desc: "Dynamic balance/fast explosive movement", type: "hops_sum2_single", unit: "次/10",
+        note: "5–6 歲須連續跳躍；務必施測兩次並加總（0–10 分）。",
+        postureOpts: [
+          "姿勢：難以維持頭部穩定位置",
+          "姿勢控制：身體顯得僵硬或軟弱無力",
+          "下肢控制：缺乏彈性／膝蓋僵直平腳落地／落地絆倒",
+          "上下肢協調：未使用雙臂擺動協助向前跳躍",
+          "流暢度：動作缺乏流暢度"
+        ],
+        adaptOpts: [
+          "空間：難以維持在墊子邊界內跳躍",
+          "時間：動作緩慢費力，或過快導致失誤",
+          "施力：每次落地難以吸收衝擊力／全程過度用力"
+        ]
+      }
+    }
+  },
+
+  AB2: {
+    label: "Age Band 2 (7:0–11:11 歲 · 10 項完整版)",
+    shortLabel: "AB2 (7-11歲·10項)",
+    activeTasks: ["MD1", "MD2", "MD3", "MD4", "A&C1", "A&C2", "A&C3", "B&L1", "B&L2", "B&L3"],
+    bilateralTasks: ["MD2", "B&L1", "B&L3"],
+    hasMD1: true,
+    tasks: {
+      MD1: {
+        domain: "MD", code: "MD1", name: "畫圓圈 Drawing Circles (紅筆·僅測慣用手)",
+        desc: "Unimanual task/accuracy", type: "md1", unit: "個錯誤",
+        note: "僅測慣用手（紅筆）；「錯誤圓圈數」計入量表分，「完成秒數」計入補充分數。",
+        postureOpts: [
+          "姿勢：難以維持穩定的坐姿與頭部位置",
+          "握筆：握筆姿勢怪異不當",
+          "握筆：握筆位置離筆尖過遠或過近",
+          "雙手協調：未使用輔助手順利扶穩紙張",
+          "用手順利性：試作中途換手",
+          "流暢度：難以維持流暢連續的線條"
+        ],
+        adaptOpts: [
+          "空間：難以將線條維持在雙線之間",
+          "時間：動作緩慢費力，或過快導致準確度下降",
+          "施力：用力過猛、重壓紙面／筆壓忽輕忽重"
+        ]
+      },
+      MD2: {
+        domain: "MD", code: "MD2*", name: "插木栓 Placing Pegs (12 pegs)",
+        desc: "Unimanual task/speed", type: "time_bilateral_hand", unit: "秒",
+        note: "慣用手與非慣用手各練習 6 根後施測 2 次，取較短秒數。",
+        postureOpts: [
+          "姿勢：難以維持穩定的坐姿與頭部位置",
+          "抓握：未使用指尖捏握拾取木栓",
+          "抓握：手內操作或調整木栓方向有困難",
+          "雙手協調：未使用輔助手順利扶穩插板盒",
+          "流暢度：動作缺乏流暢度"
+        ],
+        adaptOpts: [
+          "空間：對準或調整木栓方向時出現空間誤差",
+          "時間：動作緩慢費力，或過快導致失誤",
+          "施力：插入木栓時用力過度"
+        ]
+      },
+      MD3: {
+        domain: "MD", code: "MD3", name: "串珠子 Threading Beads (12 green beads)",
+        desc: "Bimanual task/speed", type: "time_single", unit: "秒",
+        note: "練習 3 顆綠珠後施測 2 次，取較短秒數。",
+        postureOpts: [
+          "姿勢：難以維持穩定的坐姿與頭部位置",
+          "抓握：未使用指尖捏握拾取／手內調整珠子有困難",
+          "抓握：握鞋帶位置離前端過遠或過近",
+          "雙手協調：難以協調推入與拉出動作",
+          "用手順利性：試作中途換手",
+          "流暢度：動作缺乏流暢度"
+        ],
+        adaptOpts: [
+          "空間：對準珠孔時出現空間誤差",
+          "時間：動作緩慢費力，或過快導致失誤",
+          "施力：穿過珠孔時用力過度或力道控制不穩"
+        ]
+      },
+      MD4: {
+        domain: "MD", code: "MD4", name: "穿鞋帶板 Threading Lace",
+        desc: "Bimanual task with planning/speed", type: "time_single", unit: "秒",
+        note: "練習 4 個孔後施測 2 次，取較短秒數。",
+        postureOpts: [
+          "姿勢：難以維持穩定的坐姿與頭部姿勢",
+          "抓握：未使用指尖捏握鞋帶／手內調整方向有困難",
+          "抓握：握鞋帶位置離前端過遠或過近",
+          "雙手協調：難以協調推入與拉出動作",
+          "用手順利性：試作中途換手",
+          "流暢度：動作缺乏流暢度"
+        ],
+        adaptOpts: [
+          "空間：對準穿孔時出現空間誤差",
+          "時間：動作緩慢費力，或過快導致失誤",
+          "施力：穿孔時用力過度或力道控制不穩",
+          "順序規劃：未能遵循規定的穿孔順序"
+        ]
+      },
+      "A&C1": {
+        domain: "AC", code: "A&C1", name: "雙手接球 Catching With Two Hands",
+        desc: "Reception of a moving object", type: "count10_single", unit: "次/10",
+        note: "共 10 次正式試作，記錄正確接住次數。",
+        postureOpts: [
+          "姿勢：難以維持身體平衡與頭部位置",
+          "抓握：手部擺位不當／手掌攤平僵硬或張得過開",
+          "視覺追蹤：未注視或追蹤飛來網球軌跡／閉眼",
+          "手臂協調：準備接球的手臂動作不當或笨拙",
+          "流暢度：動作缺乏流暢度"
+        ],
+        adaptOpts: [
+          "空間：難以依來球軌跡調整手臂與手部位置",
+          "時間：動作時機掌握不佳／手指過早或過晚合攏",
+          "施力：未能順應來球力道／接住瞬間缺乏緩衝"
+        ]
+      },
+      "A&C2": {
+        domain: "AC", code: "A&C2", name: "擲沙包至目標墊紅圈 Throwing Beanbag Onto Mat (Red Circle)",
+        desc: "Aiming at a target", type: "count10_single", unit: "次/10",
+        note: "AB2 目標為墊子中央的「紅色圓圈（非整塊墊子）」；共 10 次試作。",
+        postureOpts: [
+          "姿勢：難以維持身體平衡與頭部位置",
+          "視覺追蹤：眼睛未持續注視紅圈目標",
+          "手臂協調：手臂揮動笨拙／缺乏跟隨動作",
+          "用手順利性：試作之間更換投擲手",
+          "流暢度：動作缺乏流暢度"
+        ],
+        adaptOpts: [
+          "空間：方向控制不穩／誤差持續偏向同一側",
+          "時間：過早或過晚放開沙包",
+          "施力：難以判斷投擲力道（過大或過小）"
+        ]
+      },
+      "A&C3": {
+        domain: "AC", code: "A&C3", name: "雙手擲壁接球 Throwing & Catching With Two Hands",
+        desc: "Projection & reception of moving object", type: "count10_single", unit: "次/10",
+        note: "7–8 歲允許落地反彈一次再接；9–11 歲不可落地須直接接住。",
+        postureOpts: [
+          "姿勢：難以維持身體平衡與頭部位置",
+          "視覺追蹤：未注視或追蹤球體軌跡",
+          "手臂協調：難以結合投擲與接球的連續動作",
+          "用手順利性：更換投擲手",
+          "流暢度：動作缺乏流暢度"
+        ],
+        adaptOpts: [
+          "空間：難以控制彈跳／投擲的方向",
+          "空間：難以依回彈軌跡調整接球位置",
+          "時間：手指過早或過晚合攏",
+          "施力：難以協調投擲與接球的力道"
+        ]
+      },
+      "B&L1": {
+        domain: "BL", code: "B&L1*", name: "單腳平衡板站立 One-Leg Board Balance (上限 30 秒)",
+        desc: "Static balance", type: "balance_bilateral_leg", unit: "秒",
+        note: "若第一次即維持 30 秒，則無需施測第二次。",
+        postureOpts: [
+          "姿勢：難以維持頭部穩定位置",
+          "姿勢控制：身體顯得僵硬或軟弱無力",
+          "下肢控制：在平衡板上過度晃動",
+          "上下肢協調：未適當使用雙臂代償／過度擺動破壞平衡",
+          "流暢度：動作缺乏流暢度"
+        ],
+        adaptOpts: []
+      },
+      "B&L2": {
+        domain: "BL", code: "B&L2", name: "腳跟接腳尖向前走 Walking Heel-To-Toe Forwards (上限 15 步)",
+        desc: "Dynamic balance/slow accurate movement", type: "steps_single", unit: "步",
+        note: "若第一次完成 15 步或以少於 15 步正確走完全線，無需施測第二次。",
+        postureOpts: [
+          "姿勢：難以維持頭部穩定位置",
+          "姿勢控制：身體顯得僵硬或軟弱無力",
+          "下肢控制：踩線時腳部晃動不穩",
+          "上下肢協調：未適當使用雙臂代償／過度擺動破壞平衡",
+          "流暢度：動作缺乏流暢度"
+        ],
+        adaptOpts: [
+          "空間：難以將腳步準確踩在線上",
+          "時間：步伐順序不順暢／頻繁停頓"
+        ]
+      },
+      "B&L3": {
+        domain: "BL", code: "B&L3*", name: "單腳跳墊子 Hopping On Mats (左右腳各兩次加總滿分 10)",
+        desc: "Dynamic balance/fast explosive movement", type: "hops_bilateral_leg", unit: "次/10",
+        note: "右腳與左腳皆務必施測兩次，各自加總得 0–10 分後查表平均。",
+        postureOpts: [
+          "姿勢：難以維持頭部穩定位置",
+          "姿勢控制：身體顯得僵硬或軟弱無力",
+          "下肢控制：缺乏彈性／膝蓋僵直平腳落地／落地絆倒",
+          "上下肢協調：未使用雙臂擺動協助向前跳躍",
+          "流暢度：動作缺乏流暢度"
+        ],
+        adaptOpts: [
+          "空間：難以維持在墊子邊界內跳躍",
+          "時間：動作緩慢費力，或過快導致失誤",
+          "施力：每次落地難以吸收衝擊力／全程過度用力"
+        ]
+      }
+    }
+  },
+
+  AB3: {
+    label: "Age Band 3 (12:0–25:11 歲 · 10 項完整版)",
+    shortLabel: "AB3 (12-25歲·10項)",
+    activeTasks: ["MD1", "MD2", "MD3", "MD4", "A&C1", "A&C2", "A&C3", "B&L1", "B&L2", "B&L3"],
+    bilateralTasks: ["MD2", "A&C1", "A&C3", "B&L3"],
+    hasMD1: true,
+    tasks: {
+      MD1: {
+        domain: "MD", code: "MD1", name: "畫圓圈 Drawing Circles (紅筆·僅測慣用手)",
+        desc: "Unimanual task/accuracy", type: "md1", unit: "個錯誤",
+        note: "僅測慣用手（紅筆）；「錯誤圓圈數」計入量表分，「完成秒數」計入補充分數。",
+        postureOpts: [
+          "姿勢：難以維持穩定的坐姿與頭部位置",
+          "握筆：握筆姿勢怪異不當",
+          "握筆：握筆位置離筆尖過遠或過近",
+          "雙手協調：未使用輔助手順利扶穩紙張",
+          "用手順利性：試作中途換手",
+          "流暢度：難以維持流暢連續的線條"
+        ],
+        adaptOpts: [
+          "空間：難以將線條維持在雙線之間",
+          "時間：動作緩慢費力，或過快導致準確度下降",
+          "施力：用力過猛、重壓紙面／筆壓忽輕忽重"
+        ]
+      },
+      MD2: {
+        domain: "MD", code: "MD2*", name: "翻轉木栓 Turning Pegs (12 pegs)",
+        desc: "Unimanual task/speed", type: "time_bilateral_hand", unit: "秒",
+        note: "慣用手與非慣用手各練習 6 根後施測 2 次，取較短秒數。",
+        postureOpts: [
+          "姿勢：難以維持穩定的坐姿與頭部位置",
+          "抓握：未使用指尖捏握拾取木栓",
+          "抓握：手內操作或翻轉木栓方向有困難",
+          "雙手協調：未使用輔助手順利扶穩木栓盒",
+          "流暢度：動作缺乏流暢度"
+        ],
+        adaptOpts: [
+          "空間：對準或翻轉木栓時出現空間誤差",
+          "時間：動作緩慢費力，或過快導致失誤",
+          "施力：翻轉插入木栓時用力過度"
+        ]
+      },
+      MD3: {
+        domain: "MD", code: "MD3", name: "串珠子 Threading Beads (12 blue beads)",
+        desc: "Bimanual task/speed", type: "time_single", unit: "秒",
+        note: "練習 3 顆藍珠後施測 2 次，取較短秒數。",
+        postureOpts: [
+          "姿勢：難以維持穩定的坐姿與頭部位置",
+          "抓握：未使用指尖捏握拾取／手內調整珠子有困難",
+          "抓握：握鞋帶位置離前端過遠或過近",
+          "雙手協調：難以協調推入與拉出動作",
+          "用手順利性：試作中途換手",
+          "流暢度：動作缺乏流暢度"
+        ],
+        adaptOpts: [
+          "空間：對準珠孔時出現空間誤差",
+          "時間：動作緩慢費力，或過快導致失誤",
+          "施力：穿過珠孔時用力過度或力道控制不穩"
+        ]
+      },
+      MD4: {
+        domain: "MD", code: "MD4", name: "螺絲與螺帽組合三角形 Triangle with Nuts and Bolts",
+        desc: "Bimanual task with planning/speed", type: "time_single", unit: "秒",
+        note: "練習完成三角形模型後正式施測 2 次，取較短秒數。",
+        postureOpts: [
+          "姿勢：難以維持穩定的坐姿與頭部姿勢",
+          "抓握：未使用指尖捏握螺絲與螺帽",
+          "雙手協調：難以一手固定螺栓、另一手旋上螺帽",
+          "用手順利性：試作中途換手",
+          "流暢度：動作缺乏流暢度"
+        ],
+        adaptOpts: [
+          "空間：對準螺絲與螺帽方向時出現空間誤差",
+          "時間：動作緩慢費力，或過快導致失誤",
+          "施力：操作螺絲螺帽時用力過度或力道控制不穩",
+          "順序規劃：未能遵循規定的組裝順序"
+        ]
+      },
+      "A&C1": {
+        domain: "AC", code: "A&C1*", name: "單手接球 Catching with One Hand (慣用手 / 非慣用手)",
+        desc: "Reception of a moving object", type: "count10_bilateral_hand", unit: "次/10",
+        note: "慣用手與非慣用手各施測 10 次，分別查表後依雙側規則計算。",
+        postureOpts: [
+          "姿勢：難以維持身體平衡與頭部位置",
+          "抓握：手部擺位不當／手掌攤平僵硬或張得過開",
+          "視覺追蹤：未注視或追蹤飛來球體軌跡／閉眼",
+          "手臂協調：準備接球的手臂動作不當或笨拙",
+          "流暢度：動作缺乏流暢度"
+        ],
+        adaptOpts: [
+          "空間：難以依來球軌跡調整手臂與手部位置",
+          "時間：動作時機掌握不佳／手指過早或過晚合攏",
+          "施力：未能順應來球力道／接住瞬間缺乏緩衝"
+        ]
+      },
+      "A&C2": {
+        domain: "AC", code: "A&C2", name: "擲沙包至黃色圓墊 Throwing Beanbag onto Mat (Yellow Circle)",
+        desc: "Aiming at a target", type: "count10_single", unit: "次/10",
+        note: "AB3 目標為黃色圓形目標墊 (yellow circle mat)；共 10 次試作。",
+        postureOpts: [
+          "姿勢：難以維持身體平衡與頭部位置",
+          "視覺追蹤：眼睛未持續注視目標墊",
+          "手臂協調：手臂揮動笨拙／缺乏跟隨動作",
+          "用手順利性：試作之間更換投擲手",
+          "流暢度：動作缺乏流暢度"
+        ],
+        adaptOpts: [
+          "空間：方向控制不穩／誤差持續偏向同一側",
+          "時間：過早或過晚放開沙包",
+          "施力：難以判斷投擲力道（過大或過小）"
+        ]
+      },
+      "A&C3": {
+        domain: "AC", code: "A&C3*", name: "單手擲壁接球 Throwing & Catching with One Hand",
+        desc: "Projection & reception of moving object", type: "count10_bilateral_hand", unit: "次/10",
+        note: "慣用手與非慣用手各施測 10 次，分別查表後依雙側規則計算。",
+        postureOpts: [
+          "姿勢：難以維持身體平衡與頭部位置",
+          "視覺追蹤：未注視或追蹤球體軌跡",
+          "手臂協調：難以結合投擲與接球的連續動作",
+          "用手順利性：更換投擲手",
+          "流暢度：動作缺乏流暢度"
+        ],
+        adaptOpts: [
+          "空間：難以控制投擲方向",
+          "空間：難以依回彈軌跡調整接球位置",
+          "時間：手指過早或過晚合攏",
+          "施力：難以協調投擲與接球的力道"
+        ]
+      },
+      "B&L1": {
+        domain: "BL", code: "B&L1", name: "前後腳平衡木站立 Tandem Board Balance (上限 30 秒)",
+        desc: "Static balance", type: "balance_single", unit: "秒",
+        note: "AB3 為單一項目（非雙側）；若第一次維持 30 秒則免測第二次。",
+        postureOpts: [
+          "姿勢：難以維持頭部穩定位置",
+          "姿勢控制：身體顯得僵硬或軟弱無力",
+          "下肢控制：在平衡板上過度晃動",
+          "上下肢協調：未適當使用雙臂代償／過度擺動破壞平衡",
+          "流暢度：動作缺乏流暢度"
+        ],
+        adaptOpts: []
+      },
+      "B&L2": {
+        domain: "BL", code: "B&L2", name: "腳尖接腳跟向後走 Walking Toe-to-Heel Backwards (上限 15 步)",
+        desc: "Dynamic balance/slow accurate movement", type: "steps_single", unit: "步",
+        note: "若第一次完成 15 步或以少於 15 步正確走完全線，無需施測第二次。",
+        postureOpts: [
+          "姿勢：難以維持頭部穩定位置",
+          "姿勢控制：身體顯得僵硬或軟弱無力",
+          "下肢控制：踩線時腳部晃動不穩",
+          "上下肢協調：未適當使用雙臂代償／過度擺動破壞平衡",
+          "流暢度：動作缺乏流暢度"
+        ],
+        adaptOpts: [
+          "空間：難以將腳步準確踩在線上",
+          "時間：步伐順序不順暢／頻繁停頓"
+        ]
+      },
+      "B&L3": {
+        domain: "BL", code: "B&L3*", name: "單腳之字形跳躍 Zigzag Hopping (左右腳各兩次加總滿分 10)",
+        desc: "Dynamic balance/fast explosive movement", type: "hops_bilateral_leg", unit: "次/10",
+        note: "右腳與左腳皆務必施測兩次，各自加總得 0–10 分後查表平均。",
+        postureOpts: [
+          "姿勢：難以維持頭部穩定位置",
+          "姿勢控制：身體顯得僵硬或軟弱無力",
+          "下肢控制：缺乏彈性／膝蓋僵直平腳落地／落地絆倒",
+          "上下肢協調：未使用雙臂擺動協助向前跳躍",
+          "流暢度：動作缺乏流暢度"
+        ],
+        adaptOpts: [
+          "空間：難以維持在墊子邊界內跳躍",
+          "時間：動作緩慢費力，或過快導致失誤",
+          "施力：每次落地難以吸收衝擊力／全程過度用力"
+        ]
+      }
+    }
+  }
+};
+
+const NON_MOTOR_ITEMS = [
+  "1. 難以遵循指示 (Difficulty following instructions：未專心聽或忘記重點)",
+  "2. 猶豫／健忘 (Hesitant/forgetful：動作起始緩慢，或中途忘記步驟)",
+  "3. 衝動 (Impulsive：指導語尚未說完即開始，不耐煩細節)",
+  "4. 被動 (Passive：需要大量鼓勵才願意參與)",
+  "5. 缺乏自信 (Lacks confidence：對跳躍等活動顯得膽怯或害怕)",
+  "6. 焦慮 (Anxious：表現緊張，執行測驗時容易慌亂)",
+  "7. 易分心 (Distractible：缺乏專注力，易受無關聲響或視覺刺激干擾)",
+  "8. 過度活躍 (Overactive：扭動不安、坐立難安、持續動個不停)",
+  "9. 高估自身能力 (Overestimates own ability：刻意增加難度或求快導致失誤)",
+  "10. 低估自身能力 (Underestimates own ability：開始前先找藉口或說太難)",
+  "11. 缺乏堅持度 (Lacks persistence：容易放棄、易受挫)",
+  "12. 因失敗而沮喪 (Upset by failure：眼眶泛淚或拒絕再次嘗試)",
+  "13. 對成功未顯露喜悅 (Does not appear to get pleasure from success：對讚美無反應)",
+  "14. 缺乏組織條理 (Disorganised：難以規劃動作順序，多步驟任務易混亂)"
+];
+
+const PHYSICAL_FACTORS = [
+  "暫時性受傷 (temporary injury，如手部割傷／包紮)",
+  "解剖結構或姿勢問題 (anatomical/postural issue)",
+  "視覺障礙 (visual impairment)",
+  "聽覺障礙 (hearing impairment)",
+  "體型／體重／身高因素 (body shape/body weight/height)"
+];
+
+const ADDITIONAL_NEEDS = [
+  "全面性學習困難 (generalised learning difficulty)",
+  "注意力問題 (attention)",
+  "言語／語言困難 (speech/language)",
+  "讀寫識字困難 (literacy)",
+  "社交技巧困難 (social skills)",
+  "情緒控制困難 (emotional control)"
+];
+
+/**
+ * ==========================================
+ * 2. 全域狀態與初始化
+ * ==========================================
+ */
+let normDB = {
+  loaded: false,
+  source: "none",
+  ageGroups: [],
+  taskNorms: [],
+  domainNorms: [],
+  tmsNorms: [],
+  ciTable: []
+};
+
+let currentBand = "AB2";
+let matchedAgeGroup = "";
+let totalMonths = null;
+
+// 儲存各測驗輸入資料與質性勾選
+const state = {
+  trials: {},
+  shots: {},      // 10次試作按鈕狀態陣列 [null|1|0]
+  qualChecks: {}, // { taskCode: { posture: Set, adapt: Set } }
+  comments: {},
+  nmScores: new Array(14).fill(0),
+  physChecks: new Set(),
+  needsChecks: new Set()
+};
+
+window.addEventListener("DOMContentLoaded", () => {
+  const savedUrl = localStorage.getItem("MABC3_GAS_URL");
+  if (savedUrl) {
+    document.getElementById("gasUrl").value = savedUrl;
+  }
+  const today = new Date().toISOString().split("T")[0];
+  document.getElementById("testDate").value = today;
+
+  renderNonMotorSection();
+  renderTasksUI();
+  recalculateAll();
+});
+
+function switchTab(tabId, btnEl) {
+  document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+  document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+  document.getElementById(tabId).classList.add("active");
+  if (btnEl) btnEl.classList.add("active");
+  if (tabId === "tab-report") syncReport();
+}
+
+/**
+ * ==========================================
+ * 3. Google Apps Script 連線與 Demo 常模
+ * ==========================================
+ */
+function saveAndFetchNorms() {
+  const url = document.getElementById("gasUrl").value.trim();
+  if (!url) {
+    alert("請先輸入 Google Apps Script Web App 網址！");
+    return;
+  }
+  localStorage.setItem("MABC3_GAS_URL", url);
+  const statusEl = document.getElementById("normStatus");
+  statusEl.className = "status-pill";
+  statusEl.textContent = "正在從 Google Sheet 讀取常模...";
+
+  const cbName = "mabc3Callback_" + Date.now();
+  const script = document.createElement("script");
+  const sep = url.includes("?") ? "&" : "?";
+  script.src = `${url}${sep}action=getAllNorms&callback=${cbName}`;
+
+  const timer = setTimeout(() => {
+    cleanup();
+    statusEl.textContent = "連線逾時，請檢查 GAS 權限是否設為「所有人 (Anyone)」";
+  }, 12000);
+
+  function cleanup() {
+    clearTimeout(timer);
+    delete window[cbName];
+    if (script.parentNode) script.parentNode.removeChild(script);
+  }
+
+  window[cbName] = (data) => {
+    cleanup();
+    if (data && data.status === "success") {
+      normDB = {
+        loaded: true,
+        source: "GAS",
+        ageGroups: data.ageGroups || [],
+        taskNorms: data.taskNorms || [],
+        domainNorms: data.domainNorms || [],
+        tmsNorms: data.tmsNorms || [],
+        ciTable: data.ciTable || []
+      };
+      statusEl.className = "status-pill ready";
+      statusEl.textContent = `已同步 GAS 常模 (${normDB.taskNorms.length} 筆任務常模)`;
+      calculateAge();
+      recalculateAll();
+    } else {
+      statusEl.textContent = "讀取失敗：" + (data?.message || "格式錯誤");
+    }
+  };
+
+  script.onerror = () => {
+    cleanup();
+    statusEl.textContent = "載入失敗，請確認網址是否正確";
+  };
+
+  document.body.appendChild(script);
+}
+
+/**
+ * 內建示範常模（方便測試功能與排版，正式臨床請以 GAS 同步 Pearson 官方常模為準）
+ */
+function loadDemoNorms() {
+  normDB = {
+    loaded: true,
+    source: "DEMO",
+    ageGroups: [
+      ["3:0-3:11", "AB1_3Y", 36, 47],
+      ["4:0-6:11", "AB1", 48, 83],
+      ["7:0-11:11", "AB2", 84, 143],
+      ["12:0-25:11", "AB3", 144, 311]
+    ],
+    // 通用示範常模區間（所有 BAND 共用，僅供系統測試驗證邏輯）
+    taskNorms: [
+      // MD1 錯誤數（越少越高分）
+      ["ALL", "MD1", 0, 0, 14], ["ALL", "MD1", 1, 2, 11], ["ALL", "MD1", 3, 5, 8], ["ALL", "MD1", 6, 99, 5],
+      ["ALL", "MD1_TIME", 0, 20, 13], ["ALL", "MD1_TIME", 20.01, 35, 10], ["ALL", "MD1_TIME", 35.01, 999, 7],
+      // MD2, MD3, MD4 秒數（越快越高分）
+      ["ALL", "MD2", 0, 18, 13], ["ALL", "MD2", 18.01, 25, 10], ["ALL", "MD2", 25.01, 35, 7], ["ALL", "MD2", 35.01, 999, 4],
+      ["ALL", "MD3", 0, 22, 13], ["ALL", "MD3", 22.01, 32, 10], ["ALL", "MD3", 32.01, 45, 7], ["ALL", "MD3", 45.01, 999, 4],
+      ["ALL", "MD4", 0, 25, 13], ["ALL", "MD4", 25.01, 38, 10], ["ALL", "MD4", 38.01, 55, 7], ["ALL", "MD4", 55.01, 999, 4],
+      // A&C1, A&C2, A&C3 命中次數（0-10，越多越高分）
+      ["ALL", "A&C1", 9, 10, 13], ["ALL", "A&C1", 7, 8, 10], ["ALL", "A&C1", 4, 6, 7], ["ALL", "A&C1", 0, 3, 4],
+      ["ALL", "A&C2", 8, 10, 13], ["ALL", "A&C2", 6, 7, 10], ["ALL", "A&C2", 3, 5, 7], ["ALL", "A&C2", 0, 2, 4],
+      ["ALL", "A&C3", 8, 10, 13], ["ALL", "A&C3", 5, 7, 10], ["ALL", "A&C3", 3, 4, 7], ["ALL", "A&C3", 0, 2, 4],
+      // B&L1 平衡秒數（0-30，越久越高分）
+      ["ALL", "B&L1", 28, 30, 13], ["ALL", "B&L1", 18, 27.99, 10], ["ALL", "B&L1", 8, 17.99, 7], ["ALL", "B&L1", 0, 7.99, 4],
+      // B&L2 步數（0-15，越多越高分）
+      ["ALL", "B&L2", 15, 15, 13], ["ALL", "B&L2", 10, 14, 10], ["ALL", "B&L2", 5, 9, 7], ["ALL", "B&L2", 0, 4, 4],
+      // B&L3 跳躍加總（0-10，越多越高分）
+      ["ALL", "B&L3", 10, 10, 13], ["ALL", "B&L3", 8, 9, 10], ["ALL", "B&L3", 5, 7, 7], ["ALL", "B&L3", 0, 4, 4]
+    ],
+    domainNorms: [],
+    tmsNorms: [],
+    ciTable: [
+      ["ALL", "95", "MD", 6], ["ALL", "95", "AC", 7], ["ALL", "95", "BL", 6], ["ALL", "95", "TMS", 5],
+      ["ALL", "90", "MD", 5], ["ALL", "90", "AC", 6], ["ALL", "90", "BL", 5], ["ALL", "90", "TMS", 4]
+    ]
+  };
+  // 自動產生示範領域與 TMS 對照表（T=50 為平均）
+  for (let s = 1; s <= 190; s++) {
+    const mdT = Math.min(80, Math.max(20, Math.round(50 + (s - 40) * 0.8)));
+    const acBLT = Math.min(80, Math.max(20, Math.round(50 + (s - 30) * 1.0)));
+    const tmsT = Math.min(80, Math.max(20, Math.round(50 + (s - 100) * 0.4)));
+    normDB.domainNorms.push(["ALL", "MD", s, mdT, tToPercentile(mdT)]);
+    normDB.domainNorms.push(["ALL", "AC", s, acBLT, tToPercentile(acBLT)]);
+    normDB.domainNorms.push(["ALL", "BL", s, acBLT, tToPercentile(acBLT)]);
+    normDB.tmsNorms.push(["ALL", "TMS", s, tmsT, tToPercentile(tmsT)]);
+  }
+
+  const statusEl = document.getElementById("normStatus");
+  statusEl.className = "status-pill ready";
+  statusEl.textContent = "已載入示範常模 (Demo Mode — 僅供功能測試)";
+  calculateAge();
+  recalculateAll();
+}
+
+function tToPercentile(t) {
+  if (t >= 74) return ">99";
+  if (t >= 66) return "95";
+  if (t >= 60) return "84";
+  if (t >= 55) return "69";
+  if (t === 50) return "50";
+  if (t >= 45) return "31";
+  if (t >= 40) return "16";
+  if (t >= 37) return "10";
+  if (t >= 34) return "5";
+  return "<1";
+}
+
+function fillDemoCase() {
+  if (!normDB.loaded) loadDemoNorms();
+  document.getElementById("clientName").value = "林子轩";
+  document.getElementById("clientGender").value = "男 (Male)";
+  document.getElementById("prefHand").value = "R";
+  document.getElementById("clientSchool").value = "澳門某公立學校";
+  document.getElementById("clientGrade").value = "小三 (P3)";
+  document.getElementById("assessor").value = "黃sir (OT)";
+  document.getElementById("reason").value = "書寫速度慢與動作協調評估";
+  document.getElementById("testDate").value = "2026-12-02";
+  document.getElementById("dobDate").value = "2017-05-15"; // 9歲6個月 -> AB2
+  calculateAge();
+
+  // 填入模擬試次數據
+  setVal("MD1_t1_err", 3); setVal("MD1_t1_time", 24.5);
+  setVal("MD1_t2_err", 2); setVal("MD1_t2_time", 22.8);
+  setVal("MD2_P_t1", 23.4); setVal("MD2_P_t2", 21.8);
+  setVal("MD2_O_t1", 27.1); setVal("MD2_O_t2", 26.0);
+  setVal("MD3_t1", 34.2); setVal("MD3_t2", 31.5);
+  setVal("MD4_t1", 41.0); setVal("MD4_t2", 39.2);
+  setVal("A&C1_total", 7);
+  setVal("A&C2_total", 5);
+  setVal("A&C3_total", 6);
+  setVal("B&L1_R_t1", 22.0); setVal("B&L1_R_t2", 26.5);
+  setVal("B&L1_L_t1", 14.0); setVal("B&L1_L_t2", 16.5);
+  setVal("B&L2_t1_steps", 12);
+  setVal("B&L2_t2_steps", 15); document.getElementById("B&L2_t2_line").value = "YES";
+  setVal("B&L3_R_t1", 4); setVal("B&L3_R_t2", 5);
+  setVal("B&L3_L_t1", 3); setVal("B&L3_L_t2", 4);
+
+  recalculateAll();
+}
+
+function setVal(id, val) {
+  const el = document.getElementById(id);
+  if (el) el.value = val;
+}
+
+/**
+ * ==========================================
+ * 4. 實足年齡計算與版本自動切換
+ * ==========================================
+ */
+function calculateAge() {
+  const testStr = document.getElementById("testDate").value;
+  const dobStr = document.getElementById("dobDate").value;
+  if (!testStr || !dobStr) return;
+
+  const t = new Date(testStr);
+  const b = new Date(dobStr);
+  if (t < b) {
+    document.getElementById("ageDisplay").value = "日期錯誤（評估日早於出生日）";
+    return;
+  }
+
+  let years = t.getFullYear() - b.getFullYear();
+  let months = t.getMonth() - b.getMonth();
+  let days = t.getDate() - b.getDate();
+
+  if (days < 0) {
+    months--;
+    const prevMonth = new Date(t.getFullYear(), t.getMonth(), 0);
+    days += prevMonth.getDate();
+  }
+  if (months < 0) {
+    years--;
+    months += 12;
+  }
+
+  totalMonths = years * 12 + months;
+  document.getElementById("ageDisplay").value = `${years} 歲 ${months} 個月 ${days} 天 (${years}:${months})`;
+
+  // 查找常模表或依標準年齡判定 Band
+  let detectedBand = "AB2";
+  matchedAgeGroup = `${years}:${months}`;
+
+  if (normDB.ageGroups.length > 0) {
+    const found = normDB.ageGroups.find(r => totalMonths >= r[2] && totalMonths <= r[3]);
+    if (found) {
+      matchedAgeGroup = found[0];
+      detectedBand = found[1];
+    }
+  } else {
+    if (totalMonths >= 36 && totalMonths <= 47) detectedBand = "AB1_3Y";
+    else if (totalMonths >= 48 && totalMonths <= 83) detectedBand = "AB1";
+    else if (totalMonths >= 84 && totalMonths <= 143) detectedBand = "AB2";
+    else if (totalMonths >= 144 && totalMonths <= 311) detectedBand = "AB3";
+  }
+
+  document.getElementById("ageGroupDisplay").value = `總月齡 ${totalMonths} 個月 (${matchedAgeGroup})`;
+
+  const override = document.getElementById("manualBandOverride").value;
+  const targetBand = override === "AUTO" ? detectedBand : override;
+
+  if (targetBand !== currentBand) {
+    currentBand = targetBand;
+    renderTasksUI();
+  }
+  updateBandHeader();
+  recalculateAll();
+}
+
+function onManualBandChange() {
+  const override = document.getElementById("manualBandOverride").value;
+  if (override !== "AUTO") {
+    currentBand = override;
+    renderTasksUI();
+    updateBandHeader();
+    recalculateAll();
+  } else {
+    calculateAge();
+  }
+}
+
+function updateBandHeader() {
+  const cfg = BAND_CONFIG[currentBand];
+  document.getElementById("bandBadge").textContent = cfg.label;
+  document.getElementById("footBand").textContent = cfg.shortLabel;
+  document.getElementById("reportBandSubtitle").textContent = cfg.label;
+
+  const noticeEl = document.getElementById("bandNotice");
+  if (currentBand === "AB1_3Y") {
+    noticeEl.innerHTML = "<strong>3 歲組特別規則：</strong>不施測 <code>MD1</code>、<code>MD4</code>、<code>A&C3</code>。總動作分數（TMS）為 <strong>7 項</strong>任務量表分數總和；雙側項目為 <code>MD2*</code> 與 <code>B&L1*</code>。";
+  } else if (currentBand === "AB1") {
+    noticeEl.innerHTML = "<strong>Age Band 1 (4:0–6:11) 規則：</strong>共 10 項分測驗。雙側項目為 <code>MD2*</code> 與 <code>B&L1*</code>；<code>MD1</code> 完成秒數計入補充分數。";
+  } else if (currentBand === "AB2") {
+    noticeEl.innerHTML = "<strong>Age Band 2 (7:0–11:11) 規則：</strong>共 10 項分測驗。雙側項目為 <code>MD2*</code>、<code>B&L1*</code> 與 <code>B&L3*</code>；<code>A&C2</code> 目標為紅圈。";
+  } else {
+    noticeEl.innerHTML = "<strong>Age Band 3 (12:0–25:11) 規則：</strong>共 10 項分測驗。雙側項目為 <code>MD2*</code>、<code>A&C1*</code>、<code>A&C3*</code> 與 <code>B&L3*</code>；<code>B&L1</code> 改為單項平衡板。";
+  }
+}
+
+function onPrefHandChange() {
+  renderTasksUI();
+  recalculateAll();
+}
+
+/**
+ * ==========================================
+ * 5. 動態渲染分測驗輸入卡片
+ * ==========================================
+ */
+function renderTasksUI() {
+  const cfg = BAND_CONFIG[currentBand];
+  const container = document.getElementById("tasksContainer");
+  const prefHand = document.getElementById("prefHand").value;
+  const prefLabel = prefHand === "L" ? "左手 (慣用)" : "右手 (慣用)";
+  const otherLabel = prefHand === "L" ? "右手 (非慣用)" : "左手 (非慣用)";
+
+  let html = "";
+  let lastDomain = "";
+
+  const domainHeaders = {
+    MD: { cls: "md", title: "一、手部靈巧度 (Manual Dexterity - MD)" },
+    AC: { cls: "ac", title: "二、瞄準與接球 (Aiming & Catching - A&C)" },
+    BL: { cls: "bl", title: "三、平衡與移動 (Balance & Locomotion - B&L)" }
+  };
+
+  cfg.activeTasks.forEach(taskKey => {
+    const t = cfg.tasks[taskKey];
+    if (t.domain !== lastDomain) {
+      lastDomain = t.domain;
+      const dh = domainHeaders[t.domain];
+      html += `<div class="domain-banner ${dh.cls}"><span>${dh.title}</span><span>${cfg.shortLabel}</span></div>`;
+    }
+
+    html += `
+      <div class="card" id="card_${taskKey}">
+        <div class="card-header">
+          <div>
+            <span class="badge" style="margin-right:6px;">${t.code}</span>
+            <strong style="font-size:1.02rem;">${t.name}</strong>
+          </div>
+          <span style="font-size:0.8rem; color:#64748b;">${t.desc}</span>
+        </div>
+        <p style="margin:0 0 10px; font-size:0.84rem; color:#475569;">${t.note}</p>
+        ${renderTaskInputBlock(taskKey, t, prefLabel, otherLabel)}
+        <div class="result-strip" id="strip_${taskKey}">
+          <span>最佳試次原始分：<strong>-</strong></span>
+          <span>任務量表分數：<strong>-</strong></span>
+        </div>
+        ${renderQualDetails(taskKey, t)}
+      </div>
+    `;
+  });
+
+  container.innerHTML = html;
+}
+
+function renderStatusSelect(id) {
+  return `
+    <select id="${id}" onchange="recalculateAll()" title="正常計分或記錄 F/R/I">
+      <option value="OK">正常計分</option>
+      <option value="F">F (失敗 Failed)</option>
+      <option value="R">R (拒絕 Refusal)</option>
+      <option value="I">I (不適用 Inappropriate)</option>
+    </select>
+  `;
+}
+
+function renderTaskInputBlock(key, t, prefLabel, otherLabel) {
+  // 1. MD1 畫圓圈（錯誤數 + 秒數）
+  if (t.type === "md1") {
+    return `
+      <div class="trial-box">
+        <div class="trial-row">
+          <strong style="width:70px;">Trial 1：</strong>
+          <label>錯誤圓圈數：</label><input type="number" id="MD1_t1_err" min="0" step="1" oninput="recalculateAll()" />
+          <label>完成時間(秒)：</label><input type="number" id="MD1_t1_time" min="0" step="0.1" oninput="recalculateAll()" />
+          ${renderStatusSelect("MD1_t1_st")}
+        </div>
+        <div class="trial-row" style="margin-bottom:0;">
+          <strong style="width:70px;">Trial 2：</strong>
+          <label>錯誤圓圈數：</label><input type="number" id="MD1_t2_err" min="0" step="1" oninput="recalculateAll()" />
+          <label>完成時間(秒)：</label><input type="number" id="MD1_t2_time" min="0" step="0.1" oninput="recalculateAll()" />
+          ${renderStatusSelect("MD1_t2_st")}
+        </div>
+      </div>
+    `;
+  }
+
+  // 2. 單側計時 (MD3, MD4)
+  if (t.type === "time_single") {
+    return `
+      <div class="trial-box">
+        <div class="trial-row">
+          <strong style="width:70px;">Trial 1：</strong>
+          <label>時間(秒)：</label><input type="number" id="${key}_t1" min="0" step="0.1" oninput="recalculateAll()" />
+          ${renderStatusSelect(`${key}_t1_st`)}
+        </div>
+        <div class="trial-row" style="margin-bottom:0;">
+          <strong style="width:70px;">Trial 2：</strong>
+          <label>時間(秒)：</label><input type="number" id="${key}_t2" min="0" step="0.1" oninput="recalculateAll()" />
+          ${renderStatusSelect(`${key}_t2_st`)}
+        </div>
+      </div>
+    `;
+  }
+
+  // 3. 雙側手部計時 (MD2*)
+  if (t.type === "time_bilateral_hand") {
+    return `
+      <div class="grid-2">
+        <div class="trial-box">
+          <h4><span>慣用手：${prefLabel}</span></h4>
+          <div class="trial-row">
+            <span>Trial 1 (秒)：</span><input type="number" id="${key}_P_t1" min="0" step="0.1" oninput="recalculateAll()" />
+            ${renderStatusSelect(`${key}_P_t1_st`)}
+          </div>
+          <div class="trial-row" style="margin-bottom:0;">
+            <span>Trial 2 (秒)：</span><input type="number" id="${key}_P_t2" min="0" step="0.1" oninput="recalculateAll()" />
+            ${renderStatusSelect(`${key}_P_t2_st`)}
+          </div>
+        </div>
+        <div class="trial-box">
+          <h4><span>非慣用手：${otherLabel}</span></h4>
+          <div class="trial-row">
+            <span>Trial 1 (秒)：</span><input type="number" id="${key}_O_t1" min="0" step="0.1" oninput="recalculateAll()" />
+            ${renderStatusSelect(`${key}_O_t1_st`)}
+          </div>
+          <div class="trial-row" style="margin-bottom:0;">
+            <span>Trial 2 (秒)：</span><input type="number" id="${key}_O_t2" min="0" step="0.1" oninput="recalculateAll()" />
+            ${renderStatusSelect(`${key}_O_t2_st`)}
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  // 4. 單側 10 次拋接球 (A&C1, A&C2, A&C3)
+  if (t.type === "count10_single") {
+    return `
+      <div class="trial-box">
+        <div class="trial-row">
+          <label><strong>10 次成功總數 (0–10)：</strong></label>
+          <input type="number" id="${key}_total" min="0" max="10" step="1" oninput="recalculateAll()" />
+          ${renderStatusSelect(`${key}_st`)}
+        </div>
+        <div style="font-size:0.8rem; color:#64748b;">快速逐次點選（綠=成功，紅=失敗，自動加總）：</div>
+        <div class="shot-grid" id="shots_${key}">${renderShotButtons(key)}</div>
+      </div>
+    `;
+  }
+
+  // 5. 雙側手部 10 次拋接球 (AB3 A&C1*, A&C3*)
+  if (t.type === "count10_bilateral_hand") {
+    return `
+      <div class="grid-2">
+        <div class="trial-box">
+          <h4><span>慣用手：${prefLabel}</span></h4>
+          <div class="trial-row">
+            <label>成功數 (0–10)：</label>
+            <input type="number" id="${key}_P_total" min="0" max="10" step="1" oninput="recalculateAll()" />
+            ${renderStatusSelect(`${key}_P_st`)}
+          </div>
+          <div class="shot-grid" id="shots_${key}_P">${renderShotButtons(`${key}_P`)}</div>
+        </div>
+        <div class="trial-box">
+          <h4><span>非慣用手：${otherLabel}</span></h4>
+          <div class="trial-row">
+            <label>成功數 (0–10)：</label>
+            <input type="number" id="${key}_O_total" min="0" max="10" step="1" oninput="recalculateAll()" />
+            ${renderStatusSelect(`${key}_O_st`)}
+          </div>
+          <div class="shot-grid" id="shots_${key}_O">${renderShotButtons(`${key}_O`)}</div>
+        </div>
+      </div>
+    `;
+  }
+
+  // 6. 雙側單腳平衡 (AB1 & AB2 B&L1*)
+  if (t.type === "balance_bilateral_leg") {
+    return `
+      <div class="grid-2">
+        <div class="trial-box">
+          <h4><span>右腳 (Right Leg)</span></h4>
+          <div class="trial-row">
+            <span>Trial 1 (秒)：</span><input type="number" id="${key}_R_t1" min="0" max="30" step="0.1" oninput="onBalanceInput('${key}_R')" />
+            ${renderStatusSelect(`${key}_R_t1_st`)}
+          </div>
+          <div class="trial-row" style="margin-bottom:0;">
+            <span>Trial 2 (秒)：</span><input type="number" id="${key}_R_t2" min="0" max="30" step="0.1" oninput="recalculateAll()" />
+            ${renderStatusSelect(`${key}_R_t2_st`)}
+          </div>
+        </div>
+        <div class="trial-box">
+          <h4><span>左腳 (Left Leg)</span></h4>
+          <div class="trial-row">
+            <span>Trial 1 (秒)：</span><input type="number" id="${key}_L_t1" min="0" max="30" step="0.1" oninput="onBalanceInput('${key}_L')" />
+            ${renderStatusSelect(`${key}_L_t1_st`)}
+          </div>
+          <div class="trial-row" style="margin-bottom:0;">
+            <span>Trial 2 (秒)：</span><input type="number" id="${key}_L_t2" min="0" max="30" step="0.1" oninput="recalculateAll()" />
+            ${renderStatusSelect(`${key}_L_t2_st`)}
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  // 7. 單項平衡板 (AB3 B&L1)
+  if (t.type === "balance_single") {
+    return `
+      <div class="trial-box">
+        <div class="trial-row">
+          <strong style="width:70px;">Trial 1：</strong>
+          <label>時間(秒，上限30)：</label><input type="number" id="${key}_t1" min="0" max="30" step="0.1" oninput="onBalanceInput('${key}')" />
+          ${renderStatusSelect(`${key}_t1_st`)}
+        </div>
+        <div class="trial-row" style="margin-bottom:0;">
+          <strong style="width:70px;">Trial 2：</strong>
+          <label>時間(秒，上限30)：</label><input type="number" id="${key}_t2" min="0" max="30" step="0.1" oninput="recalculateAll()" />
+          ${renderStatusSelect(`${key}_t2_st`)}
+        </div>
+      </div>
+    `;
+  }
+
+  // 8. 走直線步數 (B&L2)
+  if (t.type === "steps_single") {
+    return `
+      <div class="trial-box">
+        <div class="trial-row">
+          <strong style="width:70px;">Trial 1：</strong>
+          <label>連續正確步數(0–15)：</label><input type="number" id="${key}_t1_steps" min="0" max="15" step="1" oninput="onStepsInput()" />
+          <label>走完全線？</label>
+          <select id="${key}_t1_line" onchange="onStepsInput()">
+            <option value="NO">NO</option>
+            <option value="YES">YES</option>
+          </select>
+          ${renderStatusSelect(`${key}_t1_st`)}
+        </div>
+        <div class="trial-row" style="margin-bottom:0;">
+          <strong style="width:70px;">Trial 2：</strong>
+          <label>連續正確步數(0–15)：</label><input type="number" id="${key}_t2_steps" min="0" max="15" step="1" oninput="recalculateAll()" />
+          <label>走完全線？</label>
+          <select id="${key}_t2_line" onchange="recalculateAll()">
+            <option value="NO">NO</option>
+            <option value="YES">YES</option>
+          </select>
+          ${renderStatusSelect(`${key}_t2_st`)}
+        </div>
+      </div>
+    `;
+  }
+
+  // 9. 雙腳跳墊子兩次加總 (AB1 B&L3)
+  if (t.type === "hops_sum2_single") {
+    return `
+      <div class="trial-box">
+        <div class="trial-row" style="margin-bottom:0;">
+          <label>Trial 1 跳躍數(0–5)：</label><input type="number" id="${key}_t1" min="0" max="5" step="1" oninput="recalculateAll()" />
+          <label>Trial 2 跳躍數(0–5)：</label><input type="number" id="${key}_t2" min="0" max="5" step="1" oninput="recalculateAll()" />
+          ${renderStatusSelect(`${key}_st`)}
+        </div>
+      </div>
+    `;
+  }
+
+  // 10. 雙側單腳跳墊子 (AB2 & AB3 B&L3*)
+  if (t.type === "hops_bilateral_leg") {
+    return `
+      <div class="grid-2">
+        <div class="trial-box">
+          <h4><span>右腳 (Right Leg · 兩次加總滿分 10)</span></h4>
+          <div class="trial-row" style="margin-bottom:0;">
+            <span>T1 (0–5)：</span><input type="number" id="${key}_R_t1" min="0" max="5" step="1" oninput="recalculateAll()" />
+            <span>T2 (0–5)：</span><input type="number" id="${key}_R_t2" min="0" max="5" step="1" oninput="recalculateAll()" />
+            ${renderStatusSelect(`${key}_R_st`)}
+          </div>
+        </div>
+        <div class="trial-box">
+          <h4><span>左腳 (Left Leg · 兩次加總滿分 10)</span></h4>
+          <div class="trial-row" style="margin-bottom:0;">
+            <span>T1 (0–5)：</span><input type="number" id="${key}_L_t1" min="0" max="5" step="1" oninput="recalculateAll()" />
+            <span>T2 (0–5)：</span><input type="number" id="${key}_L_t2" min="0" max="5" step="1" oninput="recalculateAll()" />
+            ${renderStatusSelect(`${key}_L_st`)}
+          </div>
+        </div>
+      </div>
+    `;
+  }
+  return "";
+}
+
+function renderShotButtons(prefix) {
+  if (!state.shots[prefix]) state.shots[prefix] = new Array(10).fill(null);
+  return state.shots[prefix].map((v, idx) => {
+    const cls = v === 1 ? "shot-btn hit" : (v === 0 ? "shot-btn miss" : "shot-btn");
+    return `<button type="button" class="${cls}" onclick="toggleShot('${prefix}', ${idx})">${idx + 1}</button>`;
+  }).join("");
+}
+
+function toggleShot(prefix, idx) {
+  const arr = state.shots[prefix];
+  if (arr[idx] === null) arr[idx] = 1;
+  else if (arr[idx] === 1) arr[idx] = 0;
+  else arr[idx] = null;
+
+  const container = document.getElementById(`shots_${prefix}`);
+  if (container) container.innerHTML = renderShotButtons(prefix);
+
+  const hits = arr.filter(x => x === 1).length;
+  const anyClicked = arr.some(x => x !== null);
+  const input = document.getElementById(`${prefix}_total`);
+  if (input && anyClicked) input.value = hits;
+  recalculateAll();
+}
+
+function onBalanceInput(prefix) {
+  const t1 = parseFloat(document.getElementById(`${prefix}_t1`)?.value);
+  const t2El = document.getElementById(`${prefix}_t2`);
+  if (t2El) {
+    if (t1 >= 30) {
+      t2El.value = "";
+      t2El.disabled = true;
+      t2El.placeholder = "已達30秒免測";
+    } else {
+      t2El.disabled = false;
+      t2El.placeholder = "";
+    }
+  }
+  recalculateAll();
+}
+
+function onStepsInput() {
+  const s1 = parseInt(document.getElementById("B&L2_t1_steps")?.value, 10);
+  const line1 = document.getElementById("B&L2_t1_line")?.value;
+  const s2El = document.getElementById("B&L2_t2_steps");
+  const line2El = document.getElementById("B&L2_t2_line");
+  if (s2El && line2El) {
+    if (s1 >= 15 || line1 === "YES") {
+      s2El.value = "";
+      s2El.disabled = true;
+      s2El.placeholder = "已達標免測";
+      line2El.disabled = true;
+    } else {
+      s2El.disabled = false;
+      s2El.placeholder = "";
+      line2El.disabled = false;
+    }
+  }
+  recalculateAll();
+}
+
+function renderQualDetails(key, t) {
+  if (!state.qualChecks[key]) {
+    state.qualChecks[key] = { posture: new Set(), adapt: new Set() };
+  }
+  const pHtml = t.postureOpts.map((opt, idx) => `
+    <label class="chk-item">
+      <input type="checkbox" onchange="toggleQual('${key}', 'posture', ${idx}, this.checked)" />
+      <span>${opt}</span>
+    </label>
+  `).join("");
+
+  const aHtml = t.adaptOpts.length > 0
+    ? t.adaptOpts.map((opt, idx) => `
+        <label class="chk-item">
+          <input type="checkbox" onchange="toggleQual('${key}', 'adapt', ${idx}, this.checked)" />
+          <span>${opt}</span>
+        </label>
+      `).join("")
+    : `<div style="color:#94a3b8; font-style:italic;">此任務無額外任務需求適應欄位（僅評估姿勢與身體控制）。</div>`;
+
+  return `
+    <details class="qual-details">
+      <summary>質性觀察檢核與備註 (Qualitative Observations & Comments)</summary>
+      <div class="qual-grid">
+        <div class="qual-group">
+          <h5>姿勢與身體控制 (Posture / Body Control)</h5>
+          ${pHtml}
+        </div>
+        <div class="qual-group">
+          <h5>任務需求適應 (Adaptation to Task Requirements)</h5>
+          ${aHtml}
+        </div>
+      </div>
+      <div class="field" style="margin-top:8px;">
+        <label>臨床觀察備註 (Comments)：</label>
+        <input type="text" placeholder="選填此分測驗之行為或動作細節..." oninput="state.comments['${key}']=this.value; syncReport();" />
+      </div>
+    </details>
+  `;
+}
+
+function toggleQual(key, group, idx, checked) {
+  if (!state.qualChecks[key]) state.qualChecks[key] = { posture: new Set(), adapt: new Set() };
+  if (checked) state.qualChecks[key][group].add(idx);
+  else state.qualChecks[key][group].delete(idx);
+  syncReport();
+}
+
+/**
+ * ==========================================
+ * 6. 非動作因素渲染 (Page 7)
+ * ==========================================
+ */
+function renderNonMotorSection() {
+  const tbody = document.getElementById("nonMotorTableBody");
+  tbody.innerHTML = NON_MOTOR_ITEMS.map((text, idx) => `
+    <tr>
+      <td class="num">${idx + 1}</td>
+      <td>${text}</td>
+      <td class="num">
+        <select onchange="state.nmScores[${idx}]=Number(this.value); updateNonMotorTotal();">
+          <option value="0">0 (否)</option>
+          <option value="1">1 (是)</option>
+        </select>
+      </td>
+    </tr>
+  `).join("");
+
+  document.getElementById("physicalFactorsBox").innerHTML = PHYSICAL_FACTORS.map((item, idx) => `
+    <label class="chk-item">
+      <input type="checkbox" onchange="toggleSetItem(state.physChecks, '${item}', this.checked)" />
+      <span>${item}</span>
+    </label>
+  `).join("");
+
+  document.getElementById("additionalNeedsBox").innerHTML = ADDITIONAL_NEEDS.map((item, idx) => `
+    <label class="chk-item">
+      <input type="checkbox" onchange="toggleSetItem(state.needsChecks, '${item}', this.checked)" />
+      <span>${item}</span>
+    </label>
+  `).join("");
+}
+
+function toggleSetItem(setObj, val, checked) {
+  if (checked) setObj.add(val);
+  else setObj.delete(val);
+  syncReport();
+}
+
+function updateNonMotorTotal() {
+  const sum = state.nmScores.reduce((a, b) => a + b, 0);
+  document.getElementById("nmTotalBadge").textContent = sum;
+  document.getElementById("footNM").textContent = `${sum}/14`;
+  syncReport();
+}
+
+/**
+ * ==========================================
+ * 7. 核心計分與查表引擎
+ * ==========================================
+ */
+function lookupTaskScaled(taskCode, rawVal) {
+  if (rawVal === null || rawVal === undefined || rawVal === "" || Number.isNaN(rawVal)) return "-";
+  if (!normDB.loaded) return "?";
+  const baseBand = currentBand === "AB1_3Y" ? "AB1" : currentBand;
+  const match = normDB.taskNorms.find(r =>
+    (r[0] === matchedAgeGroup || r[0] === currentBand || r[0] === baseBand || r[0] === "ALL") &&
+    r[1] === taskCode &&
+    rawVal >= r[2] && rawVal <= r[3]
+  );
+  return match ? match[4] : "-";
+}
+
+function calcBilateralScaled(s1, s2) {
+  if (typeof s1 !== "number" || typeof s2 !== "number") return "-";
+  const avg = (s1 + s2) / 2;
+  if (avg > 10) return Math.ceil(avg);
+  if (avg < 10) return Math.floor(avg);
+  return 10;
+}
+
+function getBestMinTime(id1, st1Id, id2, st2Id) {
+  const st1 = document.getElementById(st1Id)?.value || "OK";
+  const st2 = document.getElementById(st2Id)?.value || "OK";
+  const v1 = parseFloat(document.getElementById(id1)?.value);
+  const v2 = parseFloat(document.getElementById(id2)?.value);
+
+  const valid = [];
+  if (st1 === "OK" && !Number.isNaN(v1)) valid.push(v1);
+  if (st2 === "OK" && !Number.isNaN(v2)) valid.push(v2);
+
+  if (valid.length > 0) return { raw: Math.min(...valid), status: "OK" };
+  if (st1 !== "OK") return { raw: st1, status: st1 };
+  if (st2 !== "OK") return { raw: st2, status: st2 };
+  return { raw: null, status: "EMPTY" };
+}
+
+function getBestMaxVal(id1, st1Id, id2, st2Id) {
+  const st1 = document.getElementById(st1Id)?.value || "OK";
+  const st2 = document.getElementById(st2Id)?.value || "OK";
+  const v1 = parseFloat(document.getElementById(id1)?.value);
+  const v2 = parseFloat(document.getElementById(id2)?.value);
+
+  const valid = [];
+  if (st1 === "OK" && !Number.isNaN(v1)) valid.push(v1);
+  if (st2 === "OK" && !Number.isNaN(v2)) valid.push(v2);
+
+  if (valid.length > 0) return { raw: Math.max(...valid), status: "OK" };
+  if (st1 !== "OK") return { raw: st1, status: st1 };
+  if (st2 !== "OK") return { raw: st2, status: st2 };
+  return { raw: null, status: "EMPTY" };
+}
+
+let computedResults = {
+  tasks: {},
+  md1Time: null,
+  domains: {},
+  tms: {}
+};
+
+function recalculateAll() {
+  const cfg = BAND_CONFIG[currentBand];
+  const results = {};
+  let md1Supp = null;
+
+  cfg.activeTasks.forEach(key => {
+    const t = cfg.tasks[key];
+
+    if (t.type === "md1") {
+      const st1 = document.getElementById("MD1_t1_st")?.value || "OK";
+      const st2 = document.getElementById("MD1_t2_st")?.value || "OK";
+      const e1 = parseInt(document.getElementById("MD1_t1_err")?.value, 10);
+      const t1 = parseFloat(document.getElementById("MD1_t1_time")?.value);
+      const e2 = parseInt(document.getElementById("MD1_t2_err")?.value, 10);
+      const t2 = parseFloat(document.getElementById("MD1_t2_time")?.value);
+
+      const candidates = [];
+      if (st1 === "OK" && !Number.isNaN(e1)) candidates.push({ err: e1, time: Number.isNaN(t1) ? 9999 : t1, rawTime: Number.isNaN(t1) ? null : t1 });
+      if (st2 === "OK" && !Number.isNaN(e2)) candidates.push({ err: e2, time: Number.isNaN(t2) ? 9999 : t2, rawTime: Number.isNaN(t2) ? null : t2 });
+
+      if (candidates.length > 0) {
+        candidates.sort((a, b) => a.err - b.err || a.time - b.time);
+        const best = candidates[0];
+        const scErr = lookupTaskScaled("MD1", best.err);
+        const scTime = best.rawTime !== null ? lookupTaskScaled("MD1_TIME", best.rawTime) : "-";
+        results[key] = {
+          rawDisplay: `${best.err} 個錯誤 (時間 ${best.rawTime ?? "-"} 秒)`,
+          sideDisplay: "-",
+          scaled: scErr
+        };
+        md1Supp = { raw: best.rawTime !== null ? `${best.rawTime} 秒` : "-", scaled: scTime };
+      } else {
+        const flag = st1 !== "OK" ? st1 : (st2 !== "OK" ? st2 : "-");
+        results[key] = { rawDisplay: flag, sideDisplay: "-", scaled: "-" };
+        md1Supp = { raw: flag, scaled: "-" };
+      }
+    }
+    else if (t.type === "time_single") {
+      const best = getBestMinTime(`${key}_t1`, `${key}_t1_st`, `${key}_t2`, `${key}_t2_st`);
+      const sc = best.status === "OK" ? lookupTaskScaled(key, best.raw) : "-";
+      results[key] = {
+        rawDisplay: best.status === "OK" ? `${best.raw} 秒` : (best.raw || "-"),
+        sideDisplay: "-",
+        scaled: sc
+      };
+    }
+    else if (t.type === "time_bilateral_hand") {
+      const pBest = getBestMinTime(`${key}_P_t1`, `${key}_P_t1_st`, `${key}_P_t2`, `${key}_P_t2_st`);
+      const oBest = getBestMinTime(`${key}_O_t1`, `${key}_O_t1_st`, `${key}_O_t2`, `${key}_O_t2_st`);
+      const scP = pBest.status === "OK" ? lookupTaskScaled(key, pBest.raw) : "-";
+      const scO = oBest.status === "OK" ? lookupTaskScaled(key, oBest.raw) : "-";
+      const comb = calcBilateralScaled(scP, scO);
+      results[key] = {
+        rawDisplay: `慣用 ${pBest.status === "OK" ? pBest.raw + "秒" : (pBest.raw || "-")} / 非慣用 ${oBest.status === "OK" ? oBest.raw + "秒" : (oBest.raw || "-")}`,
+        sideDisplay: `慣用:${scP} / 非慣用:${scO}`,
+        scaled: comb
+      };
+    }
+    else if (t.type === "count10_single") {
+      const st = document.getElementById(`${key}_st`)?.value || "OK";
+      const val = parseInt(document.getElementById(`${key}_total`)?.value, 10);
+      if (st === "OK" && !Number.isNaN(val)) {
+        results[key] = { rawDisplay: `${val} / 10`, sideDisplay: "-", scaled: lookupTaskScaled(key, val) };
+      } else {
+        results[key] = { rawDisplay: st !== "OK" ? st : "-", sideDisplay: "-", scaled: "-" };
+      }
+    }
+    else if (t.type === "count10_bilateral_hand") {
+      const stP = document.getElementById(`${key}_P_st`)?.value || "OK";
+      const stO = document.getElementById(`${key}_O_st`)?.value || "OK";
+      const vP = parseInt(document.getElementById(`${key}_P_total`)?.value, 10);
+      const vO = parseInt(document.getElementById(`${key}_O_total`)?.value, 10);
+      const scP = (stP === "OK" && !Number.isNaN(vP)) ? lookupTaskScaled(key, vP) : "-";
+      const scO = (stO === "OK" && !Number.isNaN(vO)) ? lookupTaskScaled(key, vO) : "-";
+      const comb = calcBilateralScaled(scP, scO);
+      // 判定 Best vs Other
+      let sideStr = `慣用:${scP} / 非慣用:${scO}`;
+      if (typeof scP === "number" && typeof scO === "number") {
+        const bestS = Math.max(scP, scO);
+        const otherS = Math.min(scP, scO);
+        sideStr = `Best:${bestS} / Other:${otherS}`;
+      }
+      results[key] = {
+        rawDisplay: `慣用 ${!Number.isNaN(vP) ? vP : "-"}/10 · 非慣用 ${!Number.isNaN(vO) ? vO : "-"}/10`,
+        sideDisplay: sideStr,
+        scaled: comb
+      };
+    }
+    else if (t.type === "balance_bilateral_leg") {
+      const rBest = getBestMaxVal(`${key}_R_t1`, `${key}_R_t1_st`, `${key}_R_t2`, `${key}_R_t2_st`);
+      const lBest = getBestMaxVal(`${key}_L_t1`, `${key}_L_t1_st`, `${key}_L_t2`, `${key}_L_t2_st`);
+      const scR = rBest.status === "OK" ? lookupTaskScaled(key, rBest.raw) : "-";
+      const scL = lBest.status === "OK" ? lookupTaskScaled(key, lBest.raw) : "-";
+      const comb = calcBilateralScaled(scR, scL);
+      let sideStr = `右:${scR} / 左:${scL}`;
+      if (typeof scR === "number" && typeof scL === "number") {
+        sideStr = `Best:${Math.max(scR, scL)} / Other:${Math.min(scR, scL)}`;
+      }
+      results[key] = {
+        rawDisplay: `右腳 ${rBest.status === "OK" ? rBest.raw + "秒" : (rBest.raw || "-")} / 左腳 ${lBest.status === "OK" ? lBest.raw + "秒" : (lBest.raw || "-")}`,
+        sideDisplay: sideStr,
+        scaled: comb
+      };
+    }
+    else if (t.type === "balance_single") {
+      const best = getBestMaxVal(`${key}_t1`, `${key}_t1_st`, `${key}_t2`, `${key}_t2_st`);
+      const sc = best.status === "OK" ? lookupTaskScaled(key, best.raw) : "-";
+      results[key] = {
+        rawDisplay: best.status === "OK" ? `${best.raw} 秒` : (best.raw || "-"),
+        sideDisplay: "-",
+        scaled: sc
+      };
+    }
+    else if (t.type === "steps_single") {
+      const st1 = document.getElementById(`${key}_t1_st`)?.value || "OK";
+      const st2 = document.getElementById(`${key}_t2_st`)?.value || "OK";
+      const s1 = parseInt(document.getElementById(`${key}_t1_steps`)?.value, 10);
+      const s2 = parseInt(document.getElementById(`${key}_t2_steps`)?.value, 10);
+      const line1 = document.getElementById(`${key}_t1_line`)?.value || "NO";
+      const line2 = document.getElementById(`${key}_t2_line`)?.value || "NO";
+
+      const valid = [];
+      if (st1 === "OK" && !Number.isNaN(s1)) valid.push({ steps: s1, line: line1 });
+      if (st2 === "OK" && !Number.isNaN(s2)) valid.push({ steps: s2, line: line2 });
+
+      if (valid.length > 0) {
+        valid.sort((a, b) => (b.line === "YES" ? 1 : 0) - (a.line === "YES" ? 1 : 0) || b.steps - a.steps);
+        const best = valid[0];
+        // 若走完全線但步數少於 15，依手冊視為滿分表現（15步）查表
+        const lookupVal = best.line === "YES" ? Math.max(best.steps, 15) : best.steps;
+        results[key] = {
+          rawDisplay: `${best.steps} 步 (全線: ${best.line})`,
+          sideDisplay: "-",
+          scaled: lookupTaskScaled(key, lookupVal)
+        };
+      } else {
+        results[key] = { rawDisplay: st1 !== "OK" ? st1 : (st2 !== "OK" ? st2 : "-"), sideDisplay: "-", scaled: "-" };
+      }
+    }
+    else if (t.type === "hops_sum2_single") {
+      const st = document.getElementById(`${key}_st`)?.value || "OK";
+      const h1 = parseInt(document.getElementById(`${key}_t1`)?.value, 10);
+      const h2 = parseInt(document.getElementById(`${key}_t2`)?.value, 10);
+      if (st === "OK" && !Number.isNaN(h1) && !Number.isNaN(h2)) {
+        const tot = h1 + h2;
+        results[key] = { rawDisplay: `${tot} / 10 (${h1}+${h2})`, sideDisplay: "-", scaled: lookupTaskScaled(key, tot) };
+      } else {
+        results[key] = { rawDisplay: st !== "OK" ? st : "-", sideDisplay: "-", scaled: "-" };
+      }
+    }
+    else if (t.type === "hops_bilateral_leg") {
+      const stR = document.getElementById(`${key}_R_st`)?.value || "OK";
+      const stL = document.getElementById(`${key}_L_st`)?.value || "OK";
+      const r1 = parseInt(document.getElementById(`${key}_R_t1`)?.value, 10);
+      const r2 = parseInt(document.getElementById(`${key}_R_t2`)?.value, 10);
+      const l1 = parseInt(document.getElementById(`${key}_L_t1`)?.value, 10);
+      const l2 = parseInt(document.getElementById(`${key}_L_t2`)?.value, 10);
+
+      const totR = (stR === "OK" && !Number.isNaN(r1) && !Number.isNaN(r2)) ? r1 + r2 : null;
+      const totL = (stL === "OK" && !Number.isNaN(l1) && !Number.isNaN(l2)) ? l1 + l2 : null;
+      const scR = totR !== null ? lookupTaskScaled(key, totR) : "-";
+      const scL = totL !== null ? lookupTaskScaled(key, totL) : "-";
+      const comb = calcBilateralScaled(scR, scL);
+
+      let sideStr = `右:${scR} / 左:${scL}`;
+      if (typeof scR === "number" && typeof scL === "number") {
+        sideStr = `Best:${Math.max(scR, scL)} / Other:${Math.min(scR, scL)}`;
+      }
+      results[key] = {
+        rawDisplay: `右腳 ${totR !== null ? totR : "-"}/10 · 左腳 ${totL !== null ? totL : "-"}/10`,
+        sideDisplay: sideStr,
+        scaled: comb
+      };
+    }
+
+    // 更新各分測驗卡片底部的即時顯示條
+    const strip = document.getElementById(`strip_${key}`);
+    if (strip && results[key]) {
+      let extra = "";
+      if (key === "MD1" && md1Supp) {
+        extra = `<span>補充時間量表分 (MD1 Time)：<strong>${md1Supp.scaled}</strong></span>`;
+      } else if (results[key].sideDisplay !== "-") {
+        extra = `<span>單側量表分：<strong>${results[key].sideDisplay}</strong></span>`;
+      }
+      strip.innerHTML = `
+        <span>最佳試次原始分：<strong>${results[key].rawDisplay}</strong></span>
+        ${extra}
+        <span>任務量表分數：<strong>${results[key].scaled}</strong></span>
+      `;
+    }
+  });
+
+  // 計算三大領域與 TMS
+  const mdKeys = cfg.activeTasks.filter(k => cfg.tasks[k].domain === "MD");
+  const acKeys = cfg.activeTasks.filter(k => cfg.tasks[k].domain === "AC");
+  const blKeys = cfg.activeTasks.filter(k => cfg.tasks[k].domain === "BL");
+
+  const sumScaled = keys => {
+    const vals = keys.map(k => results[k]?.scaled);
+    return vals.every(v => typeof v === "number") ? vals.reduce((a, b) => a + b, 0) : "-";
+  };
+
+  const mdSum = sumScaled(mdKeys);
+  const acSum = sumScaled(acKeys);
+  const blSum = sumScaled(blKeys);
+  const tmsSum = (typeof mdSum === "number" && typeof acSum === "number" && typeof blSum === "number")
+    ? mdSum + acSum + blSum : "-";
+
+  const mdComp = lookupComposite(normDB.domainNorms, "MD", mdSum);
+  const acComp = lookupComposite(normDB.domainNorms, "AC", acSum);
+  const blComp = lookupComposite(normDB.domainNorms, "BL", blSum);
+  const tmsComp = lookupComposite(normDB.tmsNorms, "TMS", tmsSum);
+
+  computedResults = {
+    tasks: results,
+    md1Time: md1Supp,
+    domains: { MD: mdComp, AC: acComp, BL: blComp },
+    tms: tmsComp
+  };
+
+  // 更新底部狀態列
+  document.getElementById("footMD").textContent = typeof mdSum === "number" ? `${mdSum} (T=${mdComp.tScore})` : "-";
+  document.getElementById("footAC").textContent = typeof acSum === "number" ? `${acSum} (T=${acComp.tScore})` : "-";
+  document.getElementById("footBL").textContent = typeof blSum === "number" ? `${blSum} (T=${blComp.tScore})` : "-";
+  document.getElementById("footTMS").textContent = typeof tmsSum === "number" ? `${tmsSum} (T=${tmsComp.tScore}, PR=${tmsComp.percentile})` : "-";
+
+  syncReport();
+}
+
+function lookupComposite(table, code, sumVal) {
+  if (typeof sumVal !== "number") return { sum: "-", tScore: "-", percentile: "-", ci: "-" };
+  if (!normDB.loaded) return { sum: sumVal, tScore: "?", percentile: "?", ci: "?" };
+
+  const baseBand = currentBand === "AB1_3Y" ? "AB1" : currentBand;
+  const ciLevel = document.getElementById("ciLevel").value;
+
+  const match = table.find(r =>
+    (r[0] === matchedAgeGroup || r[0] === currentBand || r[0] === baseBand || r[0] === "ALL") &&
+    r[1] === code &&
+    r[2] === sumVal
+  );
+  const ciMatch = normDB.ciTable.find(r =>
+    (r[0] === matchedAgeGroup || r[0] === currentBand || r[0] === baseBand || r[0] === "ALL") &&
+    r[1] === ciLevel &&
+    r[2] === code
+  );
+
+  const tScore = match ? match[3] : "-";
+  const ciStr = (typeof tScore === "number" && ciMatch)
+    ? `${tScore - ciMatch[3]} – ${tScore + ciMatch[3]} (±${ciMatch[3]})`
+    : "-";
+
+  return {
+    sum: sumVal,
+    tScore: tScore,
+    percentile: match ? match[4] : "-",
+    ci: ciStr
+  };
+}
+
+/**
+ * ==========================================
+ * 8. 同步 A4 報告與 Page 8 質性觀察總表
+ * ==========================================
+ */
+function syncReport() {
+  const cfg = BAND_CONFIG[currentBand];
+  const ciLevel = document.getElementById("ciLevel").value;
+
+  // 基本資料
+  document.getElementById("repName").textContent = document.getElementById("clientName").value || "-";
+  const gender = document.getElementById("clientGender").value || "-";
+  const hand = document.getElementById("prefHand").value;
+  document.getElementById("repGenderHand").textContent = `${gender} / ${hand}`;
+  document.getElementById("repAge").textContent = document.getElementById("ageDisplay").value || "-";
+  document.getElementById("repDob").textContent = document.getElementById("dobDate").value || "-";
+  document.getElementById("repTestDate").textContent = document.getElementById("testDate").value || "-";
+  const sch = document.getElementById("clientSchool").value || "-";
+  const grd = document.getElementById("clientGrade").value || "-";
+  document.getElementById("repSchoolGrade").textContent = `${sch} / ${grd}`;
+  document.getElementById("repAssessor").textContent = document.getElementById("assessor").value || "-";
+  document.getElementById("repReason").textContent = document.getElementById("reason").value || "-";
+  document.getElementById("repCheckCi").textContent = `Checklist: ${document.getElementById("checklistDone").value} / ${ciLevel}% CI`;
+  document.getElementById("repCiHeader").textContent = `${ciLevel}% CI`;
+
+  // 任務量表總表
+  const taskBody = document.getElementById("repTaskBody");
+  let tHtml = cfg.activeTasks.map(k => {
+    const t = cfg.tasks[k];
+    const r = computedResults.tasks[k] || { rawDisplay: "-", sideDisplay: "-", scaled: "-" };
+    return `
+      <tr>
+        <td><strong>${t.code}</strong></td>
+        <td>${t.name}</td>
+        <td>${r.rawDisplay}</td>
+        <td class="num">${r.sideDisplay}</td>
+        <td class="num"><strong>${r.scaled}</strong></td>
+      </tr>
+    `;
+  }).join("");
+
+  if (cfg.hasMD1 && computedResults.md1Time) {
+    tHtml += `
+      <tr style="background:#f8fafc;">
+        <td><em>MD1 (補充)</em></td>
+        <td><em>Drawing Circles – 完成時間 (Supplementary Score)</em></td>
+        <td><em>${computedResults.md1Time.raw}</em></td>
+        <td class="num">-</td>
+        <td class="num"><strong>${computedResults.md1Time.scaled}</strong></td>
+      </tr>
+    `;
+  }
+  taskBody.innerHTML = tHtml;
+
+  // 三大領域與 TMS 總表
+  const mdFormula = currentBand === "AB1_3Y" ? "MD2 + MD3" : "MD1 + MD2 + MD3 + MD4";
+  const acFormula = currentBand === "AB1_3Y" ? "A&C1 + A&C2" : "A&C1 + A&C2 + A&C3";
+  const blFormula = "B&L1 + B&L2 + B&L3";
+  const tmsFormula = currentBand === "AB1_3Y" ? "7 項任務量表分總和" : "10 項任務量表分總和";
+
+  const d = computedResults.domains;
+  const tms = computedResults.tms;
+  document.getElementById("repDomainBody").innerHTML = `
+    <tr>
+      <td><strong>手部靈巧度 (Manual Dexterity)</strong></td>
+      <td>${mdFormula}</td>
+      <td class="num">${d.MD?.sum ?? "-"}</td>
+      <td class="num"><strong>${d.MD?.tScore ?? "-"}</strong></td>
+      <td class="num">${d.MD?.percentile ?? "-"}</td>
+      <td class="num">${d.MD?.ci ?? "-"}</td>
+    </tr>
+    <tr>
+      <td><strong>瞄準與接球 (Aiming & Catching)</strong></td>
+      <td>${acFormula}</td>
+      <td class="num">${d.AC?.sum ?? "-"}</td>
+      <td class="num"><strong>${d.AC?.tScore ?? "-"}</strong></td>
+      <td class="num">${d.AC?.percentile ?? "-"}</td>
+      <td class="num">${d.AC?.ci ?? "-"}</td>
+    </tr>
+    <tr>
+      <td><strong>平衡與移動 (Balance & Locomotion)</strong></td>
+      <td>${blFormula}</td>
+      <td class="num">${d.BL?.sum ?? "-"}</td>
+      <td class="num"><strong>${d.BL?.tScore ?? "-"}</strong></td>
+      <td class="num">${d.BL?.percentile ?? "-"}</td>
+      <td class="num">${d.BL?.ci ?? "-"}</td>
+    </tr>
+    <tr class="highlight-row">
+      <td>總動作分數 (Total Motor Score, TMS)</td>
+      <td>${tmsFormula}</td>
+      <td class="num">${tms?.sum ?? "-"}</td>
+      <td class="num">${tms?.tScore ?? "-"}</td>
+      <td class="num">${tms?.percentile ?? "-"}</td>
+      <td class="num">${tms?.ci ?? "-"}</td>
+    </tr>
+  `;
+
+  // 非動作因素摘要
+  const nmSum = state.nmScores.reduce((a, b) => a + b, 0);
+  document.getElementById("repNmScore").textContent = nmSum;
+  document.getElementById("repNmAff").textContent = document.getElementById("nmAffected").value === "Y" ? "是 (Yes)" : "否 (No)";
+
+  const checkedNm = [];
+  state.nmScores.forEach((v, i) => {
+    if (v === 1) checkedNm.push(NON_MOTOR_ITEMS[i].split(" (")[0]);
+  });
+  const otherTxt = document.getElementById("nmOtherText").value.trim();
+  if (otherTxt) checkedNm.push(`其他：${otherTxt}`);
+  document.getElementById("repNmList").textContent = checkedNm.length > 0 ? checkedNm.join("、") : "無異常勾選";
+
+  document.getElementById("repPhysList").textContent = state.physChecks.size > 0
+    ? Array.from(state.physChecks).map(s => s.split(" (")[0]).join("、") : "無";
+  document.getElementById("repNeedsList").textContent = state.needsChecks.size > 0
+    ? Array.from(state.needsChecks).map(s => s.split(" (")[0]).join("、") : "無";
+
+  // Page 8 質性觀察總表自動彙整
+  const qualBody = document.getElementById("repQualSummaryBody");
+  qualBody.innerHTML = cfg.activeTasks.map(k => {
+    const t = cfg.tasks[k];
+    const q = state.qualChecks[k] || { posture: new Set(), adapt: new Set() };
+    const pList = Array.from(q.posture).map(idx => `• ${t.postureOpts[idx]}`).join("<br>");
+    const aList = Array.from(q.adapt).map(idx => `• ${t.adaptOpts[idx]}`).join("<br>");
+    const cmt = state.comments[k] ? `<div style="margin-top:4px; color:#1e40af;"><em>備註：${state.comments[k]}</em></div>` : "";
+    return `
+      <tr>
+        <td><strong>${t.code}</strong><br><span style="font-size:0.8rem; color:#475569;">${t.desc}</span></td>
+        <td>${pList || "<span style='color:#94a3b8;'>未發現明顯姿勢控制異常</span>"}</td>
+        <td>${aList || "<span style='color:#94a3b8;'>無異常勾選</span>"}${cmt}</td>
+      </tr>
+    `;
+  }).join("");
+}
+
+function resetForm() {
+  if (!confirm("確定要清空所有輸入數據並重新開始嗎？")) return;
+  state.trials = {};
+  state.shots = {};
+  state.qualChecks = {};
+  state.comments = {};
+  state.nmScores = new Array(14).fill(0);
+  state.physChecks.clear();
+  state.needsChecks.clear();
+
+  document.querySelectorAll("input[type='text'], input[type='number'], textarea").forEach(el => {
+    if (el.id !== "gasUrl" && !el.readOnly) el.value = "";
+  });
+  document.getElementById("dobDate").value = "";
+  document.getElementById("ageDisplay").value = "";
+  document.getElementById("ageGroupDisplay").value = "";
+  renderNonMotorSection();
+  renderTasksUI();
+  updateNonMotorTotal();
+  recalculateAll();
+}
+</script>
+</body>
+</html>
