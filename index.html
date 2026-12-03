@@ -15,6 +15,7 @@
     --muted: #64748b;
     --border: #e2e8f0;
     --danger: #ef4444;
+    --success: #059669;
   }
   * { box-sizing: border-box; }
   body {
@@ -147,7 +148,7 @@
   .tool-card h3 { margin: 0 0 6px 0; font-size: 18px; }
   .tool-card p { margin: 0; font-size: 13px; color: var(--muted); line-height: 1.5; }
 
-  /* 管理員彈窗 */
+  /* 彈窗共用樣式 */
   .modal-overlay {
     display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5);
     align-items: center; justify-content: center; z-index: 1000; padding: 20px;
@@ -155,8 +156,13 @@
   .modal-box {
     background: var(--card); width: 100%; max-width: 680px; max-height: 85dvh;
     border-radius: 14px; display: flex; flex-direction: column; overflow: hidden;
+    box-shadow: 0 20px 40px rgba(0,0,0,0.25);
   }
-  .modal-header { padding: 16px 20px; background: #f8fafc; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
+  .modal-box-sm { max-width: 440px; }
+  .modal-header {
+    padding: 16px 20px; background: #f8fafc; border-bottom: 1px solid var(--border);
+    display: flex; justify-content: space-between; align-items: center;
+  }
   .modal-body { padding: 20px; overflow-y: auto; flex: 1; }
   .add-user-grid { display: grid; grid-template-columns: 1.5fr 1fr 1fr auto; gap: 8px; margin-bottom: 20px; background: #f0f9ff; padding: 12px; border-radius: 8px; }
   .add-user-grid input, .add-user-grid select { padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 13px; }
@@ -200,6 +206,7 @@
         <a href="pdms2.html">PDMS-2</a>
         <a href="bot3.html">BOT-3</a>
         <a href="tvps4.html">TVPS-4</a>
+        <a href="mabc2.html">MABC-2</a>
         <a href="mabc3.html">MABC-3</a>
       </div>
     </nav>
@@ -210,7 +217,8 @@
         <span id="userRoleBadge" class="role-tag" style="margin-left:6px;"></span>
         <span id="syncStatus" style="color:#059669; margin-left:10px;"></span>
       </div>
-      <div style="display:flex; gap:8px;">
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button class="btn btn-sm" style="background:#0284c7; color:white;" onclick="openChangePwdModal()">🔑 更改密碼</button>
         <button id="adminManageBtn" class="btn btn-sm" style="background:#f59e0b; color:white; display:none;" onclick="openAdminModal()">👥 帳號權限管理</button>
         <button class="btn btn-sm btn-danger" onclick="logoutSystem()">登出系統</button>
       </div>
@@ -270,6 +278,14 @@
         </div>
       </a>
 
+      <a href="mabc2.html" class="tool-card">
+        <div>
+          <span class="tool-badge">動作協調障礙</span>
+          <h3>MABC-2 常模換算系統</h3>
+          <p>3–16 歲兒童動作評估量表第二版，手部靈巧度、瞄準與接球、動靜態平衡換算。</p>
+        </div>
+      </a>
+
       <a href="mabc3.html" class="tool-card">
         <div>
           <span class="tool-badge">動作協調障礙</span>
@@ -280,8 +296,39 @@
     </main>
   </div>
 
-  <!-- 3. 管理員帳號管理彈窗 -->
-  <div id="adminModal" class="modal-overlay">
+  <!-- 3. 用戶自行更改密碼彈窗 -->
+  <div id="changePwdModal" class="modal-overlay" onclick="if(event.target===this) closeChangePwdModal()">
+    <div class="modal-box modal-box-sm">
+      <div class="modal-header">
+        <h3 style="margin:0; font-size:17px;">🔑 更改個人登入密碼</h3>
+        <button class="btn btn-sm" style="background:#e5e7eb;" onclick="closeChangePwdModal()">✕ 關閉</button>
+      </div>
+      <div class="modal-body">
+        <p style="font-size:13px; color:var(--muted); margin:0 0 16px 0;">
+          目前帳號：<strong id="pwdModalEmail" style="color:var(--text);"></strong>
+        </p>
+        <form onsubmit="handleChangePassword(event)">
+          <div class="form-group">
+            <label for="oldPassword">目前舊密碼</label>
+            <input type="password" id="oldPassword" placeholder="請輸入目前的密碼" required>
+          </div>
+          <div class="form-group">
+            <label for="newSelfPassword">新密碼</label>
+            <input type="password" id="newSelfPassword" placeholder="請輸入新密碼（至少 4 個字元）" minlength="4" required>
+          </div>
+          <div class="form-group">
+            <label for="confirmNewPassword">確認新密碼</label>
+            <input type="password" id="confirmNewPassword" placeholder="請再次輸入新密碼" minlength="4" required>
+          </div>
+          <button type="submit" class="btn btn-primary" id="changePwdBtn">確認更改密碼</button>
+        </form>
+        <p id="changePwdMsg" style="font-size:13px; text-align:center; margin:12px 0 0 0;"></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4. 管理員帳號管理彈窗 -->
+  <div id="adminModal" class="modal-overlay" onclick="if(event.target===this) closeAdminModal()">
     <div class="modal-box">
       <div class="modal-header">
         <h3 style="margin:0; font-size:17px;">👥 管理員後台：Google Sheets 帳號管理</h3>
@@ -416,6 +463,89 @@ function logoutSystem() {
   document.getElementById("authWrapper").style.display = "flex";
 }
 
+/* 用戶自行更改密碼功能 */
+function openChangePwdModal() {
+  document.getElementById("pwdModalEmail").textContent = sessionData.user.email;
+  document.getElementById("oldPassword").value = "";
+  document.getElementById("newSelfPassword").value = "";
+  document.getElementById("confirmNewPassword").value = "";
+  const msg = document.getElementById("changePwdMsg");
+  msg.textContent = "";
+  msg.style.color = "var(--danger)";
+  document.getElementById("changePwdModal").style.display = "flex";
+}
+
+function closeChangePwdModal() {
+  document.getElementById("oldPassword").value = "";
+  document.getElementById("newSelfPassword").value = "";
+  document.getElementById("confirmNewPassword").value = "";
+  document.getElementById("changePwdModal").style.display = "none";
+}
+
+async function handleChangePassword(event) {
+  event.preventDefault();
+  const oldPassword = document.getElementById("oldPassword").value;
+  const newPassword = document.getElementById("newSelfPassword").value.trim();
+  const confirmPassword = document.getElementById("confirmNewPassword").value.trim();
+  const btn = document.getElementById("changePwdBtn");
+  const msg = document.getElementById("changePwdMsg");
+
+  msg.style.color = "var(--danger)";
+
+  if (oldPassword !== sessionData.password) {
+    msg.textContent = "❌ 目前舊密碼輸入不正確";
+    return;
+  }
+  if (!newPassword || newPassword.length < 4) {
+    msg.textContent = "❌ 新密碼長度至少需要 4 個字元";
+    return;
+  }
+  if (newPassword !== confirmPassword) {
+    msg.textContent = "❌ 兩次輸入的新密碼不一致";
+    return;
+  }
+  if (newPassword === oldPassword) {
+    msg.textContent = "❌ 新密碼不可與舊密碼相同";
+    return;
+  }
+
+  btn.disabled = true;
+  btn.textContent = "雲端更新密碼中...";
+  msg.textContent = "";
+
+  try {
+    const res = await callGAS({
+      action: "changePassword",
+      email: sessionData.user.email,
+      oldPassword: oldPassword,
+      newPassword: newPassword
+    });
+
+    if (res.status === "success") {
+      sessionData.password = newPassword;
+      if (Array.isArray(sessionData.usersList)) {
+        const selfItem = sessionData.usersList.find(
+          u => u.email.toLowerCase() === sessionData.user.email.toLowerCase()
+        );
+        if (selfItem) selfItem.password = newPassword;
+      }
+      sessionStorage.setItem(SESSION_KEY, JSON.stringify(sessionData));
+
+      msg.style.color = "var(--success)";
+      msg.textContent = "✅ 密碼已成功更新！下次請使用新密碼登入。";
+      setTimeout(() => closeChangePwdModal(), 1200);
+    } else {
+      msg.textContent = "❌ " + (res.message || "密碼更新失敗，請稍後再試");
+    }
+  } catch (err) {
+    msg.textContent = "❌ " + err.message;
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "確認更改密碼";
+  }
+}
+
+/* 管理員後台功能 */
 function openAdminModal() { renderUserTable(); document.getElementById("adminModal").style.display = "flex"; }
 function closeAdminModal() { document.getElementById("adminModal").style.display = "none"; }
 
@@ -466,7 +596,9 @@ async function updateUser(targetEmail, newPassword, newRole) {
   });
   if (res.status === "success") {
     sessionData.usersList = res.usersList;
-    if (targetEmail === sessionData.user.email && newPassword) sessionData.password = newPassword;
+    if (targetEmail.toLowerCase() === sessionData.user.email.toLowerCase() && newPassword) {
+      sessionData.password = newPassword;
+    }
     sessionStorage.setItem(SESSION_KEY, JSON.stringify(sessionData));
   }
 }
