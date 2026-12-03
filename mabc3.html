@@ -905,7 +905,7 @@ const NON_MOTOR_ITEMS = [
 
 // 3. 全域狀態與預設 GAS 端點
 const DEFAULT_GAS_URL = "https://script.google.com/macros/s/AKfycbzvhLeI63lylHq_gUWFVfLZfQXnu81niWVNVeRLj-m_znKWfy3K7ddR43aE3D8mpdaU/exec";
-const NORM_CACHE_KEY = "mabc3_unisex_norms_cache_v3";
+const NORM_CACHE_KEY = "mabc3_unisex_norms_cache_v4";
 const GAS_URL_KEY = "MABC3_GAS_URL";
 
 let normDB = {
@@ -957,7 +957,7 @@ function toggleSingleQualDrawer(key) {
   document.getElementById("drawer_" + key).classList.toggle("open");
 }
 
-// 4. 常模預載與 GAS 連線（每次重整皆自動向雲端同步最新試算表資料）
+// 4. 常模預載與 GAS 連線（帶入 refresh=1 穿透伺服器端快取）
 async function preloadMABC3Norms() {
   const badge = document.getElementById("cacheStatusBadge");
   const savedUrl = localStorage.getItem(GAS_URL_KEY) || DEFAULT_GAS_URL;
@@ -976,7 +976,6 @@ async function preloadMABC3Norms() {
     } catch (e) {}
   }
 
-  // 強制向試算表抓取最新資料，確保數據庫修改後重整網頁立即生效
   saveAndFetchNorms(true, true);
 }
 
@@ -984,43 +983,72 @@ function normalizeGasPayload(json) {
   const payload = json.data ? json.data : json;
 
   const ageGroups = (payload.ageGroups || []).map(r =>
-    Array.isArray(r) ? [r[0], r[1], Number(r[2]), Number(r[3])] : [r.age_group, r.band_code, Number(r.min_months), Number(r.max_months)]
+    Array.isArray(r)
+      ? [String(r[0]).trim(), String(r[1]).trim(), Number(r[2]), Number(r[3])]
+      : [String(r.age_group).trim(), String(r.band_code).trim(), Number(r.min_months), Number(r.max_months)]
   );
 
   const taskNorms = (payload.taskNorms || []).map(r => {
     if (!Array.isArray(r)) {
-      return [r.age_group, r.band_code || "ALL", r.code, Number(r.min_val), Number(r.max_val), Number(r.score)];
+      return [
+        String(r.age_group || "ALL").trim(),
+        String(r.band_code || "ALL").trim(),
+        String(r.code || "").trim(),
+        Number(r.min_val),
+        Number(r.max_val),
+        Number(r.score)
+      ];
     }
     return r.length >= 6
-      ? [r[0], r[1] || "ALL", r[2], Number(r[3]), Number(r[4]), Number(r[5])]
-      : [r[0], "ALL", r[1], Number(r[2]), Number(r[3]), Number(r[4])];
+      ? [String(r[0] || "ALL").trim(), String(r[1] || "ALL").trim(), String(r[2]).trim(), Number(r[3]), Number(r[4]), Number(r[5])]
+      : [String(r[0] || "ALL").trim(), "ALL", String(r[1]).trim(), Number(r[2]), Number(r[3]), Number(r[4])];
   });
 
   const domainNorms = (payload.domainNorms || []).map(r => {
     if (!Array.isArray(r)) {
-      return [r.age_group, r.band_code || r.age_group, r.code, Number(r.sum_score), Number(r.t_score), String(r.percentile)];
+      return [
+        String(r.age_group || "").trim(),
+        String(r.band_code || r.age_group || "").trim(),
+        String(r.code || "").trim(),
+        Number(r.sum_score),
+        Number(r.t_score),
+        String(r.percentile).trim()
+      ];
     }
     return r.length >= 6
-      ? [r[0], r[1] || r[0], r[2], Number(r[3]), Number(r[4]), String(r[5])]
-      : [r[0], r[0], r[1], Number(r[2]), Number(r[3]), String(r[4])];
+      ? [String(r[0] || "").trim(), String(r[1] || r[0] || "").trim(), String(r[2]).trim(), Number(r[3]), Number(r[4]), String(r[5]).trim()]
+      : [String(r[0] || "").trim(), String(r[0] || "").trim(), String(r[1]).trim(), Number(r[2]), Number(r[3]), String(r[4]).trim()];
   });
 
   const tmsNorms = (payload.tmsNorms || []).map(r => {
     if (!Array.isArray(r)) {
-      return [r.age_group, r.band_code || r.age_group, "TMS", Number(r.sum_score), Number(r.t_score), String(r.percentile)];
+      return [
+        String(r.age_group || "").trim(),
+        String(r.band_code || r.age_group || "").trim(),
+        "TMS",
+        Number(r.sum_score),
+        Number(r.t_score),
+        String(r.percentile).trim()
+      ];
     }
     return r.length >= 6
-      ? [r[0], r[1] || r[0], "TMS", Number(r[3]), Number(r[4]), String(r[5])]
-      : [r[0], r[0], "TMS", Number(r[2]), Number(r[3]), String(r[4])];
+      ? [String(r[0] || "").trim(), String(r[1] || r[0] || "").trim(), "TMS", Number(r[3]), Number(r[4]), String(r[5]).trim()]
+      : [String(r[0] || "").trim(), String(r[0] || "").trim(), "TMS", Number(r[2]), Number(r[3]), String(r[4]).trim()];
   });
 
   const ciTable = (payload.ciTable || []).map(r => {
     if (!Array.isArray(r)) {
-      return [r.age_group, r.band_code || r.age_group, String(r.ci_level), r.code, Number(r.plus_minus)];
+      return [
+        String(r.age_group || "").trim(),
+        String(r.band_code || r.age_group || "").trim(),
+        String(r.ci_level).trim(),
+        String(r.code || "").trim(),
+        Number(r.plus_minus)
+      ];
     }
     return r.length >= 5
-      ? [r[0], r[1] || r[0], String(r[2]), r[3], Number(r[4])]
-      : [r[0], r[0], String(r[1]), r[2], Number(r[3])];
+      ? [String(r[0] || "").trim(), String(r[1] || r[0] || "").trim(), String(r[2]).trim(), String(r[3]).trim(), Number(r[4])]
+      : [String(r[0] || "").trim(), String(r[0] || "").trim(), String(r[1]).trim(), String(r[2]).trim(), Number(r[3])];
   });
 
   return {
@@ -1045,7 +1073,8 @@ async function saveAndFetchNorms(silent = false, forceRefresh = true) {
   badge.textContent = "⏳ 正在同步雲端最新常模...";
 
   const sep = url.includes("?") ? "&" : "?";
-  const reqUrl = `${url}${sep}action=getAllNorms&_t=${Date.now()}`;
+  const refreshParam = forceRefresh ? "&refresh=1" : "";
+  const reqUrl = `${url}${sep}action=getAllNorms${refreshParam}&_t=${Date.now()}`;
 
   try {
     const controller = new AbortController();
@@ -1574,24 +1603,39 @@ function toggleQual(key, group, idx, checked) {
   else state.qualChecks[key][group].delete(idx);
 }
 
-// 7. 計分與查表邏輯（精準對接 MABC3_Master_Norms 欄位）
+// 7. 計分與查表邏輯（精準對接 MABC3_Master_Norms 欄位，優先比對 age_group 且自動相容 AC / A&C）
+function normCodeStr(c) {
+  return String(c || "").replace(/&/g, "").trim().toUpperCase();
+}
+
 function lookupTaskScaled(taskCode, rawVal) {
   if (rawVal === null || rawVal === undefined || rawVal === "" || Number.isNaN(rawVal)) return "-";
   if (!normDB.loaded) return "?";
   const ageGroup = activeAgeState?.ageGroup || "";
+  const targetCode = normCodeStr(taskCode);
 
+  // 1. 優先精準比對 age_group (例如 "4:0-6:11")
   let match = normDB.taskNorms.find(r =>
-    (r[0] === ageGroup || r[0] === "ALL") &&
-    (r[1] === currentBand || r[1] === "ALL") &&
-    r[2] === taskCode &&
+    r[0] === ageGroup &&
+    normCodeStr(r[2]) === targetCode &&
     rawVal >= Number(r[3]) && rawVal <= Number(r[4])
   );
 
-  // 若手動切換跨版本 Age Band，退回以 band_code 查詢
+  // 2. 其次比對 age_group === "ALL" 且 band_code 符合的通用常模
+  if (!match) {
+    match = normDB.taskNorms.find(r =>
+      r[0] === "ALL" &&
+      (r[1] === currentBand || r[1] === "ALL") &&
+      normCodeStr(r[2]) === targetCode &&
+      rawVal >= Number(r[3]) && rawVal <= Number(r[4])
+    );
+  }
+
+  // 3. 若手動跨年齡版本切換，退回以 band_code 查詢
   if (!match) {
     match = normDB.taskNorms.find(r =>
       (r[1] === currentBand || r[1] === "ALL") &&
-      r[2] === taskCode &&
+      normCodeStr(r[2]) === targetCode &&
       rawVal >= Number(r[3]) && rawVal <= Number(r[4])
     );
   }
@@ -1822,15 +1866,36 @@ function lookupComposite(table, code, sumVal) {
 
   const ageGroup = activeAgeState?.ageGroup || "";
   const ciLevel = document.getElementById("ciLevel").value;
+  const targetCode = normCodeStr(code);
 
-  const match = table.find(r =>
-    (r[1] === currentBand || r[0] === ageGroup || r[1] === "ALL") &&
-    r[2] === code && Number(r[3]) === sumVal
+  // 1. 優先精準比對 age_group (例如 "4:0-6:11")，避免被同屬 AB1 的 "3:0-3:11" 搶先命中
+  let match = table.find(r =>
+    r[0] === ageGroup &&
+    normCodeStr(r[2]) === targetCode &&
+    Number(r[3]) === sumVal
   );
-  const ciMatch = normDB.ciTable.find(r =>
-    (r[1] === currentBand || r[0] === ageGroup || r[1] === "ALL") &&
-    String(r[2]) === String(ciLevel) && r[3] === code
+
+  // 2. 若該常模表不分細年齡組，退回比對 band_code
+  if (!match) {
+    match = table.find(r =>
+      (r[1] === currentBand || r[1] === "ALL") &&
+      normCodeStr(r[2]) === targetCode &&
+      Number(r[3]) === sumVal
+    );
+  }
+
+  let ciMatch = normDB.ciTable.find(r =>
+    r[0] === ageGroup &&
+    String(r[2]) === String(ciLevel) &&
+    normCodeStr(r[3]) === targetCode
   );
+  if (!ciMatch) {
+    ciMatch = normDB.ciTable.find(r =>
+      (r[1] === currentBand || r[1] === "ALL") &&
+      String(r[2]) === String(ciLevel) &&
+      normCodeStr(r[3]) === targetCode
+    );
+  }
 
   const tScore = match ? Number(match[4]) : "-";
   const ciStr = (typeof tScore === "number" && ciMatch)
