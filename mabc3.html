@@ -434,6 +434,7 @@
         <h2>📅 1. 個案實足年齡 (CA) 與慣用側（MABC-3 統一常模・無分男女）</h2>
         <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
           <span class="cache-badge" id="cacheStatusBadge">⏳ 常模待載入</span>
+          <button type="button" class="btn btn-sm" style="background:#dcfce7; color:#15803d;" onclick="saveAndFetchNorms(false, true)">🔄 刷新最新常模</button>
           <button type="button" class="btn btn-sm" style="background:#eff6ff; color:#1d4ed8;" onclick="toggleApiDrawer()">⚙️ 常模連線設定</button>
           <span style="font-size:12px; color:var(--muted);">適用 3 歲 0 月 至 25 歲 11 月（天數不進位）</span>
         </div>
@@ -617,14 +618,14 @@
   </div>
 
 <script>
-// 1. 登入守衛（與 bot3.html 完全一致）
+// 1. 登入守衛
 const SESSION_KEY = "ot_system_auth_session_v1";
 const rawSession = sessionStorage.getItem(SESSION_KEY);
 if (!rawSession) window.location.href = "index.html";
 const sessionData = JSON.parse(rawSession || "{}");
 if (!sessionData.user) window.location.href = "index.html";
 
-// 2. MABC-3 年齡層結構與觀察題庫定義 (AB1 3歲7項 / AB1 4-6歲10項 / AB2 7-11歲 / AB3 12-25歲)
+// 2. MABC-3 年齡層結構與觀察題庫定義
 const BAND_CONFIG = {
   AB1_3Y: {
     label: "Age Band 1 (3:0–3:11 歲 · 7 項減項版)",
@@ -904,7 +905,7 @@ const NON_MOTOR_ITEMS = [
 
 // 3. 全域狀態與預設 GAS 端點
 const DEFAULT_GAS_URL = "https://script.google.com/macros/s/AKfycbzvhLeI63lylHq_gUWFVfLZfQXnu81niWVNVeRLj-m_znKWfy3K7ddR43aE3D8mpdaU/exec";
-const NORM_CACHE_KEY = "mabc3_unisex_norms_cache_v2";
+const NORM_CACHE_KEY = "mabc3_unisex_norms_cache_v3";
 const GAS_URL_KEY = "MABC3_GAS_URL";
 
 let normDB = {
@@ -956,7 +957,7 @@ function toggleSingleQualDrawer(key) {
   document.getElementById("drawer_" + key).classList.toggle("open");
 }
 
-// 4. 常模預載與 GAS 連線（自動綁定預設 GAS 網址）
+// 4. 常模預載與 GAS 連線（每次重整皆自動向雲端同步最新試算表資料）
 async function preloadMABC3Norms() {
   const badge = document.getElementById("cacheStatusBadge");
   const savedUrl = localStorage.getItem(GAS_URL_KEY) || DEFAULT_GAS_URL;
@@ -968,47 +969,59 @@ async function preloadMABC3Norms() {
       const parsed = JSON.parse(cached);
       if (parsed && parsed.loaded && parsed.source === "GAS") {
         normDB = parsed;
-        badge.textContent = "⚡ 統一常模已就緒（極速快取）";
+        badge.textContent = "⏳ 已載入暫存，正在背景同步最新常模...";
         badge.classList.add("ready");
         recalculateLive();
-        return;
       }
     } catch (e) {}
   }
 
-  saveAndFetchNorms(true, false);
+  // 強制向試算表抓取最新資料，確保數據庫修改後重整網頁立即生效
+  saveAndFetchNorms(true, true);
 }
 
 function normalizeGasPayload(json) {
   const payload = json.data ? json.data : json;
 
   const ageGroups = (payload.ageGroups || []).map(r =>
-    Array.isArray(r) ? r : [r.age_group, r.band_code, Number(r.min_months), Number(r.max_months)]
+    Array.isArray(r) ? [r[0], r[1], Number(r[2]), Number(r[3])] : [r.age_group, r.band_code, Number(r.min_months), Number(r.max_months)]
   );
 
-  const taskNorms = (payload.taskNorms || []).map(r =>
-    Array.isArray(r)
-      ? [r[0], r[1] || "ALL", r[1], Number(r[2]), Number(r[3]), Number(r[4])]
-      : [r.age_group, r.band_code, r.code, Number(r.min_val), Number(r.max_val), Number(r.score)]
-  );
+  const taskNorms = (payload.taskNorms || []).map(r => {
+    if (!Array.isArray(r)) {
+      return [r.age_group, r.band_code || "ALL", r.code, Number(r.min_val), Number(r.max_val), Number(r.score)];
+    }
+    return r.length >= 6
+      ? [r[0], r[1] || "ALL", r[2], Number(r[3]), Number(r[4]), Number(r[5])]
+      : [r[0], "ALL", r[1], Number(r[2]), Number(r[3]), Number(r[4])];
+  });
 
-  const domainNorms = (payload.domainNorms || []).map(r =>
-    Array.isArray(r)
-      ? [r[0], r[0], r[1], Number(r[2]), Number(r[3]), String(r[4])]
-      : [r.age_group, r.band_code, r.code, Number(r.sum_score), Number(r.t_score), String(r.percentile)]
-  );
+  const domainNorms = (payload.domainNorms || []).map(r => {
+    if (!Array.isArray(r)) {
+      return [r.age_group, r.band_code || r.age_group, r.code, Number(r.sum_score), Number(r.t_score), String(r.percentile)];
+    }
+    return r.length >= 6
+      ? [r[0], r[1] || r[0], r[2], Number(r[3]), Number(r[4]), String(r[5])]
+      : [r[0], r[0], r[1], Number(r[2]), Number(r[3]), String(r[4])];
+  });
 
-  const tmsNorms = (payload.tmsNorms || []).map(r =>
-    Array.isArray(r)
-      ? [r[0], r[0], "TMS", Number(r[2]), Number(r[3]), String(r[4])]
-      : [r.age_group, r.band_code, "TMS", Number(r.sum_score), Number(r.t_score), String(r.percentile)]
-  );
+  const tmsNorms = (payload.tmsNorms || []).map(r => {
+    if (!Array.isArray(r)) {
+      return [r.age_group, r.band_code || r.age_group, "TMS", Number(r.sum_score), Number(r.t_score), String(r.percentile)];
+    }
+    return r.length >= 6
+      ? [r[0], r[1] || r[0], "TMS", Number(r[3]), Number(r[4]), String(r[5])]
+      : [r[0], r[0], "TMS", Number(r[2]), Number(r[3]), String(r[4])];
+  });
 
-  const ciTable = (payload.ciTable || []).map(r =>
-    Array.isArray(r)
-      ? [r[0], r[0], String(r[1]), r[2], Number(r[3])]
-      : [r.age_group, r.band_code, String(r.ci_level), r.code, Number(r.plus_minus)]
-  );
+  const ciTable = (payload.ciTable || []).map(r => {
+    if (!Array.isArray(r)) {
+      return [r.age_group, r.band_code || r.age_group, String(r.ci_level), r.code, Number(r.plus_minus)];
+    }
+    return r.length >= 5
+      ? [r[0], r[1] || r[0], String(r[2]), r[3], Number(r[4])]
+      : [r[0], r[0], String(r[1]), r[2], Number(r[3])];
+  });
 
   return {
     loaded: true,
@@ -1021,7 +1034,7 @@ function normalizeGasPayload(json) {
   };
 }
 
-async function saveAndFetchNorms(silent = false, forceRefresh = false) {
+async function saveAndFetchNorms(silent = false, forceRefresh = true) {
   const urlInput = document.getElementById("gasUrl").value.trim();
   const url = urlInput || DEFAULT_GAS_URL;
   document.getElementById("gasUrl").value = url;
@@ -1029,15 +1042,15 @@ async function saveAndFetchNorms(silent = false, forceRefresh = false) {
 
   const badge = document.getElementById("cacheStatusBadge");
   badge.classList.remove("ready");
-  badge.textContent = "⏳ 正在同步雲端常模...";
+  badge.textContent = "⏳ 正在同步雲端最新常模...";
 
   const sep = url.includes("?") ? "&" : "?";
-  const reqUrl = `${url}${sep}action=getAllNorms${forceRefresh ? "&_t=" + Date.now() : ""}`;
+  const reqUrl = `${url}${sep}action=getAllNorms&_t=${Date.now()}`;
 
   try {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 15000);
-    const res = await fetch(reqUrl, { signal: controller.signal });
+    const res = await fetch(reqUrl, { signal: controller.signal, cache: "no-store" });
     clearTimeout(timer);
 
     if (!res.ok) throw new Error("HTTP " + res.status);
@@ -1046,10 +1059,15 @@ async function saveAndFetchNorms(silent = false, forceRefresh = false) {
     if (json && json.status === "success") {
       normDB = normalizeGasPayload(json);
       try { sessionStorage.setItem(NORM_CACHE_KEY, JSON.stringify(normDB)); } catch (e) {}
-      badge.textContent = `⚡ 統一常模已就緒（${normDB.taskNorms.length} 筆常模）`;
+      const nowTime = new Date().toLocaleTimeString("zh-Hant", { hour12: false });
+      badge.textContent = `⚡ 最新常模已同步（${normDB.taskNorms.length} 筆｜${nowTime}）`;
       badge.classList.add("ready");
       if (activeAgeState) calculateChronologicalAge();
       recalculateLive();
+      if (document.getElementById("resultSection").style.display === "block") {
+        queryMABC3Norms();
+      }
+      if (!silent) alert(`✅ 已成功從數據庫同步最新常模（共 ${normDB.taskNorms.length} 筆分測驗常模）！`);
     } else {
       badge.textContent = "⚠️ 載入失敗，請檢查部署權限";
       if (!silent) alert("常模回傳異常：" + (json?.message || "未知錯誤"));
