@@ -86,7 +86,7 @@
   }
   .pref-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
     gap: 12px;
     margin-top: 12px;
     padding-top: 12px;
@@ -238,11 +238,14 @@
     padding: 12px 20px; border: none; border-radius: 9px;
     font-size: 15px; font-weight: bold; cursor: pointer; transition: 0.15s;
   }
+  .btn-sm { padding: 6px 12px; font-size: 13px; border-radius: 6px; }
   .btn-primary { background: var(--primary); color: white; flex: 1; min-width: 220px; }
   .btn-primary:hover { background: var(--primary-hover); }
   .btn-primary:disabled { background: #93c5fd; cursor: wait; }
   .btn-ghost { background: #e2e8f0; color: #334155; }
   .btn-ghost:hover { background: #cbd5e1; }
+  .btn-print { background: #0f172a; color: #ffffff; }
+  .btn-print:hover { background: #334155; }
 
   #resultSection { display: none; }
   .kpi-row {
@@ -300,6 +303,105 @@
     background: #dcfce7;
     color: #15803d;
   }
+
+  /* 專屬列印報告表頭（螢幕模式隱藏，列印時顯示） */
+  .print-only-header { display: none; }
+
+  @page {
+    size: A4 portrait;
+    margin: 12mm 14mm;
+  }
+
+  @media print {
+    body {
+      background: #ffffff !important;
+      color: #000000;
+      font-size: 11pt;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+    .navbar, #step1Card, #step2Card, .no-print {
+      display: none !important;
+    }
+    .main-container {
+      max-width: 100%;
+      margin: 0;
+      padding: 0;
+      gap: 10px;
+    }
+    #resultSection {
+      display: block !important;
+      border: none;
+      box-shadow: none;
+      padding: 0;
+    }
+    .print-only-header {
+      display: block !important;
+      border-bottom: 2px solid #1e293b;
+      padding-bottom: 10px;
+      margin-bottom: 14px;
+    }
+    .print-only-header h1 {
+      margin: 0 0 6px 0;
+      font-size: 17pt;
+      color: #0f172a;
+    }
+    .print-meta-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 4px 16px;
+      font-size: 10pt;
+      color: #334155;
+    }
+    .card-header h2 {
+      font-size: 13pt;
+      color: #0f172a;
+    }
+    .kpi-row {
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    #mainCompositeKpiRow {
+      grid-template-columns: repeat(3, 1fr);
+    }
+    #supplementalKpiRow {
+      grid-template-columns: repeat(3, 1fr);
+    }
+    .kpi-box {
+      padding: 8px 6px;
+      border: 1px solid #94a3b8;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+    .kpi-box .kpi-val { font-size: 16pt; }
+    .kpi-box .kpi-label { font-size: 9pt; }
+    .kpi-box .kpi-sub { font-size: 8.5pt; }
+    .table-wrap { overflow: visible; }
+    table {
+      min-width: 0 !important;
+      width: 100%;
+      font-size: 9.5pt;
+      margin-bottom: 12px;
+    }
+    th, td {
+      padding: 6px 8px;
+      border: 1px solid #cbd5e1;
+    }
+    tr {
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+    .summary-box {
+      border: 1px solid #94a3b8;
+      background: #f8fafc !important;
+      padding: 10px 12px;
+      font-size: 10pt;
+      line-height: 1.55;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+  }
 </style>
 </head>
 <body>
@@ -314,13 +416,14 @@
       <a href="pdms2.html">PDMS-2</a>
       <a href="bot3.html" class="active">BOT-3</a>
       <a href="tvps4.html">TVPS-4</a>
+      <a href="mabc2.html">MABC-2</a>
       <a href="mabc3.html">MABC-3</a>
     </div>
   </nav>
 
   <div class="main-container">
     <!-- 步驟一：實足年齡與慣用側（BOT-3 無分男女統一常模） -->
-    <div class="card">
+    <div class="card" id="step1Card">
       <div class="card-header">
         <h2>📅 1. 個案實足年齡 (CA) 與慣用側（BOT-3 統一常模・無分男女）</h2>
         <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
@@ -345,6 +448,10 @@
 
       <div class="pref-grid">
         <div class="form-group">
+          <label for="clientName">個案姓名 / 代號（選填・列印用）</label>
+          <input type="text" id="clientName" placeholder="例如：陳小明">
+        </div>
+        <div class="form-group">
           <label for="prefDraw">慣用繪畫手 (Preferred drawing hand)</label>
           <select id="prefDraw">
             <option value="">未註記</option>
@@ -368,6 +475,10 @@
             <option value="左腳 (Left)">左腳 (Left)</option>
           </select>
         </div>
+        <div class="form-group">
+          <label for="assessorName">評估人員（選填・列印用）</label>
+          <input type="text" id="assessorName" placeholder="職業治療師姓名">
+        </div>
       </div>
 
       <div class="age-status-box" id="caDisplay" style="margin-top:12px;">
@@ -377,7 +488,7 @@
     </div>
 
     <!-- 步驟二：輸入原始分 -->
-    <div class="card">
+    <div class="card" id="step2Card">
       <div class="card-header">
         <h2>🏃 2. 輸入 BOT-3 分測驗總分 (Total Point Score)</h2>
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
@@ -419,11 +530,17 @@
 
     <!-- 步驟三：常模換算結果 -->
     <div class="card" id="resultSection">
+      <!-- 僅在列印時顯示的 A4 報告表頭 -->
+      <div class="print-only-header" id="printReportHeader"></div>
+
       <div class="card-header">
         <h2>📊 3. BOT-3 常模對照結果</h2>
-        <span style="font-size:13px; font-weight:bold; color:#1d4ed8; background:#dbeafe; padding:4px 10px; border-radius:6px;">
-          套用統一常模組：<span id="matchedAgeLabel"></span>
-        </span>
+        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+          <span style="font-size:13px; font-weight:bold; color:#1d4ed8; background:#dbeafe; padding:4px 10px; border-radius:6px;">
+            套用統一常模組：<span id="matchedAgeLabel"></span>
+          </span>
+          <button type="button" class="btn btn-sm btn-print no-print" onclick="printResultReport()">🖨️ 列印 A4 結果報告</button>
+        </div>
       </div>
 
       <!-- 總合分數列 (TMC, Fine Motor Composite, Gross Motor Composite) -->
@@ -468,9 +585,10 @@
 
       <h3 style="font-size:15px; margin:14px 0 8px 0;">📝 臨床病歷摘要（可直接貼入 SOAP 系統）：</h3>
       <div class="summary-box" id="clinicalSummaryText"></div>
-      <div class="action-row" style="margin-top:0;">
-        <button class="btn" style="background:var(--success); color:white; flex:1;" onclick="copyReport(false)">📋 複製臨床文字摘要</button>
-        <button class="btn btn-ghost" id="copyDetailBtn" onclick="copyReport(true)">📊 複製含分數明細完整版</button>
+      <div class="action-row no-print" style="margin-top:0;">
+        <button type="button" class="btn" style="background:var(--success); color:white; flex:1;" onclick="copyReport(false)">📋 複製臨床文字摘要</button>
+        <button type="button" class="btn btn-ghost" id="copyDetailBtn" onclick="copyReport(true)">📊 複製含分數明細完整版</button>
+        <button type="button" class="btn btn-print" onclick="printResultReport()">🖨️ 列印結果</button>
       </div>
     </div>
   </div>
@@ -1042,11 +1160,35 @@ function getDominanceText() {
   return parts.length > 0 ? `（${parts.join("、")}）` : "";
 }
 
+function updatePrintHeader(ageGroup, modeLabel) {
+  const clientName = document.getElementById("clientName").value.trim() || "—";
+  const assessor = document.getElementById("assessorName").value.trim() || "—";
+  const testDate = document.getElementById("testDate").value || "—";
+  const birthDate = document.getElementById("birthDate").value || "（手動指定月齡）";
+  const ageText = activeAgeState ? activeAgeState.label : "—";
+  const domText = getDominanceText() || "未註記";
+
+  document.getElementById("printReportHeader").innerHTML = `
+    <h1>BOT-3 動作精熟度測驗第三版 — 常模評估結果報告</h1>
+    <div class="print-meta-grid">
+      <div><strong>個案姓名 / 代號：</strong>${clientName}</div>
+      <div><strong>測驗版本：</strong>${modeLabel}</div>
+      <div><strong>評估日期：</strong>${testDate}</div>
+      <div><strong>出生日期：</strong>${birthDate}</div>
+      <div><strong>實足年齡：</strong>${ageText}</div>
+      <div><strong>套用常模組：</strong>BOT-3 統一常模（無分男女｜${ageGroup}）</div>
+      <div><strong>慣用側紀錄：</strong>${domText.replace(/^[（(]|[）)]$/g, "")}</div>
+      <div><strong>評估人員：</strong>${assessor}</div>
+    </div>
+  `;
+}
+
 function renderCompleteResult(res) {
   document.getElementById("resultSection").style.display = "block";
   document.getElementById("subtestResultWrap").style.display = "block";
   document.getElementById("copyDetailBtn").style.display = "inline-block";
   document.getElementById("matchedAgeLabel").textContent = `BOT-3 統一常模（無分男女）｜${res.ageGroup}`;
+  updatePrintHeader(res.ageGroup, "完整版（8 項分測驗）");
 
   const mainCompDefs = [
     { key: "TMC",      label: "總動作綜合分 (TMC)",   highlight: true },
@@ -1115,10 +1257,12 @@ function renderCompleteResult(res) {
     </tr>
   `).join("");
 
+  const clientName = document.getElementById("clientName").value.trim();
   const ageDesc = activeAgeState.isManual ? `對照統一常模組（${res.ageGroup}）` : `個案實足年齡 ${activeAgeState.label}`;
   const domText = getDominanceText();
 
   let plain = `【布魯茵克斯－歐西瑞斯基動作精熟度測驗第三版 (BOT-3 完整版)】\n`;
+  if (clientName) plain += `個案：${clientName}｜`;
   plain += `${ageDesc}${domText}，對照 BOT-3 統一常模（無分男女），標準分（平均 100 ± 15 分）評估結果如下：\n`;
   plain += `• 總動作綜合分 (TMC)：標準分 ${c.TMC.standard}（PR ${c.TMC.percentile}，${getBOT3StandardLevel(c.TMC.standard).label}）\n`;
   plain += `• 精細動作綜合分 (Fine Motor Composite)：標準分 ${c.FINE_MC.standard}（PR ${c.FINE_MC.percentile}，${getBOT3StandardLevel(c.FINE_MC.standard).label}）\n`;
@@ -1148,6 +1292,7 @@ function renderShortResult(res) {
   document.getElementById("domainKpiRow").innerHTML = "";
   document.getElementById("supplementalKpiRow").innerHTML = "";
   document.getElementById("matchedAgeLabel").textContent = `BOT-3 統一常模（無分男女）｜${res.ageGroup}（簡短版）`;
+  updatePrintHeader(res.ageGroup, "簡短版 (Short Form)");
 
   const lvl = getBOT3StandardLevel(res.standard);
   document.getElementById("mainCompositeKpiRow").innerHTML = `
@@ -1169,12 +1314,22 @@ function renderShortResult(res) {
     </div>
   `;
 
+  const clientName = document.getElementById("clientName").value.trim();
   const ageDesc = activeAgeState.isManual ? `對照統一常模組（${res.ageGroup}）` : `個案實足年齡 ${activeAgeState.label}`;
   const domText = getDominanceText();
-  lastSummaryPlain = `【布魯茵克斯－歐西瑞斯基動作精熟度測驗第三版 (BOT-3 簡短版)】\n${ageDesc}${domText}，對照 BOT-3 統一常模（無分男女），簡短版原始總分 ${res.raw} 分，換算動作標準分 ${res.standard} 分（PR ${res.percentile}，${lvl.label}）。`;
+  lastSummaryPlain = `【布魯茵克斯－歐西瑞斯基動作精熟度測驗第三版 (BOT-3 簡短版)】\n${clientName ? `個案：${clientName}｜` : ""}${ageDesc}${domText}，對照 BOT-3 統一常模（無分男女），簡短版原始總分 ${res.raw} 分，換算動作標準分 ${res.standard} 分（PR ${res.percentile}，${lvl.label}）。`;
   lastSummaryDetailed = lastSummaryPlain;
   document.getElementById("clinicalSummaryText").textContent = lastSummaryPlain;
   document.getElementById("resultSection").scrollIntoView({ behavior: "smooth" });
+}
+
+function printResultReport() {
+  const resultSec = document.getElementById("resultSection");
+  if (!resultSec || resultSec.style.display === "none") {
+    alert("請先查詢 BOT-3 常模生成結果後，再進行列印。");
+    return;
+  }
+  window.print();
 }
 
 async function copyReport(isDetailed) {
