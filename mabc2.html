@@ -225,7 +225,7 @@
     .btn-danger:hover { background: #dc2626; }
     .btn-sm { padding: 6px 12px; font-size: 13px; }
 
-    /* 尚未綁定試算表提示橫幅 */
+    /* API 提示橫幅 */
     .setup-banner {
       background: #fffbeb;
       border: 1px solid #fde68a;
@@ -516,7 +516,7 @@
     .modal-box {
       background: var(--card);
       width: 100%;
-      max-width: 500px;
+      max-width: 540px;
       border-radius: 14px;
       display: flex;
       flex-direction: column;
@@ -539,7 +539,8 @@
       padding: 11px 14px;
       border: 1px solid #cbd5e1;
       border-radius: 8px;
-      font-size: 14px;
+      font-size: 13px;
+      font-family: monospace;
       margin-bottom: 16px;
       outline: none;
     }
@@ -547,7 +548,7 @@
       border-color: var(--primary);
       box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.15);
     }
-    .modal-actions { display: flex; justify-content: flex-end; gap: 8px; }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap; }
 
     /* Toast 提示 */
     .toast {
@@ -592,13 +593,13 @@
     <div class="user-info-group">
       <span>👤 目前登入：<strong id="userEmailDisplay">未登入（單機模式）</strong></span>
       <span id="userRoleBadge" class="role-tag role-guest">訪客</span>
-      <div class="sync-badge" id="syncStatus" onclick="syncNorms(true)" title="點擊立即從 Google 試算表重新同步">
+      <div class="sync-badge" id="syncStatus" onclick="syncNorms(true)" title="點擊立即從 GAS 雲端 API 重新同步（同時清除後端快取）">
         <span class="dot loading" id="syncDot"></span>
         <span id="syncText">準備載入常模...</span>
       </div>
     </div>
     <div style="display:flex; gap:8px; flex-wrap:wrap;">
-      <button class="btn btn-sm btn-primary" onclick="openSettingsModal()" title="設定 Google 試算表 ID">⚙️ 資料庫設定</button>
+      <button class="btn btn-sm btn-primary" onclick="openSettingsModal()" title="設定 Google Apps Script 網頁應用程式網址">⚙️ API 設定</button>
       <a href="index.html" class="btn btn-sm btn-secondary">← 返回工作台</a>
       <button id="logoutBtn" class="btn btn-sm btn-danger" style="display:none;" onclick="logoutSystem()">登出系統</button>
     </div>
@@ -612,10 +613,10 @@
 
   <!-- 4. 主功能卡片區 -->
   <main class="container">
-    <!-- 尚未設定試算表 ID 提示 -->
+    <!-- API 連線警告橫幅（預設隱藏，僅在連線失敗時顯示） -->
     <div class="setup-banner hidden" id="setupBanner">
-      <span>⚠️ 尚未綁定 <strong>MABC2_Master_Norms</strong> Google 試算表網址或 ID，目前僅顯示測驗輸入介面。</span>
-      <button class="btn btn-sm btn-primary" onclick="openSettingsModal()">立即設定試算表</button>
+      <span id="setupBannerText">⚠️ 雲端常模 API 尚未就緒，請確認 GAS 網頁應用程式部署網址（<code>/exec</code>）。</span>
+      <button class="btn btn-sm btn-primary" onclick="openSettingsModal()">檢查 API 網址</button>
     </div>
 
     <!-- 卡片 1：個案資料與分齡版本 -->
@@ -807,19 +808,20 @@
     </div>
   </main>
 
-  <!-- 資料庫設定彈窗（與首頁彈窗樣式一致） -->
+  <!-- GAS API 設定彈窗 -->
   <div class="modal-overlay" id="settingsModal" onclick="if(event.target===this) closeSettingsModal()">
     <div class="modal-box">
       <div class="modal-header">
-        <h3>⚙️ 綁定 Google 試算表資料庫</h3>
+        <h3>⚙️ 綁定 Google Apps Script 雲端 API</h3>
         <button class="btn btn-sm btn-secondary" onclick="closeSettingsModal()">✕ 關閉</button>
       </div>
       <div class="modal-body">
-        <p>請貼上您的 <strong>MABC2_Master_Norms</strong> Google 試算表完整網址（或試算表 ID）。系統將自動透過 Google Visualization CSV 介面同步並快取於瀏覽器。</p>
-        <input type="text" id="sheetIdInput" placeholder="貼上 https://docs.google.com/spreadsheets/d/... 或試算表 ID" />
+        <p>請貼上您的 <strong>MABC2_Master_Norms</strong> GAS 網頁應用程式部署網址（<code>https://script.google.com/macros/s/.../exec</code>）。系統會自動透過 <code>?action=getAllNorms</code> 同步常模並快取於瀏覽器。</p>
+        <input type="text" id="gasUrlInput" placeholder="https://script.google.com/macros/s/.../exec" />
         <div class="modal-actions">
+          <button class="btn btn-secondary" onclick="resetGasUrl()">恢復預設網址</button>
           <button class="btn btn-secondary" onclick="closeSettingsModal()">取消</button>
-          <button class="btn btn-primary" onclick="saveSheetId()">儲存並同步</button>
+          <button class="btn btn-primary" onclick="saveGasUrl()">儲存並同步</button>
         </div>
       </div>
     </div>
@@ -829,9 +831,18 @@
 
 <script>
   const SESSION_KEY = 'ot_system_auth_session_v1';
-  const SHEET_NAME = 'MABC2_Master_Norms';
-  const STORAGE_KEY_ID = 'mabc2_sheet_id_v1';
-  const STORAGE_KEY_CACHE = 'mabc2_norms_cache_v1';
+  const DEFAULT_GAS_URL = 'https://script.google.com/macros/s/AKfycbybnxGb6uklhsoq90lVB32mVcamJIg68xYq3qPoicgcf_AbUH-M6a23DgPMWYDR4z8R/exec';
+  const STORAGE_KEY_URL = 'mabc2_gas_url_v1';
+  const STORAGE_KEY_CACHE = 'mabc2_norms_cache_v2';
+
+  function getGasUrl() {
+    const saved = (localStorage.getItem(STORAGE_KEY_URL) || '').trim();
+    if (!saved || saved.includes('/macros/library/')) {
+      localStorage.removeItem(STORAGE_KEY_URL);
+      return DEFAULT_GAS_URL;
+    }
+    return saved;
+  }
 
   // 同步讀取主系統登入狀態（若從 index.html 登入進入會自動顯示帳號與權限）
   function initSessionBanner() {
@@ -1094,17 +1105,11 @@
     const t = document.getElementById('toast');
     t.textContent = msg;
     t.classList.add('show');
-    setTimeout(() => t.classList.remove('show'), 2800);
-  }
-
-  function extractSheetId(input) {
-    const trimmed = (input || '').trim();
-    const match = trimmed.match(/\/d\/([a-zA-Z0-9-_]+)/);
-    return match ? match[1] : trimmed;
+    setTimeout(() => t.classList.remove('show'), 3200);
   }
 
   function openSettingsModal() {
-    document.getElementById('sheetIdInput').value = localStorage.getItem(STORAGE_KEY_ID) || '';
+    document.getElementById('gasUrlInput').value = getGasUrl();
     document.getElementById('settingsModal').classList.add('open');
   }
 
@@ -1112,100 +1117,34 @@
     document.getElementById('settingsModal').classList.remove('open');
   }
 
-  function saveSheetId() {
-    const id = extractSheetId(document.getElementById('sheetIdInput').value);
-    if (!id) {
-      showToast('請輸入有效的 Google 試算表網址或 ID');
+  function saveGasUrl() {
+    const url = (document.getElementById('gasUrlInput').value || '').trim();
+    if (!url || !url.startsWith('http')) {
+      showToast('請輸入有效的 Google Apps Script 網址');
       return;
     }
-    localStorage.setItem(STORAGE_KEY_ID, id);
+    localStorage.setItem(STORAGE_KEY_URL, url);
     closeSettingsModal();
     syncNorms(true);
   }
 
-  function parseCSV(text) {
-    const rows = [];
-    let row = [];
-    let cur = '';
-    let inQuotes = false;
-    for (let i = 0; i < text.length; i++) {
-      const ch = text[i];
-      if (inQuotes) {
-        if (ch === '"' && text[i + 1] === '"') {
-          cur += '"';
-          i++;
-        } else if (ch === '"') {
-          inQuotes = false;
-        } else {
-          cur += ch;
-        }
-      } else {
-        if (ch === '"') {
-          inQuotes = true;
-        } else if (ch === ',') {
-          row.push(cur);
-          cur = '';
-        } else if (ch === '\n' || ch === '\r') {
-          if (ch === '\r' && text[i + 1] === '\n') i++;
-          row.push(cur);
-          if (row.some(c => c.trim() !== '')) rows.push(row);
-          row = [];
-          cur = '';
-        } else {
-          cur += ch;
-        }
-      }
-    }
-    if (cur !== '' || row.length > 0) {
-      row.push(cur);
-      if (row.some(c => c.trim() !== '')) rows.push(row);
-    }
-    return rows;
+  function resetGasUrl() {
+    localStorage.removeItem(STORAGE_KEY_URL);
+    document.getElementById('gasUrlInput').value = DEFAULT_GAS_URL;
+    showToast('已恢復為程式碼內建預設網址');
   }
 
-  function loadRowsIntoDB(rows) {
-    if (!rows || rows.length < 2) return false;
-    const headers = rows[0].map(h => h.trim().toLowerCase());
-    const idx = {
-      record_type: headers.indexOf('record_type'),
-      age_group: headers.indexOf('age_group'),
-      band_code: headers.indexOf('band_code'),
-      code: headers.indexOf('code'),
-      min_val: headers.indexOf('min_val'),
-      max_val: headers.indexOf('max_val'),
-      score: headers.indexOf('score'),
-      percentile: headers.indexOf('percentile')
+  function loadApiDataIntoDB(data) {
+    if (!data || typeof data !== 'object') return false;
+    DB = {
+      ageGroups: (Array.isArray(data.ageGroups) && data.ageGroups.length > 0)
+        ? data.ageGroups
+        : [...DEFAULT_AGE_GROUPS],
+      subtests: Array.isArray(data.subtests) ? data.subtests : [],
+      components: Array.isArray(data.components) ? data.components : [],
+      totals: Array.isArray(data.totals) ? data.totals : [],
+      trafficLights: Array.isArray(data.trafficLights) ? data.trafficLights : []
     };
-    if (idx.record_type === -1 || idx.code === -1) return false;
-
-    const nextDB = { ageGroups: [], subtests: [], components: [], totals: [], trafficLights: [] };
-
-    for (let i = 1; i < rows.length; i++) {
-      const r = rows[i];
-      const rt = (r[idx.record_type] || '').trim().toUpperCase();
-      const ag = (r[idx.age_group] || '').trim();
-      const bc = (r[idx.band_code] || '').trim().toUpperCase();
-      const code = (r[idx.code] || '').trim().toUpperCase();
-      const minV = parseFloat(r[idx.min_val]);
-      const maxV = parseFloat(r[idx.max_val]);
-      const sc = parseFloat(r[idx.score]);
-      const pr = (r[idx.percentile] || '').trim();
-
-      if (rt === 'AGE_GROUP') {
-        nextDB.ageGroups.push({ age_group: ag, band_code: bc, min_val: minV, max_val: maxV });
-      } else if (rt === 'SUBTEST') {
-        nextDB.subtests.push({ age_group: ag, band_code: bc, code, min_val: minV, max_val: maxV, score: sc });
-      } else if (rt === 'COMPONENT') {
-        nextDB.components.push({ code, min_val: minV, max_val: maxV, score: sc, percentile: pr });
-      } else if (rt === 'TOTAL') {
-        nextDB.totals.push({ code, min_val: minV, max_val: maxV, score: sc, percentile: pr });
-      } else if (rt === 'TRAFFIC_LIGHT') {
-        nextDB.trafficLights.push({ code, min_val: minV, max_val: maxV, percentile: pr });
-      }
-    }
-
-    if (nextDB.ageGroups.length === 0) nextDB.ageGroups = [...DEFAULT_AGE_GROUPS];
-    DB = nextDB;
     return true;
   }
 
@@ -1213,25 +1152,25 @@
     const dot = document.getElementById('syncDot');
     const txt = document.getElementById('syncText');
     const banner = document.getElementById('setupBanner');
-    const sheetId = localStorage.getItem(STORAGE_KEY_ID);
+    const bannerText = document.getElementById('setupBannerText');
+    const baseUrl = getGasUrl();
 
-    if (!sheetId) {
+    if (!baseUrl) {
       dot.className = 'dot error';
-      txt.textContent = '未設定試算表 ID';
+      txt.textContent = '未設定 GAS API 網址';
+      bannerText.innerHTML = '⚠️ 尚未設定 <strong>MABC-2 GAS 網頁應用程式網址</strong>，請點擊右側按鈕設定。';
       banner.classList.remove('hidden');
       populateAgeGroupDropdown();
       renderAllDomains();
       return;
     }
 
-    banner.classList.add('hidden');
-
     if (!forceRefresh) {
       const cached = localStorage.getItem(STORAGE_KEY_CACHE);
       if (cached) {
         try {
           const parsed = JSON.parse(cached);
-          if (loadRowsIntoDB(parsed)) {
+          if (loadApiDataIntoDB(parsed)) {
             dot.className = 'dot';
             txt.textContent = `已載入快取 (${DB.subtests.length} 筆常模)`;
             populateAgeGroupDropdown();
@@ -1243,29 +1182,35 @@
     }
 
     dot.className = 'dot loading';
-    txt.textContent = '同步 MABC-2 常模中...';
+    txt.textContent = '同步 MABC-2 雲端常模中...';
 
     try {
-      const url = `https://docs.google.com/spreadsheets/d/${encodeURIComponent(sheetId)}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent(SHEET_NAME)}`;
-      const res = await fetch(url);
+      const sep = baseUrl.includes('?') ? '&' : '?';
+      const url = `${baseUrl}${sep}action=getAllNorms${forceRefresh ? '&refresh=1' : ''}`;
+      const res = await fetch(url, { redirect: 'follow' });
       if (!res.ok) throw new Error('HTTP ' + res.status);
-      const csvText = await res.text();
-      const rows = parseCSV(csvText);
-      if (!loadRowsIntoDB(rows)) throw new Error('資料格式不符 MABC2_Master_Norms');
 
-      localStorage.setItem(STORAGE_KEY_CACHE, JSON.stringify(rows));
+      const json = await res.json();
+      if (json.status !== 'ok' || !loadApiDataIntoDB(json.data)) {
+        throw new Error(json.message || 'API 回傳資料格式不符');
+      }
+
+      localStorage.setItem(STORAGE_KEY_CACHE, JSON.stringify(json.data));
+      banner.classList.add('hidden');
       dot.className = 'dot';
-      txt.textContent = `已同步 (${DB.subtests.length} 筆常模)`;
+      txt.textContent = `已連線 (${DB.subtests.length} 筆常模)`;
       populateAgeGroupDropdown();
       renderAllDomains();
       calculateAll();
-      if (forceRefresh) showToast('MABC-2 雲端常模同步成功！');
+      if (forceRefresh) showToast('MABC-2 雲端常模 API 同步成功！');
     } catch (err) {
       dot.className = 'dot error';
-      txt.textContent = '同步失敗（點擊重試）';
+      txt.textContent = 'API 連線失敗（點擊重試）';
+      bannerText.innerHTML = '⚠️ 無法連線至 GAS 雲端常模 API，請確認部署權限已設為「誰可以存取：所有人」且試算表工作表名稱為 <code>MABC2_Master_Norms</code>。';
+      banner.classList.remove('hidden');
       populateAgeGroupDropdown();
       renderAllDomains();
-      if (forceRefresh) showToast('同步失敗：請確認試算表權限已設為「知道連結的任何人均可檢視」');
+      if (forceRefresh) showToast('API 同步失敗，請檢查部署權限');
     }
   }
 
@@ -1420,11 +1365,21 @@
     calculateAll();
   }
 
+  function standardToPercentile(ss) {
+    const map = {
+      1: '<0.1', 2: '0.5', 3: '1', 4: '2', 5: '5',
+      6: '9', 7: '16', 8: '25', 9: '37', 10: '50',
+      11: '63', 12: '75', 13: '84', 14: '91', 15: '95',
+      16: '98', 17: '99', 18: '99.5', 19: '>99.9'
+    };
+    return map[Number(ss)] || '';
+  }
+
   function lookupSubtestSS(ageGroup, bandCode, code, rawVal) {
     if (rawVal === undefined || rawVal === null || Number.isNaN(rawVal)) return null;
     const row = DB.subtests.find(r =>
-      r.age_group === ageGroup &&
-      r.band_code === bandCode &&
+      (r.age_group === ageGroup || r.age_group === 'ALL') &&
+      (r.band_code === bandCode || r.band_code === 'ALL' || !r.band_code) &&
       r.code === code &&
       rawVal >= r.min_val &&
       rawVal <= r.max_val
@@ -1440,22 +1395,36 @@
     return avg > 10 ? Math.ceil(avg) : Math.floor(avg);
   }
 
-  function lookupComponent(compCode, sumVal) {
+  function lookupComponent(compCode, sumVal, ageGroup, bandCode) {
     if (sumVal == null) return null;
-    return DB.components.find(r =>
+    const row = DB.components.find(r =>
       r.code === compCode &&
+      (!r.age_group || r.age_group === 'ALL' || r.age_group === '3:0-16:11' || r.age_group === ageGroup) &&
+      (!r.band_code || r.band_code === 'ALL' || r.band_code === bandCode) &&
       sumVal >= r.min_val &&
       sumVal <= r.max_val
-    ) || null;
+    );
+    if (!row) return null;
+    return {
+      score: row.score,
+      percentile: row.percentile || standardToPercentile(row.score)
+    };
   }
 
-  function lookupTotal(tts) {
+  function lookupTotal(tts, ageGroup, bandCode) {
     if (tts == null) return null;
-    return DB.totals.find(r =>
+    const row = DB.totals.find(r =>
       r.code === 'TTS' &&
+      (!r.age_group || r.age_group === 'ALL' || r.age_group === '3:0-16:11' || r.age_group === ageGroup) &&
+      (!r.band_code || r.band_code === 'ALL' || r.band_code === bandCode) &&
       tts >= r.min_val &&
       tts <= r.max_val
-    ) || null;
+    );
+    if (!row) return null;
+    return {
+      score: row.score,
+      percentile: row.percentile || standardToPercentile(row.score)
+    };
   }
 
   function getDomainStatusBadge(ss) {
@@ -1496,7 +1465,7 @@
 
     const allComplete = itemScores.every(v => v != null);
     const sum = allComplete ? itemScores.reduce((a, b) => a + b, 0) : null;
-    const comp = sum != null ? lookupComponent(compCode, sum) : null;
+    const comp = sum != null ? lookupComponent(compCode, sum, ageGroup, band) : null;
 
     return {
       sum,
@@ -1559,7 +1528,7 @@
     const trafficBox = document.getElementById('trafficBox');
     if (md.sum != null && ac.sum != null && bal.sum != null) {
       const tts = md.sum + ac.sum + bal.sum;
-      const tot = lookupTotal(tts);
+      const tot = lookupTotal(tts, ageGroup, band);
       document.getElementById('ttsVal').textContent = `${tts} 分`;
       document.getElementById('totalSSVal').textContent = tot ? tot.score : '--';
       document.getElementById('totalPRVal').textContent = tot ? `${tot.percentile}%` : '--';
