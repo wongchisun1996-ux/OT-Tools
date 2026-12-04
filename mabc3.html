@@ -905,7 +905,7 @@ const NON_MOTOR_ITEMS = [
 
 // 3. 全域狀態與預設 GAS 端點
 const DEFAULT_GAS_URL = "https://script.google.com/macros/s/AKfycbzvhLeI63lylHq_gUWFVfLZfQXnu81niWVNVeRLj-m_znKWfy3K7ddR43aE3D8mpdaU/exec";
-const NORM_CACHE_KEY = "mabc3_unisex_norms_cache_v4";
+const NORM_CACHE_KEY = "mabc3_unisex_norms_cache_v5";
 const GAS_URL_KEY = "MABC3_GAS_URL";
 
 let normDB = {
@@ -990,12 +990,14 @@ function normalizeGasPayload(json) {
 
   const taskNorms = (payload.taskNorms || []).map(r => {
     if (!Array.isArray(r)) {
+      const minV = Number(r.min_val);
+      const maxV = (r.max_val !== null && r.max_val !== undefined && r.max_val !== "") ? Number(r.max_val) : minV;
       return [
         String(r.age_group || "ALL").trim(),
         String(r.band_code || "ALL").trim(),
         String(r.code || "").trim(),
-        Number(r.min_val),
-        Number(r.max_val),
+        minV,
+        maxV,
         Number(r.score)
       ];
     }
@@ -1004,36 +1006,48 @@ function normalizeGasPayload(json) {
       : [String(r[0] || "ALL").trim(), "ALL", String(r[1]).trim(), Number(r[2]), Number(r[3]), Number(r[4])];
   });
 
+  // 統一結構：[age_group, band_code, code, min_val, max_val, t_score, percentile]
   const domainNorms = (payload.domainNorms || []).map(r => {
     if (!Array.isArray(r)) {
+      const minV = Number(r.min_val ?? r.sum_score);
+      const maxV = (r.max_val !== null && r.max_val !== undefined && r.max_val !== "") ? Number(r.max_val) : minV;
       return [
         String(r.age_group || "").trim(),
         String(r.band_code || r.age_group || "").trim(),
         String(r.code || "").trim(),
-        Number(r.sum_score),
+        minV,
+        maxV,
         Number(r.t_score),
         String(r.percentile).trim()
       ];
     }
-    return r.length >= 6
-      ? [String(r[0] || "").trim(), String(r[1] || r[0] || "").trim(), String(r[2]).trim(), Number(r[3]), Number(r[4]), String(r[5]).trim()]
-      : [String(r[0] || "").trim(), String(r[0] || "").trim(), String(r[1]).trim(), Number(r[2]), Number(r[3]), String(r[4]).trim()];
+    if (r.length >= 7) {
+      return [String(r[0] || "").trim(), String(r[1] || r[0] || "").trim(), String(r[2]).trim(), Number(r[3]), Number(r[4]), Number(r[5]), String(r[6]).trim()];
+    }
+    const minV = Number(r[3]);
+    return [String(r[0] || "").trim(), String(r[1] || r[0] || "").trim(), String(r[2]).trim(), minV, minV, Number(r[4]), String(r[5]).trim()];
   });
 
+  // 統一結構：[age_group, band_code, "TMS", min_val, max_val, t_score, percentile]
   const tmsNorms = (payload.tmsNorms || []).map(r => {
     if (!Array.isArray(r)) {
+      const minV = Number(r.min_val ?? r.sum_score);
+      const maxV = (r.max_val !== null && r.max_val !== undefined && r.max_val !== "") ? Number(r.max_val) : minV;
       return [
         String(r.age_group || "").trim(),
         String(r.band_code || r.age_group || "").trim(),
         "TMS",
-        Number(r.sum_score),
+        minV,
+        maxV,
         Number(r.t_score),
         String(r.percentile).trim()
       ];
     }
-    return r.length >= 6
-      ? [String(r[0] || "").trim(), String(r[1] || r[0] || "").trim(), "TMS", Number(r[3]), Number(r[4]), String(r[5]).trim()]
-      : [String(r[0] || "").trim(), String(r[0] || "").trim(), "TMS", Number(r[2]), Number(r[3]), String(r[4]).trim()];
+    if (r.length >= 7) {
+      return [String(r[0] || "").trim(), String(r[1] || r[0] || "").trim(), "TMS", Number(r[3]), Number(r[4]), Number(r[5]), String(r[6]).trim()];
+    }
+    const minV = Number(r[3]);
+    return [String(r[0] || "").trim(), String(r[1] || r[0] || "").trim(), "TMS", minV, minV, Number(r[4]), String(r[5]).trim()];
   });
 
   const ciTable = (payload.ciTable || []).map(r => {
@@ -1150,10 +1164,10 @@ function loadDemoNorms() {
     const mdT = Math.min(80, Math.max(20, Math.round(50 + (s - 40) * 0.8)));
     const acBLT = Math.min(80, Math.max(20, Math.round(50 + (s - 30) * 1.0)));
     const tmsT = Math.min(80, Math.max(20, Math.round(50 + (s - 100) * 0.4)));
-    normDB.domainNorms.push(["ALL", "ALL", "MD", s, mdT, tToPercentile(mdT)]);
-    normDB.domainNorms.push(["ALL", "ALL", "AC", s, acBLT, tToPercentile(acBLT)]);
-    normDB.domainNorms.push(["ALL", "ALL", "BL", s, acBLT, tToPercentile(acBLT)]);
-    normDB.tmsNorms.push(["ALL", "ALL", "TMS", s, tmsT, tToPercentile(tmsT)]);
+    normDB.domainNorms.push(["ALL", "ALL", "MD", s, s, mdT, tToPercentile(mdT)]);
+    normDB.domainNorms.push(["ALL", "ALL", "AC", s, s, acBLT, tToPercentile(acBLT)]);
+    normDB.domainNorms.push(["ALL", "ALL", "BL", s, s, acBLT, tToPercentile(acBLT)]);
+    normDB.tmsNorms.push(["ALL", "ALL", "TMS", s, s, tmsT, tToPercentile(tmsT)]);
   }
 
   const badge = document.getElementById("cacheStatusBadge");
@@ -1603,7 +1617,7 @@ function toggleQual(key, group, idx, checked) {
   else state.qualChecks[key][group].delete(idx);
 }
 
-// 7. 計分與查表邏輯（精準對接 MABC3_Master_Norms 欄位，優先比對 age_group 且自動相容 AC / A&C）
+// 7. 計分與查表邏輯（精準對接 MABC3_Master_Norms 欄位，支援 min_val ~ max_val 區間）
 function normCodeStr(c) {
   return String(c || "").replace(/&/g, "").trim().toUpperCase();
 }
@@ -1614,14 +1628,12 @@ function lookupTaskScaled(taskCode, rawVal) {
   const ageGroup = activeAgeState?.ageGroup || "";
   const targetCode = normCodeStr(taskCode);
 
-  // 1. 優先精準比對 age_group (例如 "4:0-6:11")
   let match = normDB.taskNorms.find(r =>
     r[0] === ageGroup &&
     normCodeStr(r[2]) === targetCode &&
     rawVal >= Number(r[3]) && rawVal <= Number(r[4])
   );
 
-  // 2. 其次比對 age_group === "ALL" 且 band_code 符合的通用常模
   if (!match) {
     match = normDB.taskNorms.find(r =>
       r[0] === "ALL" &&
@@ -1631,7 +1643,6 @@ function lookupTaskScaled(taskCode, rawVal) {
     );
   }
 
-  // 3. 若手動跨年齡版本切換，退回以 band_code 查詢
   if (!match) {
     match = normDB.taskNorms.find(r =>
       (r[1] === currentBand || r[1] === "ALL") &&
@@ -1868,19 +1879,20 @@ function lookupComposite(table, code, sumVal) {
   const ciLevel = document.getElementById("ciLevel").value;
   const targetCode = normCodeStr(code);
 
-  // 1. 優先精準比對 age_group (例如 "4:0-6:11")，避免被同屬 AB1 的 "3:0-3:11" 搶先命中
+  // table 列結構：[age_group, band_code, code, min_val, max_val, t_score, percentile]
+  // 1. 優先精準比對 age_group + min_val ~ max_val 區間
   let match = table.find(r =>
     r[0] === ageGroup &&
     normCodeStr(r[2]) === targetCode &&
-    Number(r[3]) === sumVal
+    sumVal >= Number(r[3]) && sumVal <= Number(r[4])
   );
 
-  // 2. 若該常模表不分細年齡組，退回比對 band_code
+  // 2. 若該常模表不分細年齡組，退回比對 band_code + min_val ~ max_val 區間
   if (!match) {
     match = table.find(r =>
       (r[1] === currentBand || r[1] === "ALL") &&
       normCodeStr(r[2]) === targetCode &&
-      Number(r[3]) === sumVal
+      sumVal >= Number(r[3]) && sumVal <= Number(r[4])
     );
   }
 
@@ -1897,7 +1909,7 @@ function lookupComposite(table, code, sumVal) {
     );
   }
 
-  const tScore = match ? Number(match[4]) : "-";
+  const tScore = match ? Number(match[5]) : "-";
   const ciStr = (typeof tScore === "number" && ciMatch)
     ? `${tScore - Number(ciMatch[4])}–${tScore + Number(ciMatch[4])}`
     : "-";
@@ -1905,7 +1917,7 @@ function lookupComposite(table, code, sumVal) {
   return {
     sum: sumVal,
     tScore,
-    percentile: match ? match[5] : "-",
+    percentile: match ? match[6] : "-",
     ci: ciStr
   };
 }
@@ -1980,9 +1992,12 @@ function queryMABC3Norms() {
   document.getElementById("domainKpiRow").innerHTML = kpiDefs.map(k => {
     const lvl = getMABC3TScoreLevel(k.data.tScore);
     const mainVal = k.data.tScore !== "-" ? `T = ${k.data.tScore}` : k.data.sum;
-    const subStr = k.data.tScore !== "-"
-      ? `量表總和 ${k.data.sum}｜PR ${k.data.percentile}｜${ciLevel}%CI: ${k.data.ci}`
-      : "尚有分測驗未輸入完整";
+    let subStr = "尚有分測驗未輸入完整";
+    if (k.data.tScore !== "-") {
+      subStr = `量表總和 ${k.data.sum}｜PR ${k.data.percentile}｜${ciLevel}%CI: ${k.data.ci}`;
+    } else if (k.data.sum !== "-") {
+      subStr = `量表總和 ${k.data.sum}｜常模庫查無對應轉換值`;
+    }
     return `
       <div class="kpi-box ${k.highlight ? 'highlight' : ''}">
         <div class="kpi-label">${k.label}</div>
