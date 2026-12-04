@@ -421,6 +421,23 @@
       <a href="mabc3.html">MABC-3</a>
     </div>
   </nav>
+  
+    <!-- 2. 使用者登入與資料庫狀態列 -->
+  <div class="user-bar">
+    <div class="user-info-group">
+      <span>👤 目前登入：<strong id="userEmailDisplay">未登入（單機模式）</strong></span>
+      <span id="userRoleBadge" class="role-tag role-guest">訪客</span>
+      <div class="sync-badge" id="syncStatus" onclick="syncNorms(true)" title="點擊立即從 Google 試算表重新同步">
+        <span class="dot loading" id="syncDot"></span>
+        <span id="syncText">準備載入常模...</span>
+      </div>
+    </div>
+    <div style="display:flex; gap:8px; flex-wrap:wrap;">
+      <button class="btn btn-sm btn-primary" onclick="openSettingsModal()" title="設定 Google 試算表 ID">⚙️ 資料庫設定</button>
+      <a href="index.html" class="btn btn-sm btn-secondary">← 返回工作台</a>
+      <button id="logoutBtn" class="btn btn-sm btn-danger" style="display:none;" onclick="logoutSystem()">登出系統</button>
+    </div>
+  </div>
 
   <div class="main-container">
     <!-- 步驟一：封面資料、慣用側、測驗版本與實足年齡 (Record Form P.1) -->
