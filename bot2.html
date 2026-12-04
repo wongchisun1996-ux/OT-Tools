@@ -51,6 +51,53 @@
   }
   .nav-links a:hover, .nav-links a.active { background: rgba(255,255,255,0.15); color: #ffffff; }
 
+  /* 2. 使用者登入與資料庫狀態列 */
+  .user-bar {
+    background: #ffffff;
+    border-bottom: 1px solid var(--border);
+    padding: 8px 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    font-size: 13px;
+  }
+  .user-info-group {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .role-tag {
+    padding: 2px 8px;
+    border-radius: 12px;
+    font-size: 11.5px;
+    font-weight: 700;
+  }
+  .role-guest { background: #f1f5f9; color: #475569; }
+  .role-admin, .role-user { background: #e0f2fe; color: #0369a1; }
+
+  .sync-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+    color: #334155;
+    cursor: pointer;
+    transition: 0.15s;
+  }
+  .sync-badge:hover { background: #f1f5f9; border-color: #94a3b8; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+  .dot.loading { background: #f59e0b; }
+  .dot.ok { background: #10b981; }
+  .dot.error { background: #ef4444; }
+
   .main-container {
     max-width: 1140px;
     width: 100%;
@@ -343,13 +390,21 @@
     padding: 12px 20px; border: none; border-radius: 9px;
     font-size: 15px; font-weight: bold; cursor: pointer; transition: 0.15s;
     font-family: inherit;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
   }
   .btn-primary { background: var(--primary); color: white; flex: 1; min-width: 220px; }
   .btn-primary:hover { background: var(--primary-hover); }
   .btn-primary:disabled { background: #93c5fd; cursor: wait; }
+  .btn-secondary { background: #e2e8f0; color: #334155; }
+  .btn-secondary:hover { background: #cbd5e1; }
+  .btn-danger { background: var(--danger); color: white; }
+  .btn-danger:hover { background: #dc2626; }
   .btn-ghost { background: #e2e8f0; color: #334155; }
   .btn-ghost:hover { background: #cbd5e1; }
-  .btn-sm { padding: 6px 12px; font-size: 13px; border-radius: 6px; }
+  .btn-sm { padding: 6px 12px; font-size: 13px; border-radius: 6px; flex: 0 0 auto; min-width: auto; }
 
   #resultSection { display: none; }
   .kpi-row {
@@ -396,7 +451,7 @@
 
   @media print {
     body { background: #fff; font-size: 10.5pt; }
-    .navbar, #step1Card, #step2Card, .no-print { display: none !important; }
+    .navbar, .user-bar, #step1Card, #step2Card, .no-print { display: none !important; }
     .main-container { max-width: 100%; margin: 0; padding: 0; }
     #resultSection { display: block !important; border: none; box-shadow: none; padding: 0; }
     .card { border: none; box-shadow: none; padding: 0; }
@@ -421,8 +476,8 @@
       <a href="mabc3.html">MABC-3</a>
     </div>
   </nav>
-  
-    <!-- 2. 使用者登入與資料庫狀態列 -->
+
+  <!-- 2. 使用者登入與資料庫狀態列 -->
   <div class="user-bar">
     <div class="user-info-group">
       <span>👤 目前登入：<strong id="userEmailDisplay">未登入（單機模式）</strong></span>
@@ -433,9 +488,9 @@
       </div>
     </div>
     <div style="display:flex; gap:8px; flex-wrap:wrap;">
-      <button class="btn btn-sm btn-primary" onclick="openSettingsModal()" title="設定 Google 試算表 ID">⚙️ 資料庫設定</button>
+      <button type="button" class="btn btn-sm btn-primary" onclick="openSettingsModal()" title="設定 Google 試算表 ID / GAS 網址">⚙️ 資料庫設定</button>
       <a href="index.html" class="btn btn-sm btn-secondary">← 返回工作台</a>
-      <button id="logoutBtn" class="btn btn-sm btn-danger" style="display:none;" onclick="logoutSystem()">登出系統</button>
+      <button type="button" id="logoutBtn" class="btn btn-sm btn-danger" style="display:none;" onclick="logoutSystem()">登出系統</button>
     </div>
   </div>
 
@@ -458,7 +513,7 @@
       <div class="api-config-drawer" id="apiConfigDrawer">
         <label for="gasUrl" style="font-size:13px; font-weight:700; color:#334155;">BOT-2 常模 GAS 網址：</label>
         <input type="text" id="gasUrl" value="https://script.google.com/macros/s/AKfycbwqthZV6_VkLjNqftGcIrkxsPHvPUilhkuaUyxv9smTSA8OeBKF6pmHLlP5bLdC51Nwhg/exec" placeholder="貼上 BOT2_Master_Norms 的 Apps Script /exec 網址...">
-        <button type="button" class="btn btn-sm btn-primary" style="flex:0; min-width:auto;" onclick="saveAndFetchNorms(false, true)">☁️ 同步常模</button>
+        <button type="button" class="btn btn-sm btn-primary" onclick="saveAndFetchNorms(false, true)">☁️ 同步常模</button>
         <button type="button" class="btn btn-sm btn-ghost" onclick="loadDemoNorms()">⚡ 載入示範常模 (Demo)</button>
       </div>
 
@@ -864,12 +919,59 @@ let lastSummaryDetailed = "";
 const subtestNotes = {};
 
 window.addEventListener("DOMContentLoaded", () => {
+  initUserBar();
   const today = new Date().toISOString().split("T")[0];
   document.getElementById("testDate").value = today;
   renderSubtestInputs();
   renderShortFormDrawer();
   preloadBOT2Norms();
 });
+
+// 使用者狀態列初始化與控制函式
+function initUserBar() {
+  const emailEl = document.getElementById("userEmailDisplay");
+  const roleEl = document.getElementById("userRoleBadge");
+  const logoutBtn = document.getElementById("logoutBtn");
+
+  if (sessionData && sessionData.user) {
+    const userLabel = typeof sessionData.user === "string"
+      ? sessionData.user
+      : (sessionData.user.email || sessionData.user.name || "已登入使用者");
+    const roleLabel = sessionData.role || sessionData.user.role || "治療師";
+
+    if (emailEl) emailEl.textContent = userLabel;
+    if (roleEl) {
+      roleEl.textContent = roleLabel;
+      roleEl.className = "role-tag role-user";
+    }
+    if (logoutBtn) logoutBtn.style.display = "inline-block";
+  }
+}
+
+function updateTopSyncStatus(state, text) {
+  const dot = document.getElementById("syncDot");
+  const txt = document.getElementById("syncText");
+  if (dot) dot.className = `dot ${state}`; // 'loading' | 'ok' | 'error'
+  if (txt) txt.textContent = text;
+}
+
+function syncNorms(force = true) {
+  saveAndFetchNorms(false, force);
+}
+
+function openSettingsModal() {
+  const drawer = document.getElementById("apiConfigDrawer");
+  if (drawer && !drawer.classList.contains("open")) {
+    drawer.classList.add("open");
+  }
+  document.getElementById("step1Card")?.scrollIntoView({ behavior: "smooth" });
+  document.getElementById("gasUrl")?.focus();
+}
+
+function logoutSystem() {
+  sessionStorage.removeItem(SESSION_KEY);
+  window.location.href = "index.html";
+}
 
 function toggleApiDrawer() {
   document.getElementById("apiConfigDrawer").classList.toggle("open");
@@ -903,6 +1005,7 @@ async function preloadBOT2Norms() {
         normDB = parsed;
         badge.textContent = "⏳ 已載入暫存，正在背景同步最新常模...";
         badge.classList.add("ready");
+        updateTopSyncStatus("loading", "已載入暫存，背景同步中...");
       }
     } catch (e) {}
   }
@@ -932,6 +1035,7 @@ async function saveAndFetchNorms(silent = false, forceRefresh = true) {
   const badge = document.getElementById("cacheStatusBadge");
   badge.classList.remove("ready");
   badge.textContent = "⏳ 正在同步 BOT-2 雲端常模...";
+  updateTopSyncStatus("loading", "正在同步 BOT-2 雲端常模...");
 
   const sep = url.includes("?") ? "&" : "?";
   const refreshParam = forceRefresh ? "&refresh=1" : "";
@@ -952,14 +1056,17 @@ async function saveAndFetchNorms(silent = false, forceRefresh = true) {
       const nowTime = new Date().toLocaleTimeString("zh-Hant", { hour12: false });
       badge.textContent = `⚡ 最新常模已同步（${normDB.subtestNorms.length} 筆分測驗區間｜${nowTime}）`;
       badge.classList.add("ready");
+      updateTopSyncStatus("ok", `已同步（${normDB.subtestNorms.length} 筆｜${nowTime}）`);
       if (activeAgeState) calculateChronologicalAge();
       if (!silent) alert(`✅ 已成功同步 BOT-2 雲端常模（共 ${normDB.subtestNorms.length} 筆分測驗區間）！`);
     } else {
       badge.textContent = "⚠️ 載入失敗，請檢查部署權限";
+      updateTopSyncStatus("error", "常模載入失敗");
       if (!silent) alert("常模回傳異常：" + (json?.message || "未知錯誤"));
     }
   } catch (err) {
     badge.textContent = "⚠️ 雲端連線異常，可先用示範常模";
+    updateTopSyncStatus("error", "雲端連線異常");
     if (!silent) alert("無法連線至 BOT-2 GAS 資料庫，請確認網路或部署權限。");
   }
 }
@@ -1027,6 +1134,7 @@ function loadDemoNorms() {
   const badge = document.getElementById("cacheStatusBadge");
   badge.textContent = "⚡ 示範常模已就緒 (Demo)";
   badge.classList.add("ready");
+  updateTopSyncStatus("ok", "示範常模已就緒 (Demo)");
 }
 
 // 5. 模式切換與動態渲染細項計分介面
