@@ -52,7 +52,7 @@
   .nav-links a:hover, .nav-links a.active { background: rgba(255,255,255,0.15); color: #ffffff; }
 
   .main-container {
-    max-width: 1120px;
+    max-width: 1140px;
     width: 100%;
     margin: 20px auto 40px auto;
     padding: 0 16px;
@@ -78,10 +78,9 @@
   }
   .card-header h2 { margin: 0; font-size: 18px; color: var(--primary); }
 
-  /* 模式切換標籤 */
   .mode-tabs {
     display: flex;
-    gap: 8px;
+    gap: 6px;
     background: #e2e8f0;
     padding: 4px;
     border-radius: 10px;
@@ -106,14 +105,23 @@
 
   .age-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-    gap: 14px;
+    grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+    gap: 12px;
     align-items: end;
   }
-  .form-group label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; color: #334155; }
+  .pref-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 12px;
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px dashed var(--border);
+  }
+  .form-group label { display: block; font-size: 12.5px; font-weight: 600; margin-bottom: 5px; color: #334155; }
   .form-group input, .form-group select {
-    width: 100%; padding: 10px 12px; border: 1px solid #cbd5e1;
-    border-radius: 8px; font-size: 15px; outline: none; background: #fff; color: var(--text);
+    width: 100%; padding: 9px 11px; border: 1px solid #cbd5e1;
+    border-radius: 8px; font-size: 14px; outline: none; background: #fff; color: var(--text);
+    font-family: inherit;
   }
   .form-group input:focus, .form-group select:focus {
     border-color: var(--primary);
@@ -130,27 +138,116 @@
     min-height: 43px;
     display: flex;
     align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
   }
+
+  .api-config-drawer {
+    display: none;
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-radius: 9px;
+    padding: 12px;
+    margin-bottom: 14px;
+    gap: 8px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  .api-config-drawer.open { display: flex; }
+  .api-config-drawer input {
+    flex: 1;
+    min-width: 240px;
+    padding: 8px 10px;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    font-size: 13px;
+  }
+
+  .cache-badge {
+    font-size: 12px;
+    padding: 4px 10px;
+    border-radius: 6px;
+    background: #f1f5f9;
+    color: #475569;
+    font-weight: 600;
+  }
+  .cache-badge.ready {
+    background: #dcfce7;
+    color: #15803d;
+  }
+
+  /* 背景與行為觀察抽屜 (P.1) */
+  .behav-drawer {
+    display: none;
+    background: #fffbeb;
+    border: 1px solid #fde68a;
+    border-radius: 10px;
+    padding: 15px;
+    margin-bottom: 16px;
+  }
+  .behav-drawer.open { display: block; }
+  .behav-ratings {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 10px;
+    margin-top: 10px;
+  }
+  .behav-box {
+    background: #ffffff;
+    border: 1px solid #fde68a;
+    border-radius: 8px;
+    padding: 9px 11px;
+  }
+  .behav-box label { display: block; font-size: 12.5px; font-weight: 700; color: #92400e; margin-bottom: 5px; }
+  .behav-box select {
+    width: 100%; padding: 6px 8px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 13px; font-weight: 600;
+  }
+
+  /* 分測驗卡片網格 */
+  .domain-banner {
+    font-size: 13.5px;
+    font-weight: 700;
+    color: #0369a1;
+    background: #f0f9ff;
+    border-left: 4px solid var(--primary);
+    padding: 6px 12px;
+    border-radius: 0 8px 8px 0;
+    margin: 14px 0 10px 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .domain-banner:first-child { margin-top: 0; }
 
   .subtest-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(460px, 1fr));
     gap: 12px;
   }
-  .subtest-item {
+  @media (max-width: 540px) {
+    .subtest-grid { grid-template-columns: 1fr; }
+  }
+
+  .subtest-card {
     background: #f8fafc;
     border: 1px solid var(--border);
     border-radius: 10px;
-    padding: 12px 14px;
+    padding: 13px 15px;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    transition: border-color 0.15s;
+  }
+  .subtest-card:focus-within { border-color: var(--primary); background: #f8fbff; }
+  .subtest-top {
     display: flex;
     justify-content: space-between;
     align-items: center;
     gap: 10px;
-    transition: border-color 0.15s;
   }
-  .subtest-item:focus-within { border-color: var(--primary); background: #f0f9ff; }
   .subtest-info strong { display: block; font-size: 15px; color: #1e293b; }
-  .subtest-info span { font-size: 12px; color: var(--muted); display: block; }
+  .subtest-info span { font-size: 12px; color: var(--muted); display: block; margin-top: 2px; }
 
   .stepper { display: flex; align-items: center; gap: 4px; }
   .step-btn {
@@ -161,20 +258,98 @@
   }
   .step-btn:active { background: #e2e8f0; }
   .stepper input {
-    width: 60px; height: 36px; text-align: center; font-size: 16px; font-weight: bold;
-    border: 1px solid #cbd5e1; border-radius: 6px; background: #ffffff;
+    width: 62px; height: 36px; text-align: center; font-size: 16px; font-weight: bold;
+    border: 1px solid #cbd5e1; border-radius: 6px; background: #ffffff; color: var(--primary);
   }
+
+  .item-toggle-btn {
+    align-self: flex-start;
+    font-size: 12px;
+    color: var(--primary);
+    background: #e0f2fe;
+    border: 1px solid #bae6fd;
+    border-radius: 6px;
+    padding: 4px 10px;
+    cursor: pointer;
+    font-weight: 600;
+  }
+  .item-toggle-btn:hover { background: #bae6fd; }
+
+  .item-drawer {
+    display: none;
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    padding: 10px 12px;
+    font-size: 12.5px;
+  }
+  .item-drawer.open { display: block; }
+
+  .item-row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 0;
+    border-bottom: 1px solid #f1f5f9;
+  }
+  .item-row:last-of-type { border-bottom: none; }
+  .item-title { font-weight: 600; color: #334155; flex: 1; min-width: 170px; }
+  .item-controls { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .item-controls input[type="number"] {
+    width: 62px; padding: 4px 6px; border: 1px solid #cbd5e1; border-radius: 5px;
+    text-align: center; font-size: 12.5px; font-weight: 600;
+  }
+  .item-controls select {
+    padding: 4px 6px; border: 1px solid #cbd5e1; border-radius: 5px; font-size: 12.5px; background: #fff;
+  }
+  .pt-badge {
+    background: #f0f9ff;
+    color: #0369a1;
+    border: 1px solid #bae6fd;
+    border-radius: 5px;
+    padding: 2px 7px;
+    font-weight: 700;
+    font-size: 12px;
+    min-width: 52px;
+    text-align: center;
+  }
+
+  .facet-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 4px;
+    width: 100%;
+  }
+  .facet-chk {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 4px;
+    padding: 2px 6px;
+    font-size: 11.5px;
+    cursor: pointer;
+    color: #334155;
+  }
+  .facet-chk input { accent-color: var(--primary); margin: 0; }
+  .facet-chk.disabled { opacity: 0.45; }
 
   .action-row { display: flex; gap: 12px; margin-top: 18px; flex-wrap: wrap; }
   .btn {
     padding: 12px 20px; border: none; border-radius: 9px;
     font-size: 15px; font-weight: bold; cursor: pointer; transition: 0.15s;
+    font-family: inherit;
   }
   .btn-primary { background: var(--primary); color: white; flex: 1; min-width: 220px; }
   .btn-primary:hover { background: var(--primary-hover); }
   .btn-primary:disabled { background: #93c5fd; cursor: wait; }
   .btn-ghost { background: #e2e8f0; color: #334155; }
   .btn-ghost:hover { background: #cbd5e1; }
+  .btn-sm { padding: 6px 12px; font-size: 13px; border-radius: 6px; }
 
   #resultSection { display: none; }
   .kpi-row {
@@ -191,13 +366,13 @@
     text-align: center;
   }
   .kpi-box.highlight { background: #f0f9ff; border-color: #7dd3fc; }
-  .kpi-box .kpi-label { font-size: 12px; color: #334155; font-weight: 700; margin-bottom: 4px; }
+  .kpi-box .kpi-label { font-size: 12.5px; color: #334155; font-weight: 700; margin-bottom: 4px; }
   .kpi-box .kpi-val { font-size: 24px; font-weight: 800; color: var(--primary); }
   .kpi-box .kpi-sub { font-size: 12px; color: #475569; margin-top: 2px; }
 
   .table-wrap { overflow-x: auto; }
-  table { width: 100%; border-collapse: collapse; font-size: 14px; margin-bottom: 18px; min-width: 560px; }
-  th, td { padding: 11px 12px; border-bottom: 1px solid var(--border); text-align: center; }
+  table { width: 100%; border-collapse: collapse; font-size: 13.5px; margin-bottom: 18px; min-width: 580px; }
+  th, td { padding: 10px 11px; border-bottom: 1px solid var(--border); text-align: center; }
   th { background: #f1f5f9; color: #334155; font-weight: 700; }
   td:first-child, th:first-child { text-align: left; }
 
@@ -218,6 +393,16 @@
     margin-bottom: 12px;
     color: #1e293b;
   }
+
+  @media print {
+    body { background: #fff; font-size: 10.5pt; }
+    .navbar, #step1Card, #step2Card, .no-print { display: none !important; }
+    .main-container { max-width: 100%; margin: 0; padding: 0; }
+    #resultSection { display: block !important; border: none; box-shadow: none; padding: 0; }
+    .card { border: none; box-shadow: none; padding: 0; }
+    th { background: #f1f5f9 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .summary-box { border: 1px solid #94a3b8; }
+  }
 </style>
 </head>
 <body>
@@ -237,20 +422,32 @@
   </nav>
 
   <div class="main-container">
-    <!-- 步驟一：評估模式、性別、掌上壓方式與實足年齡 -->
-    <div class="card">
+    <!-- 步驟一：封面資料、慣用側、測驗版本與實足年齡 (Record Form P.1) -->
+    <div class="card" id="step1Card">
       <div class="card-header">
-        <h2>📅 1. 測驗版本、個案性別與實足年齡 (CA)</h2>
-        <div class="mode-tabs">
-          <button type="button" class="mode-tab active" id="tabFull" onclick="switchTestMode('full')">完整版 (Complete Form)</button>
-          <button type="button" class="mode-tab" id="tabSF" onclick="switchTestMode('sf')">簡短版 (Short Form)</button>
+        <h2>📅 1. 測驗版本、個案資料、慣用側與實足年齡 (CA)</h2>
+        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+          <span class="cache-badge" id="cacheStatusBadge">⏳ 常模待載入</span>
+          <button type="button" class="btn btn-sm" style="background:#dcfce7; color:#15803d;" onclick="saveAndFetchNorms(false, true)">🔄 刷新最新常模</button>
+          <button type="button" class="btn btn-sm" style="background:#e0f2fe; color:#0369a1;" onclick="toggleApiDrawer()">⚙️ 常模連線設定</button>
+          <div class="mode-tabs">
+            <button type="button" class="mode-tab active" id="tabFull" onclick="switchTestMode('full')">完整版 (Complete)</button>
+            <button type="button" class="mode-tab" id="tabSF" onclick="switchTestMode('sf')">簡短版 (Short Form)</button>
+          </div>
         </div>
+      </div>
+
+      <div class="api-config-drawer" id="apiConfigDrawer">
+        <label for="gasUrl" style="font-size:13px; font-weight:700; color:#334155;">BOT-2 常模 GAS 網址：</label>
+        <input type="text" id="gasUrl" value="https://script.google.com/macros/s/AKfycbwqthZV6_VkLjNqftGcIrkxsPHvPUilhkuaUyxv9smTSA8OeBKF6pmHLlP5bLdC51Nwhg/exec" placeholder="貼上 BOT2_Master_Norms 的 Apps Script /exec 網址...">
+        <button type="button" class="btn btn-sm btn-primary" style="flex:0; min-width:auto;" onclick="saveAndFetchNorms(false, true)">☁️ 同步常模</button>
+        <button type="button" class="btn btn-sm btn-ghost" onclick="loadDemoNorms()">⚡ 載入示範常模 (Demo)</button>
       </div>
 
       <div class="age-grid">
         <div class="form-group">
-          <label for="genderSelect">常模性別 (Gender Norms)</label>
-          <select id="genderSelect">
+          <label for="genderSelect">套用常模 (Norms Used)</label>
+          <select id="genderSelect" onchange="onGenderOrPushupChange()">
             <option value="M">男性常模 (Male)</option>
             <option value="F">女性常模 (Female)</option>
             <option value="C" id="optCombined">男女合併常模 (Combined)</option>
@@ -258,7 +455,7 @@
         </div>
         <div class="form-group">
           <label for="pushUpSelect">肌力掌上壓方式 (Push-up Option)</label>
-          <select id="pushUpSelect">
+          <select id="pushUpSelect" onchange="onGenderOrPushupChange()">
             <option value="Knee">膝上壓 (Knee Push-ups)</option>
             <option value="Full">完整掌上壓 (Full Push-ups)</option>
           </select>
@@ -276,76 +473,210 @@
           <input type="number" id="manualMonthInput" min="48" max="263" placeholder="例如 84 = 7歲0月" oninput="onManualMonthInput()">
         </div>
       </div>
-      <div class="age-status-box" id="caDisplay" style="margin-top:12px;">請選擇出生日期或輸入總月數</div>
+
+      <!-- 評估紙 P.1 慣用側與個案識別資料 -->
+      <div class="pref-grid">
+        <div class="form-group">
+          <label for="clientName">個案姓名 / 代號（選填）</label>
+          <input type="text" id="clientName" placeholder="例如：陳小明">
+        </div>
+        <div class="form-group">
+          <label for="prefDrawHand">慣用書寫／畫圖手 (Drawing Hand)</label>
+          <select id="prefDrawHand">
+            <option value="Right">右手 (Right)</option>
+            <option value="Left">左手 (Left)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="prefThrowHand">慣用投擲手／臂 (Throwing Hand/Arm)</label>
+          <select id="prefThrowHand">
+            <option value="Right">右手 (Right)</option>
+            <option value="Left">左手 (Left)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="prefFoot">慣用腳／腿 (Preferred Foot/Leg)</label>
+          <select id="prefFoot">
+            <option value="Right">右腳 (Right)</option>
+            <option value="Left">左腳 (Left)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="examinerName">評估人員 / 年級（選填）</label>
+          <input type="text" id="examinerName" placeholder="例如：黃sir (OT) / 小二">
+        </div>
+      </div>
+
+      <div class="age-status-box" id="caDisplay" style="margin-top:12px;">
+        <span>請選擇出生日期或輸入總月數（適用 4 歲 0 月 至 21 歲 11 月，天數不進位）</span>
+        <span style="font-size:12px; color:#0284c7;">✓ BOT-2 單表雲端常模就緒</span>
+      </div>
     </div>
 
-    <!-- 步驟二：輸入原始分 -->
-    <div class="card">
+    <!-- 步驟二：輸入分測驗點數／細項原始分與行為觀察 -->
+    <div class="card" id="step2Card">
       <div class="card-header">
-        <h2 id="step2Title">🏃 2. 輸入 BOT-2 八項分測驗總原始分 (Total Point Score)</h2>
-        <button class="btn" style="padding:6px 12px; font-size:13px; background:#f1f5f9; color:#475569;" onclick="resetAllScores()">↺ 全部歸零</button>
+        <h2 id="step2Title">🏃 2. 輸入 BOT-2 八項分測驗總點數 (Total Point Score) 或展開細項換算</h2>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button type="button" class="btn btn-sm" style="background:#e0f2fe; color:#0369a1;" onclick="toggleAllItemDrawers()">📋 展開／收合全部細項計分</button>
+          <button type="button" class="btn btn-sm" style="background:#fef3c7; color:#92400e;" onclick="toggleBehavDrawer()">👁️ 背景與行為觀察 (P.1)</button>
+          <button type="button" class="btn btn-sm" style="background:#f0fdf4; color:#15803d;" onclick="fillDemoCase()">🧪 填入模擬個案</button>
+          <button type="button" class="btn btn-sm" style="background:#f1f5f9; color:#475569;" onclick="resetAllScores()">↺ 全部歸零</button>
+        </div>
       </div>
 
-      <!-- 完整版 8 項輸入區 -->
-      <div id="fullFormSection">
-        <div class="subtest-grid" id="subtestInputsContainer"></div>
-      </div>
-
-      <!-- 簡短版 14 題總分輸入區 -->
-      <div id="shortFormSection" style="display:none;">
-        <div class="subtest-item" style="max-width:460px;">
-          <div class="subtest-info">
-            <strong>簡短版 14 項總原始分 (Total Point Score)</strong>
-            <span>Short Form 14 Items Sum（滿分 88 分，僅支援男／女常模）</span>
+      <!-- 評估紙 P.1 背景與行為觀察抽屜 -->
+      <div class="behav-drawer" id="behavDrawer">
+        <div style="font-size:13.5px; font-weight:700; color:#92400e; margin-bottom:10px;">
+          👁️ 背景與行為觀察 (Background and Behavioral Observations - Record Form Page 1)
+        </div>
+        <div class="age-grid" style="margin-bottom:8px;">
+          <div class="form-group">
+            <label>是否有可能影響分數準確性的考量因素？</label>
+            <select id="behavAccuracy">
+              <option value="No">否 (No)</option>
+              <option value="Yes">是 (Yes)</option>
+            </select>
           </div>
-          <div class="stepper">
-            <button type="button" class="step-btn" onclick="stepScore('SF_SUM', -1, 88)">−</button>
-            <input type="number" id="raw_SF_SUM" min="0" max="88" value="0" onfocus="this.select()">
-            <button type="button" class="step-btn" onclick="stepScore('SF_SUM', 1, 88)">+</button>
+          <div class="form-group">
+            <label>是否針對生理障礙進行施測調整 (Accommodations)？</label>
+            <select id="behavAccomm">
+              <option value="No">否 (No)</option>
+              <option value="Yes">是 (Yes)</option>
+            </select>
+          </div>
+          <div class="form-group" style="grid-column: span 2;">
+            <label>行為與環境補充說明（選填）</label>
+            <input type="text" id="behavNote" placeholder="例如：施測初期較害羞，經鼓勵後配合度佳...">
+          </div>
+        </div>
+        <div class="behav-ratings">
+          <div class="behav-box">
+            <label>注意力 (Attention)</label>
+            <select id="rate_attention">
+              <option value="3">3 - 良好 (Good)</option>
+              <option value="4">4 - 優異 (Excellent)</option>
+              <option value="2">2 - 邊緣 (Marginal)</option>
+              <option value="1">1 - 差 (Poor)</option>
+            </select>
+          </div>
+          <div class="behav-box">
+            <label>動作流暢度 (Fluidity of Movement)</label>
+            <select id="rate_fluidity">
+              <option value="3">3 - 良好 (Good)</option>
+              <option value="4">4 - 優異 (Excellent)</option>
+              <option value="2">2 - 邊緣 (Marginal)</option>
+              <option value="1">1 - 差 (Poor)</option>
+            </select>
+          </div>
+          <div class="behav-box">
+            <label>努力程度 (Effort)</label>
+            <select id="rate_effort">
+              <option value="3">3 - 良好 (Good)</option>
+              <option value="4">4 - 優異 (Excellent)</option>
+              <option value="2">2 - 邊緣 (Marginal)</option>
+              <option value="1">1 - 差 (Poor)</option>
+            </select>
+          </div>
+          <div class="behav-box">
+            <label>理解能力 (Understanding)</label>
+            <select id="rate_understanding">
+              <option value="3">3 - 良好 (Good)</option>
+              <option value="4">4 - 優異 (Excellent)</option>
+              <option value="2">2 - 邊緣 (Marginal)</option>
+              <option value="1">1 - 差 (Poor)</option>
+            </select>
           </div>
         </div>
       </div>
 
+      <!-- 完整版 8 項輸入區 -->
+      <div id="fullFormSection">
+        <div id="subtestInputsContainer"></div>
+      </div>
+
+      <!-- 簡短版 14 題輸入區 -->
+      <div id="shortFormSection" style="display:none;">
+        <div class="subtest-card" style="max-width:720px;">
+          <div class="subtest-top">
+            <div class="subtest-info">
+              <strong>簡短版 14 項總點數 (Short Form Total Point Score)</strong>
+              <span>14 Items Sum（滿分 88 分，僅支援男／女常模；可直接輸入總分或展開逐題加總）</span>
+            </div>
+            <div class="stepper">
+              <button type="button" class="step-btn" onclick="stepScore('SF_SUM', -1, 88)">−</button>
+              <input type="number" id="raw_SF_SUM" min="0" max="88" value="0" onfocus="this.select()">
+              <button type="button" class="step-btn" onclick="stepScore('SF_SUM', 1, 88)">+</button>
+            </div>
+          </div>
+          <button type="button" class="item-toggle-btn" onclick="toggleSingleDrawer('SF_SUM')">📋 展開簡短版 14 題逐題計分明細</button>
+          <div class="item-drawer" id="drawer_SF_SUM"></div>
+        </div>
+      </div>
+
       <div class="action-row">
-        <button class="btn btn-primary" id="calcBtn" onclick="queryBOT2Norms()">🔍 查詢 BOT-2 雲端常模並生成報告</button>
+        <button type="button" class="btn btn-primary" id="calcBtn" onclick="queryBOT2Norms()">🔍 查詢 BOT-2 雲端常模並生成報告</button>
       </div>
       <p id="errorMsg" style="color:var(--danger); font-size:13px; text-align:center; margin:10px 0 0 0;"></p>
     </div>
 
-    <!-- 步驟三：常模換算結果 -->
+    <!-- 步驟三：常模換算結果與成對比較 (Record Form P.1) -->
     <div class="card" id="resultSection">
       <div class="card-header">
-        <h2>📊 3. BOT-2 常模對照結果</h2>
-        <span style="font-size:13px; font-weight:bold; color:#0369a1; background:#e0f2fe; padding:4px 10px; border-radius:6px;">
-          套用常模：<span id="matchedAgeLabel"></span>
-        </span>
+        <h2>📊 3. BOT-2 常模對照結果與報告</h2>
+        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+          <span style="font-size:13px; font-weight:bold; color:#0369a1; background:#e0f2fe; padding:4px 10px; border-radius:6px;">
+            套用常模：<span id="matchedAgeLabel"></span>
+          </span>
+          <button type="button" class="btn btn-sm btn-ghost no-print" onclick="window.print()">🖨️ 列印 A4 報告</button>
+        </div>
       </div>
 
       <div class="kpi-row" id="compositeKpiRow"></div>
 
       <div id="subtestTableSection">
-        <h3 style="font-size:15px; margin:8px 0 10px 0;">📋 八項分測驗量表分明細 (平均 15 ± 5 分)</h3>
+        <h3 style="font-size:15px; margin:8px 0 10px 0;">📋 八項分測驗量表分與 90% 信賴區間明細 (平均 15 ± 5 分)</h3>
         <div class="table-wrap">
           <table>
             <thead>
               <tr>
                 <th>所屬動作領域</th>
                 <th>分測驗項目</th>
-                <th>總原始分 (Point)</th>
+                <th>總點數 (Point)</th>
                 <th>量表分 (Scale)</th>
-                <th>表現水平判定</th>
+                <th>90% 信賴區間</th>
+                <th>表現水平判定 (Table C.13)</th>
               </tr>
             </thead>
             <tbody id="resultTableBody"></tbody>
+          </table>
+        </div>
+
+        <!-- 評估紙 P.1 成對比較表 (Pairwise Comparisons) -->
+        <h3 style="font-size:15px; margin:14px 0 10px 0;">⚖️ 領域與分測驗成對比較 (BOT-2 Pairwise Comparisons - P.1)</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>比較類型</th>
+                <th>項目 A (分數)</th>
+                <th>項目 B (分數)</th>
+                <th>分數差值 (A − B)</th>
+                <th>臨床差異參考</th>
+                <th>統計顯著水準</th>
+                <th>差異出現頻率</th>
+              </tr>
+            </thead>
+            <tbody id="pairwiseTableBody"></tbody>
           </table>
         </div>
       </div>
 
       <h3 style="font-size:15px; margin:14px 0 8px 0;">📝 臨床病歷摘要（可直接貼入 SOAP 系統）：</h3>
       <div class="summary-box" id="clinicalSummaryText"></div>
-      <div class="action-row" style="margin-top:0;">
-        <button class="btn" style="background:var(--success); color:white; flex:1;" onclick="copyReport(false)">📋 複製臨床文字摘要</button>
-        <button class="btn btn-ghost" onclick="copyReport(true)">📊 複製含分數明細完整版</button>
+      <div class="action-row no-print" style="margin-top:0;">
+        <button type="button" class="btn" style="background:var(--success); color:white; flex:1;" onclick="copyReport(false)">📋 複製臨床文字摘要</button>
+        <button type="button" class="btn btn-ghost" onclick="copyReport(true)">📊 複製含分數與觀察完整版</button>
       </div>
     </div>
   </div>
@@ -358,31 +689,329 @@ if (!rawSession) window.location.href = "index.html";
 const sessionData = JSON.parse(rawSession || "{}");
 if (!sessionData.user) window.location.href = "index.html";
 
-// 2. 已綁定你的 BOT-2 雲端資料庫 Apps Script 網址
-const GAS_API_URL = "https://script.google.com/macros/s/AKfycbwAKKvAxzP05gJyVeZgqS_WJ8AIj6ZLAKlyIfRyRZTyRQqawOI2iKtOUuJl7b946jrc/exec";
+// 2. 新版 BOT2_Master_Norms 雲端 API 與本地快取設定
+const DEFAULT_GAS_URL = "https://script.google.com/macros/s/AKfycbwqthZV6_VkLjNqftGcIrkxsPHvPUilhkuaUyxv9smTSA8OeBKF6pmHLlP5bLdC51Nwhg/exec";
+const NORM_CACHE_KEY = "bot2_master_norms_cache_v1";
+const GAS_URL_KEY = "BOT2_GAS_URL";
 
+let normDB = {
+  loaded: false,
+  source: "none",
+  ageGroups: [],
+  subtestNorms: [],
+  compositeNorms: [],
+  shortFormNorms: [],
+  ci90Norms: []
+};
+
+// 3. 評估紙八大分測驗與細項原始分換算規則定義 (Record Form P.2 - P.8)
 const SUBTESTS = [
-  { code: "FMP", domain: "精細手部控制", zh: "1. 精細動作精確度 (FMP)", en: "Fine Motor Precision", max: 41 },
-  { code: "FMI", domain: "精細手部控制", zh: "2. 精細動作整合 (FMI)",   en: "Fine Motor Integration", max: 40 },
-  { code: "MD",  domain: "手部協調",     zh: "3. 手部靈巧度 (MD)",      en: "Manual Dexterity", max: 45 },
-  { code: "BC",  domain: "身體協調",     zh: "4. 雙側協調 (BC)",        en: "Bilateral Coordination", max: 24 },
-  { code: "BAL", domain: "身體協調",     zh: "5. 平衡 (BAL)",           en: "Balance", max: 37 },
-  { code: "RSA", domain: "肌力與敏捷度", zh: "6. 跑步速度與敏捷度 (RSA)", en: "Running Speed & Agility", max: 52 },
-  { code: "ULC", domain: "手部協調",     zh: "7. 上肢協調 (ULC)",       en: "Upper-Limb Coordination", max: 39 },
-  { code: "STR", domain: "肌力與敏捷度", zh: "8. 肌力 (STR)",           en: "Strength", max: 42 }
+  { code: "FMP", domain: "精細手部控制 (FMC)", zh: "1. 精細動作精確度 (FMP)", en: "Fine Motor Precision", max: 41 },
+  { code: "FMI", domain: "精細手部控制 (FMC)", zh: "2. 精細動作整合 (FMI)",   en: "Fine Motor Integration", max: 40 },
+  { code: "MD",  domain: "手部協調 (MC)",      zh: "3. 手部靈巧度 (MD)",      en: "Manual Dexterity", max: 45 },
+  { code: "ULC", domain: "手部協調 (MC)",      zh: "7. 上肢協調 (ULC)",       en: "Upper-Limb Coordination", max: 39 },
+  { code: "BC",  domain: "身體協調 (BC)",      zh: "4. 雙側協調 (BC)",        en: "Bilateral Coordination", max: 24 },
+  { code: "BAL", domain: "身體協調 (BC)",      zh: "5. 平衡 (BAL)",           en: "Balance", max: 37 },
+  { code: "RSA", domain: "肌力與敏捷度 (SA)",  zh: "6. 跑步速度與敏捷度 (RSA)", en: "Running Speed & Agility", max: 52 },
+  { code: "STR", domain: "肌力與敏捷度 (SA)",  zh: "8. 肌力 (STR)",           en: "Strength", max: 42 }
 ];
 
-let currentMode = "full"; // 'full' or 'sf'
+// 紙本評估表 P.2 精確 Raw -> Point 換算表
+function mapRangeTable(val, table) {
+  if (val === null || val === undefined || val === "" || Number.isNaN(Number(val))) return 0;
+  const n = Number(val);
+  for (const [minV, maxV, pt] of table) {
+    if (n >= minV && n <= maxV) return pt;
+  }
+  return 0;
+}
+
+const FMP_ITEMS = [
+  { id: "FMP1", name: "1. Filling in Shapes - Circle (塗滿圓形)", unit: "points (0–3)", maxPt: 3,
+    conv: v => mapRangeTable(v, [[0,0,0],[1,2,1],[3,99,3]]) },
+  { id: "FMP2", name: "2. Filling in Shapes - Star (塗滿星形)", unit: "points (0–3)", maxPt: 3,
+    conv: v => mapRangeTable(v, [[0,0,0],[1,1,1],[2,2,2],[3,99,3]]) },
+  { id: "FMP3", name: "3. Drawing Lines through Paths - Crooked (折線路徑)", unit: "errors (錯誤數)", maxPt: 7,
+    conv: v => mapRangeTable(v, [[21,999,0],[15,20,1],[10,14,2],[6,9,3],[4,5,4],[2,3,5],[1,1,6],[0,0,7]]) },
+  { id: "FMP4", name: "4. Drawing Lines through Paths - Curved (曲線路徑)", unit: "errors (錯誤數)", maxPt: 7,
+    conv: v => mapRangeTable(v, [[21,999,0],[15,20,1],[10,14,2],[6,9,3],[4,5,4],[2,3,5],[1,1,6],[0,0,7]]) },
+  { id: "FMP5", name: "5. Connecting Dots (連連看)", unit: "points (0–12)", maxPt: 7,
+    conv: v => mapRangeTable(v, [[0,0,0],[1,2,1],[3,4,2],[5,6,3],[7,8,4],[9,10,5],[11,11,6],[12,99,7]]) },
+  { id: "FMP6", name: "6. Folding Paper (摺紙)", unit: "points (0–12)", maxPt: 7,
+    conv: v => mapRangeTable(v, [[0,0,0],[1,2,1],[3,4,2],[5,6,3],[7,8,4],[9,10,5],[11,11,6],[12,99,7]]) },
+  { id: "FMP7", name: "7. Cutting Out a Circle (剪圓形)", unit: "points (0–12)", maxPt: 7,
+    conv: v => mapRangeTable(v, [[0,0,0],[1,2,1],[3,4,2],[5,6,3],[7,8,4],[9,10,5],[11,11,6],[12,99,7]]) }
+];
+
+const FMI_ITEMS = [
+  { id: "FMI1", name: "1. Copying a Circle (仿畫圓形)", facets: ["Basic Shape", "Closure", "Edges", "Overall Size"] },
+  { id: "FMI2", name: "2. Copying a Square (仿畫正方形)", facets: ["Basic Shape", "Closure", "Edges", "Orientation", "Overall Size"] },
+  { id: "FMI3", name: "3. Copying Overlapping Circles (仿畫重疊圓)", facets: ["Basic Shape", "Closure", "Edges", "Orientation", "Overlap", "Overall Size"] },
+  { id: "FMI4", name: "4. Copying a Wavy Line (仿畫波浪線)", facets: ["Basic Shape", "Edges", "Orientation", "Overall Size"] },
+  { id: "FMI5", name: "5. Copying a Triangle (仿畫三角形)", facets: ["Basic Shape", "Closure", "Edges", "Orientation", "Overall Size"] },
+  { id: "FMI6", name: "6. Copying a Diamond (仿畫菱形)", facets: ["Basic Shape", "Closure", "Edges", "Orientation", "Overall Size"] },
+  { id: "FMI7", name: "7. Copying a Star (仿畫星形)", facets: ["Basic Shape", "Closure", "Edges", "Orientation", "Overall Size"] },
+  { id: "FMI8", name: "8. Copying Overlapping Pencils (仿畫重疊鉛筆)", facets: ["Basic Shape", "Closure", "Edges", "Orientation", "Overlap", "Overall Size"] }
+];
+
+const MD_ITEMS = [
+  { id: "MD1", name: "1. Making Dots in Circles (圈內點點 · 15秒)", unit: "circles", dual: false, maxPt: 9,
+    conv: v => mapRangeTable(v, [[0,4,0],[5,10,1],[11,15,2],[16,20,3],[21,25,4],[26,30,5],[31,35,6],[36,40,7],[41,50,8],[51,999,9]]) },
+  { id: "MD2", name: "2. Transferring Pennies (移動硬幣 · 15秒)", unit: "pennies", dual: true, maxPt: 9,
+    conv: v => mapRangeTable(v, [[0,2,0],[3,4,1],[5,6,2],[7,8,3],[9,10,4],[11,12,5],[13,14,6],[15,16,7],[17,18,8],[19,99,9]]) },
+  { id: "MD3", name: "3. Placing Pegs into a Pegboard (插木栓 · 15秒)", unit: "pegs", dual: true, maxPt: 9,
+    conv: v => mapRangeTable(v, [[0,2,0],[3,3,1],[4,4,2],[5,5,3],[6,6,4],[7,7,5],[8,8,6],[9,9,7],[10,10,8],[11,99,9]]) },
+  { id: "MD4", name: "4. Sorting Cards (分類紙牌 · 15秒)", unit: "cards", dual: true, maxPt: 9,
+    conv: v => mapRangeTable(v, [[0,4,0],[5,6,1],[7,8,2],[9,10,3],[11,12,4],[13,14,5],[15,16,6],[17,20,7],[21,24,8],[25,99,9]]) },
+  { id: "MD5", name: "5. Stringing Blocks (串積木 · 15秒)", unit: "blocks", dual: true, maxPt: 9,
+    conv: v => mapRangeTable(v, [[0,1,0],[2,2,1],[3,3,2],[4,4,3],[5,5,4],[6,6,5],[7,7,6],[8,8,7],[9,9,8],[10,99,9]]) }
+];
+
+const ULC_ITEMS = [
+  { id: "ULC1", name: "1. Dropping & Catching - Both Hands (雙手落地接球)", unit: "catches (0–5)", dual: false, maxPt: 5,
+    conv: v => Math.min(5, Math.max(0, Number(v) || 0)) },
+  { id: "ULC2", name: "2. Catching a Tossed Ball - Both Hands (雙手接拋球)", unit: "catches (0–5)", dual: false, maxPt: 5,
+    conv: v => Math.min(5, Math.max(0, Number(v) || 0)) },
+  { id: "ULC3", name: "3. Dropping & Catching - One Hand (單手落地接球)", unit: "catches (0–5)", dual: false, maxPt: 5,
+    conv: v => Math.min(5, Math.max(0, Number(v) || 0)) },
+  { id: "ULC4", name: "4. Catching a Tossed Ball - One Hand (單手接拋球)", unit: "catches (0–5)", dual: false, maxPt: 5,
+    conv: v => Math.min(5, Math.max(0, Number(v) || 0)) },
+  { id: "ULC5", name: "5. Dribbling a Ball - One Hand (單手連續拍球)", unit: "dribbles (0–10)", dual: true, maxPt: 7,
+    conv: v => mapRangeTable(v, [[0,0,0],[1,1,1],[2,2,2],[3,3,3],[4,5,4],[6,7,5],[8,9,6],[10,99,7]]) },
+  { id: "ULC6", name: "6. Dribbling a Ball - Alternating Hands (雙手交替拍球)", unit: "dribbles (0–10)", dual: true, maxPt: 7,
+    conv: v => mapRangeTable(v, [[0,0,0],[1,1,1],[2,2,2],[3,3,3],[4,5,4],[6,7,5],[8,9,6],[10,99,7]]) },
+  { id: "ULC7", name: "7. Throwing a Ball at a Target (擲球瞄準靶心)", unit: "throws (0–5)", dual: false, maxPt: 5,
+    conv: v => Math.min(5, Math.max(0, Number(v) || 0)) }
+];
+
+const POINT_ONLY_ITEMS = {
+  BC: [
+    { id: "BC1", name: "1. Touching Nose with Index Fingers - Eyes Closed (閉眼食指觸鼻)", maxPt: 4 },
+    { id: "BC2", name: "2. Jumping Jacks (開合跳)", maxPt: 3 },
+    { id: "BC3", name: "3. Jumping in Place - Same Sides Synchronized (同側同步原地跳)", maxPt: 3 },
+    { id: "BC4", name: "4. Jumping in Place - Opposite Sides Synchronized (異側同步原地跳)", maxPt: 3 },
+    { id: "BC5", name: "5. Pivoting Thumbs and Index Fingers (拇指食指對捏旋轉)", maxPt: 3 },
+    { id: "BC6", name: "6. Tapping Feet and Fingers - Same Sides Synchronized (同側手腳同步點地)", maxPt: 4 },
+    { id: "BC7", name: "7. Tapping Feet and Fingers - Opposite Sides Synchronized (異側手腳同步點地)", maxPt: 4 }
+  ],
+  BAL: [
+    { id: "BAL1", name: "1. Standing with Feet Apart on a Line - Eyes Open (張眼雙腳分開站線)", maxPt: 4 },
+    { id: "BAL2", name: "2. Walking Forward on a Line (向前走直線)", maxPt: 4 },
+    { id: "BAL3", name: "3. Standing on One Leg on a Line - Eyes Open (張眼單腳站線)", maxPt: 4 },
+    { id: "BAL4", name: "4. Standing with Feet Apart on a Line - Eyes Closed (閉眼雙腳分開站線)", maxPt: 4 },
+    { id: "BAL5", name: "5. Walking Forward Heel-to-Toe on a Line (腳跟接腳尖走直線)", maxPt: 4 },
+    { id: "BAL6", name: "6. Standing on One Leg on a Line - Eyes Closed (閉眼單腳站線)", maxPt: 4 },
+    { id: "BAL7", name: "7. Standing on One Leg on a Balance Beam - Eyes Open (張眼單腳站平衡木)", maxPt: 4 },
+    { id: "BAL8", name: "8. Standing Heel-to-Toe on a Balance Beam (前後腳站平衡木)", maxPt: 4 },
+    { id: "BAL9", name: "9. Standing on One Leg on a Balance Beam - Eyes Closed (閉眼單腳站平衡木)", maxPt: 5 }
+  ],
+  RSA: [
+    { id: "RSA1", name: "1. Shuttle Run (折返跑)", maxPt: 10 },
+    { id: "RSA2", name: "2. Stepping Sideways over a Balance Beam (側跨平衡木)", maxPt: 10 },
+    { id: "RSA3", name: "3. One-Legged Stationary Hop (單腳原地跳)", maxPt: 10 },
+    { id: "RSA4", name: "4. One-Legged Side Hop (單腳側向跳)", maxPt: 10 },
+    { id: "RSA5", name: "5. Two-Legged Side Hop (雙腳側向跳)", maxPt: 12 }
+  ],
+  STR: [
+    { id: "STR1", name: "1. Standing Long Jump (立定跳遠)", maxPt: 10 },
+    { id: "STR2", name: "2. Push-ups (掌上壓：依上方選擇 Knee 或 Full)", maxPt: 9 },
+    { id: "STR3", name: "3. Sit-ups (仰臥起坐)", maxPt: 9 },
+    { id: "STR4", name: "4. Wall Sit (靠牆深蹲)", maxPt: 7 },
+    { id: "STR5", name: "5. V-Up (V字仰臥抬身)", maxPt: 7 }
+  ]
+};
+
+const SHORT_FORM_ITEMS = [
+  { id: "SF1",  name: "1. Drawing Lines through Paths - Crooked (FMP 3)", maxPt: 7 },
+  { id: "SF2",  name: "2. Folding Paper (FMP 6)", maxPt: 7 },
+  { id: "SF3",  name: "3. Copying a Square (FMI 2)", maxPt: 5 },
+  { id: "SF4",  name: "4. Copying a Star (FMI 7)", maxPt: 5 },
+  { id: "SF5",  name: "5. Transferring Pennies (MD 2)", maxPt: 9 },
+  { id: "SF6",  name: "6. Jumping in Place - Same Sides Synchronized (BC 3)", maxPt: 3 },
+  { id: "SF7",  name: "7. Tapping Feet and Fingers - Opposite Sides (BC 7)", maxPt: 4 },
+  { id: "SF8",  name: "8. Walking Forward on a Line (BAL 2)", maxPt: 4 },
+  { id: "SF9",  name: "9. Standing on One Leg on Balance Beam - Eyes Open (BAL 7)", maxPt: 4 },
+  { id: "SF10", name: "10. One-Legged Stationary Hop (RSA 3)", maxPt: 10 },
+  { id: "SF11", name: "11. Dropping and Catching a Ball - Both Hands (ULC 1)", maxPt: 5 },
+  { id: "SF12", name: "12. Dribbling a Ball - Alternating Hands (ULC 6)", maxPt: 7 },
+  { id: "SF13", name: "13. Push-ups: Knee / Full (STR 2)", maxPt: 9 },
+  { id: "SF14", name: "14. Sit-ups (STR 3)", maxPt: 9 }
+];
+
+let currentMode = "full";
 let activeAgeState = null;
+let allDrawersOpen = false;
 let lastSummaryPlain = "";
 let lastSummaryDetailed = "";
+const subtestNotes = {};
 
 window.addEventListener("DOMContentLoaded", () => {
   const today = new Date().toISOString().split("T")[0];
   document.getElementById("testDate").value = today;
   renderSubtestInputs();
+  renderShortFormDrawer();
+  preloadBOT2Norms();
 });
 
+function toggleApiDrawer() {
+  document.getElementById("apiConfigDrawer").classList.toggle("open");
+}
+
+function toggleBehavDrawer() {
+  document.getElementById("behavDrawer").classList.toggle("open");
+}
+
+function toggleAllItemDrawers() {
+  allDrawersOpen = !allDrawersOpen;
+  document.querySelectorAll(".item-drawer").forEach(el => el.classList.toggle("open", allDrawersOpen));
+}
+
+function toggleSingleDrawer(code) {
+  const el = document.getElementById("drawer_" + code);
+  if (el) el.classList.toggle("open");
+}
+
+// 4. 預載與同步新版 BOT2_Master_Norms 雲端資料庫
+async function preloadBOT2Norms() {
+  const badge = document.getElementById("cacheStatusBadge");
+  const savedUrl = localStorage.getItem(GAS_URL_KEY) || DEFAULT_GAS_URL;
+  document.getElementById("gasUrl").value = savedUrl;
+
+  const cached = sessionStorage.getItem(NORM_CACHE_KEY);
+  if (cached) {
+    try {
+      const parsed = JSON.parse(cached);
+      if (parsed && parsed.loaded && parsed.source === "GAS") {
+        normDB = parsed;
+        badge.textContent = "⏳ 已載入暫存，正在背景同步最新常模...";
+        badge.classList.add("ready");
+      }
+    } catch (e) {}
+  }
+
+  saveAndFetchNorms(true, true);
+}
+
+function normalizeBOT2Payload(json) {
+  const payload = json.data ? json.data : json;
+  return {
+    loaded: true,
+    source: "GAS",
+    ageGroups: payload.ageGroups || [],
+    subtestNorms: payload.subtestNorms || [],
+    compositeNorms: payload.compositeNorms || [],
+    shortFormNorms: payload.shortFormNorms || [],
+    ci90Norms: payload.ci90Norms || []
+  };
+}
+
+async function saveAndFetchNorms(silent = false, forceRefresh = true) {
+  const urlInput = document.getElementById("gasUrl").value.trim();
+  const url = urlInput || DEFAULT_GAS_URL;
+  document.getElementById("gasUrl").value = url;
+  localStorage.setItem(GAS_URL_KEY, url);
+
+  const badge = document.getElementById("cacheStatusBadge");
+  badge.classList.remove("ready");
+  badge.textContent = "⏳ 正在同步 BOT-2 雲端常模...";
+
+  const sep = url.includes("?") ? "&" : "?";
+  const refreshParam = forceRefresh ? "&refresh=1" : "";
+  const reqUrl = `${url}${sep}action=getAllNorms${refreshParam}&_t=${Date.now()}`;
+
+  try {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 18000);
+    const res = await fetch(reqUrl, { signal: controller.signal, cache: "no-store" });
+    clearTimeout(timer);
+
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    const json = await res.json();
+
+    if (json && (json.status === "ok" || json.status === "success")) {
+      normDB = normalizeBOT2Payload(json);
+      try { sessionStorage.setItem(NORM_CACHE_KEY, JSON.stringify(normDB)); } catch (e) {}
+      const nowTime = new Date().toLocaleTimeString("zh-Hant", { hour12: false });
+      badge.textContent = `⚡ 最新常模已同步（${normDB.subtestNorms.length} 筆分測驗區間｜${nowTime}）`;
+      badge.classList.add("ready");
+      if (activeAgeState) calculateChronologicalAge();
+      if (!silent) alert(`✅ 已成功同步 BOT-2 雲端常模（共 ${normDB.subtestNorms.length} 筆分測驗區間）！`);
+    } else {
+      badge.textContent = "⚠️ 載入失敗，請檢查部署權限";
+      if (!silent) alert("常模回傳異常：" + (json?.message || "未知錯誤"));
+    }
+  } catch (err) {
+    badge.textContent = "⚠️ 雲端連線異常，可先用示範常模";
+    if (!silent) alert("無法連線至 BOT-2 GAS 資料庫，請確認網路或部署權限。");
+  }
+}
+
+function loadDemoNorms() {
+  const ageGroups = [
+    { ageGroup: "4:0-4:3", minMonths: 48, maxMonths: 51 },
+    { ageGroup: "4:4-4:7", minMonths: 52, maxMonths: 55 },
+    { ageGroup: "4:8-4:11", minMonths: 56, maxMonths: 59 },
+    { ageGroup: "5:0-5:3", minMonths: 60, maxMonths: 63 },
+    { ageGroup: "5:4-5:7", minMonths: 64, maxMonths: 67 },
+    { ageGroup: "5:8-5:11", minMonths: 68, maxMonths: 71 },
+    { ageGroup: "6:0-6:3", minMonths: 72, maxMonths: 75 },
+    { ageGroup: "6:4-6:7", minMonths: 76, maxMonths: 79 },
+    { ageGroup: "6:8-6:11", minMonths: 80, maxMonths: 83 },
+    { ageGroup: "7:0-7:3", minMonths: 84, maxMonths: 87 },
+    { ageGroup: "7:4-7:7", minMonths: 88, maxMonths: 91 },
+    { ageGroup: "7:8-7:11", minMonths: 92, maxMonths: 95 },
+    { ageGroup: "8:0-8:5", minMonths: 96, maxMonths: 101 },
+    { ageGroup: "8:6-8:11", minMonths: 102, maxMonths: 107 },
+    { ageGroup: "9:0-9:5", minMonths: 108, maxMonths: 113 },
+    { ageGroup: "9:6-9:11", minMonths: 114, maxMonths: 119 },
+    { ageGroup: "10:0-10:5", minMonths: 120, maxMonths: 125 },
+    { ageGroup: "10:6-10:11", minMonths: 126, maxMonths: 131 },
+    { ageGroup: "11:0-11:5", minMonths: 132, maxMonths: 137 },
+    { ageGroup: "11:6-11:11", minMonths: 138, maxMonths: 143 },
+    { ageGroup: "12:0-21:11", minMonths: 144, maxMonths: 263 }
+  ];
+  const subtestNorms = [];
+  const ci90Norms = [];
+  const codes = ["FMP","FMI","MD","BC","BAL","RSA","ULC","STR_Knee","STR_Full"];
+  ["M","F","C"].forEach(g => {
+    ageGroups.forEach(ag => {
+      codes.forEach(c => {
+        for (let r = 0; r <= 52; r++) {
+          const sc = Math.min(35, Math.max(1, Math.round(5 + r * 0.5)));
+          subtestNorms.push({ gender: g, ageGroup: ag.ageGroup, code: c, min: r, max: r, score: sc });
+        }
+        ci90Norms.push({ gender: g, ageGroup: ag.ageGroup, code: c, ci90: 3 });
+      });
+    });
+  });
+  const compositeNorms = [];
+  ["M","F","C"].forEach(g => {
+    ["FMC","MC","BC","SA_Knee","SA_Full"].forEach(c => {
+      for (let s = 2; s <= 70; s++) {
+        const std = Math.min(80, Math.max(20, Math.round(20 + (s - 10) * 1.5)));
+        compositeNorms.push({ gender: g, ageGroup: "4Y0M-21Y11M(48-263)", code: c, min: s, max: s, score: std, percentile: "50" });
+      }
+    });
+  });
+  const shortFormNorms = [];
+  ["M","F"].forEach(g => {
+    ageGroups.forEach(ag => {
+      ["SF_Knee","SF_Full"].forEach(c => {
+        for (let r = 0; r <= 88; r++) {
+          const std = Math.min(80, Math.max(20, Math.round(20 + r * 0.65)));
+          shortFormNorms.push({ gender: g, ageGroup: ag.ageGroup, code: c, min: r, max: r, score: std, percentile: "50" });
+        }
+      });
+    });
+  });
+
+  normDB = { loaded: true, source: "DEMO", ageGroups, subtestNorms, compositeNorms, shortFormNorms, ci90Norms };
+  const badge = document.getElementById("cacheStatusBadge");
+  badge.textContent = "⚡ 示範常模已就緒 (Demo)";
+  badge.classList.add("ready");
+}
+
+// 5. 模式切換與動態渲染細項計分介面
 function switchTestMode(mode) {
   currentMode = mode;
   document.getElementById("tabFull").classList.toggle("active", mode === "full");
@@ -397,28 +1026,207 @@ function switchTestMode(mode) {
   if (mode === "sf") {
     optCombined.disabled = true;
     if (genderSel.value === "C") genderSel.value = "M";
-    document.getElementById("step2Title").textContent = "🏃 2. 輸入 BOT-2 簡短版 (Short Form) 總原始分";
+    document.getElementById("step2Title").textContent = "🏃 2. 輸入 BOT-2 簡短版 (Short Form) 總點數或逐題計分";
   } else {
     optCombined.disabled = false;
-    document.getElementById("step2Title").textContent = "🏃 2. 輸入 BOT-2 八項分測驗總原始分 (Total Point Score)";
+    document.getElementById("step2Title").textContent = "🏃 2. 輸入 BOT-2 八項分測驗總點數 (Total Point Score) 或展開細項換算";
+  }
+}
+
+function onGenderOrPushupChange() {
+  if (document.getElementById("resultSection").style.display === "block") {
+    queryBOT2Norms();
   }
 }
 
 function renderSubtestInputs() {
   const container = document.getElementById("subtestInputsContainer");
-  container.innerHTML = SUBTESTS.map(s => `
-    <div class="subtest-item">
-      <div class="subtest-info">
-        <strong>${s.zh}</strong>
-        <span>${s.en}（滿分 ${s.max}）</span>
+  const groups = [
+    { title: "一、精細手部控制 (Fine Manual Control - FMC)", codes: ["FMP", "FMI"] },
+    { title: "二、手部協調 (Manual Coordination - MC)", codes: ["MD", "ULC"] },
+    { title: "三、身體協調 (Body Coordination - BC)", codes: ["BC", "BAL"] },
+    { title: "四、肌力與敏捷度 (Strength & Agility - SA)", codes: ["RSA", "STR"] }
+  ];
+
+  container.innerHTML = groups.map(g => {
+    const cards = g.codes.map(code => {
+      const s = SUBTESTS.find(x => x.code === code);
+      return `
+        <div class="subtest-card">
+          <div class="subtest-top">
+            <div class="subtest-info">
+              <strong>${s.zh}</strong>
+              <span>${s.en}（Total Point 滿分 ${s.max}）</span>
+            </div>
+            <div class="stepper">
+              <button type="button" class="step-btn" onclick="stepScore('${s.code}', -1, ${s.max})">−</button>
+              <input type="number" id="raw_${s.code}" min="0" max="${s.max}" value="0" onfocus="this.select()">
+              <button type="button" class="step-btn" onclick="stepScore('${s.code}', 1, ${s.max})">+</button>
+            </div>
+          </div>
+          <button type="button" class="item-toggle-btn" onclick="toggleSingleDrawer('${s.code}')">📋 展開細項計分（原始分自動換算點數）</button>
+          <div class="item-drawer ${allDrawersOpen ? 'open' : ''}" id="drawer_${s.code}">
+            ${renderSubtestItemDrawer(s.code)}
+          </div>
+        </div>
+      `;
+    }).join("");
+
+    return `
+      <div class="domain-banner"><span>${g.title}</span></div>
+      <div class="subtest-grid">${cards}</div>
+    `;
+  }).join("");
+}
+
+function renderSubtestItemDrawer(code) {
+  let html = "";
+  if (code === "FMP") {
+    html = FMP_ITEMS.map(it => `
+      <div class="item-row">
+        <span class="item-title">${it.name}</span>
+        <div class="item-controls">
+          <input type="number" id="item_raw_${it.id}" min="0" placeholder="${it.unit}" oninput="recalcSubtestFromItems('FMP')">
+          <span class="pt-badge" id="item_pt_${it.id}">0 / ${it.maxPt}</span>
+        </div>
       </div>
-      <div class="stepper">
-        <button type="button" class="step-btn" onclick="stepScore('${s.code}', -1, ${s.max})">−</button>
-        <input type="number" id="raw_${s.code}" min="0" max="${s.max}" value="0" onfocus="this.select()">
-        <button type="button" class="step-btn" onclick="stepScore('${s.code}', 1, ${s.max})">+</button>
+    `).join("");
+  } else if (code === "FMI") {
+    html = `<div style="font-size:11.5px; color:#0369a1; margin-bottom:6px;">* 規則：若 Basic Shape 未勾選（0分），其餘面向與該題總分自動為 0 分。</div>` +
+      FMI_ITEMS.map(it => `
+        <div class="item-row">
+          <span class="item-title">${it.name}</span>
+          <span class="pt-badge" id="item_pt_${it.id}">0 / ${it.facets.length}</span>
+          <div class="facet-grid">
+            ${it.facets.map((f, fIdx) => `
+              <label class="facet-chk" id="lbl_${it.id}_${fIdx}">
+                <input type="checkbox" id="chk_${it.id}_${fIdx}" onchange="onFMIFacetChange('${it.id}', ${it.facets.length})">
+                <span>${f}</span>
+              </label>
+            `).join("")}
+          </div>
+        </div>
+      `).join("");
+  } else if (code === "MD" || code === "ULC") {
+    const list = code === "MD" ? MD_ITEMS : ULC_ITEMS;
+    html = `<div style="font-size:11.5px; color:#0369a1; margin-bottom:6px;">* 雙試次項目自動取兩次中較高原始分換算點數。</div>` +
+      list.map(it => `
+        <div class="item-row">
+          <span class="item-title">${it.name}</span>
+          <div class="item-controls">
+            <input type="number" id="item_t1_${it.id}" min="0" placeholder="T1 ${it.unit}" oninput="recalcSubtestFromItems('${code}')">
+            ${it.dual ? `<input type="number" id="item_t2_${it.id}" min="0" placeholder="T2" oninput="recalcSubtestFromItems('${code}')">` : ""}
+            <span class="pt-badge" id="item_pt_${it.id}">0 / ${it.maxPt}</span>
+          </div>
+        </div>
+      `).join("");
+  } else if (POINT_ONLY_ITEMS[code]) {
+    html = POINT_ONLY_ITEMS[code].map(it => `
+      <div class="item-row">
+        <span class="item-title">${it.name}</span>
+        <div class="item-controls">
+          <select id="item_sel_${it.id}" onchange="recalcSubtestFromItems('${code}')">
+            ${Array.from({ length: it.maxPt + 1 }, (_, i) => `<option value="${i}">${i} 分</option>`).join("")}
+          </select>
+          <span class="pt-badge" id="item_pt_${it.id}">0 / ${it.maxPt}</span>
+        </div>
+      </div>
+    `).join("");
+  }
+
+  html += `
+    <div style="margin-top:8px;">
+      <input type="text" placeholder="Notes & Observations（此分測驗觀察備註）..."
+        style="width:100%; padding:5px 8px; border:1px solid #cbd5e1; border-radius:6px; font-size:12px;"
+        oninput="subtestNotes['${code}']=this.value">
+    </div>
+  `;
+  return html;
+}
+
+function renderShortFormDrawer() {
+  const drawer = document.getElementById("drawer_SF_SUM");
+  drawer.innerHTML = SHORT_FORM_ITEMS.map(it => `
+    <div class="item-row">
+      <span class="item-title">${it.name}</span>
+      <div class="item-controls">
+        <select id="item_sel_${it.id}" onchange="recalcShortFormFromItems()">
+          ${Array.from({ length: it.maxPt + 1 }, (_, i) => `<option value="${i}">${i} 分</option>`).join("")}
+        </select>
+        <span class="pt-badge" id="item_pt_${it.id}">0 / ${it.maxPt}</span>
       </div>
     </div>
   `).join("");
+}
+
+function onFMIFacetChange(itemId, facetCount) {
+  const basicChk = document.getElementById(`chk_${itemId}_0`);
+  const basicOk = basicChk && basicChk.checked;
+  for (let i = 1; i < facetCount; i++) {
+    const chk = document.getElementById(`chk_${itemId}_${i}`);
+    const lbl = document.getElementById(`lbl_${itemId}_${i}`);
+    if (chk) {
+      chk.disabled = !basicOk;
+      if (!basicOk) chk.checked = false;
+    }
+    if (lbl) lbl.classList.toggle("disabled", !basicOk);
+  }
+  recalcSubtestFromItems("FMI");
+}
+
+function recalcSubtestFromItems(code) {
+  let sum = 0;
+  if (code === "FMP") {
+    FMP_ITEMS.forEach(it => {
+      const raw = document.getElementById(`item_raw_${it.id}`)?.value;
+      const pt = it.conv(raw);
+      document.getElementById(`item_pt_${it.id}`).textContent = `${pt} / ${it.maxPt}`;
+      sum += pt;
+    });
+  } else if (code === "FMI") {
+    FMI_ITEMS.forEach(it => {
+      const basicOk = document.getElementById(`chk_${it.id}_0`)?.checked;
+      let pt = 0;
+      if (basicOk) {
+        for (let i = 0; i < it.facets.length; i++) {
+          if (document.getElementById(`chk_${it.id}_${i}`)?.checked) pt++;
+        }
+      }
+      document.getElementById(`item_pt_${it.id}`).textContent = `${pt} / ${it.facets.length}`;
+      sum += pt;
+    });
+  } else if (code === "MD" || code === "ULC") {
+    const list = code === "MD" ? MD_ITEMS : ULC_ITEMS;
+    list.forEach(it => {
+      const v1 = parseFloat(document.getElementById(`item_t1_${it.id}`)?.value);
+      const v2 = it.dual ? parseFloat(document.getElementById(`item_t2_${it.id}`)?.value) : NaN;
+      const valid = [];
+      if (!Number.isNaN(v1)) valid.push(v1);
+      if (!Number.isNaN(v2)) valid.push(v2);
+      const bestRaw = valid.length > 0 ? Math.max(...valid) : null;
+      const pt = bestRaw !== null ? it.conv(bestRaw) : 0;
+      document.getElementById(`item_pt_${it.id}`).textContent = `${pt} / ${it.maxPt}`;
+      sum += pt;
+    });
+  } else if (POINT_ONLY_ITEMS[code]) {
+    POINT_ONLY_ITEMS[code].forEach(it => {
+      const pt = parseInt(document.getElementById(`item_sel_${it.id}`)?.value, 10) || 0;
+      document.getElementById(`item_pt_${it.id}`).textContent = `${pt} / ${it.maxPt}`;
+      sum += pt;
+    });
+  }
+  const targetInput = document.getElementById("raw_" + code);
+  if (targetInput) targetInput.value = sum;
+}
+
+function recalcShortFormFromItems() {
+  let sum = 0;
+  SHORT_FORM_ITEMS.forEach(it => {
+    const pt = parseInt(document.getElementById(`item_sel_${it.id}`)?.value, 10) || 0;
+    document.getElementById(`item_pt_${it.id}`).textContent = `${pt} / ${it.maxPt}`;
+    sum += pt;
+  });
+  document.getElementById("raw_SF_SUM").value = sum;
 }
 
 function stepScore(code, delta, maxVal) {
@@ -430,9 +1238,32 @@ function stepScore(code, delta, maxVal) {
 }
 
 function resetAllScores() {
-  SUBTESTS.forEach(s => { document.getElementById("raw_" + s.code).value = 0; });
+  renderSubtestInputs();
+  renderShortFormDrawer();
   document.getElementById("raw_SF_SUM").value = 0;
   document.getElementById("resultSection").style.display = "none";
+}
+
+// 6. 實足年齡計算（天數不進位）
+function resolveBOT2AgeGroup(totalMonths) {
+  if (normDB.ageGroups && normDB.ageGroups.length > 0) {
+    const hit = normDB.ageGroups.find(g => totalMonths >= Number(g.minMonths) && totalMonths <= Number(g.maxMonths));
+    if (hit) return hit.ageGroup;
+  }
+  const fallback = [
+    ["4:0-4:3", 48, 51], ["4:4-4:7", 52, 55], ["4:8-4:11", 56, 59],
+    ["5:0-5:3", 60, 63], ["5:4-5:7", 64, 67], ["5:8-5:11", 68, 71],
+    ["6:0-6:3", 72, 75], ["6:4-6:7", 76, 79], ["6:8-6:11", 80, 83],
+    ["7:0-7:3", 84, 87], ["7:4-7:7", 88, 91], ["7:8-7:11", 92, 95],
+    ["8:0-8:5", 96, 101], ["8:6-8:11", 102, 107], ["9:0-9:5", 108, 113],
+    ["9:6-9:11", 114, 119], ["10:0-10:5", 120, 125], ["10:6-10:11", 126, 131],
+    ["11:0-11:5", 132, 137], ["11:6-11:11", 138, 143], ["12:0-12:5", 144, 149],
+    ["12:6-12:11", 150, 155], ["13:0-13:5", 156, 161], ["13:6-13:11", 162, 167],
+    ["14:0-14:5", 168, 173], ["14:6-14:11", 174, 179], ["15:0-16:11", 180, 203],
+    ["17:0-18:11", 204, 227], ["19:0-21:11", 228, 263]
+  ];
+  const f = fallback.find(x => totalMonths >= x[1] && totalMonths <= x[2]);
+  return f ? f[0] : `${Math.floor(totalMonths / 12)}:${totalMonths % 12}`;
 }
 
 function calculateChronologicalAge() {
@@ -443,7 +1274,7 @@ function calculateChronologicalAge() {
 
   if (!testStr || !birthStr) {
     activeAgeState = null;
-    display.textContent = "請選擇出生日期或輸入總月數";
+    display.innerHTML = `<span>請選擇出生日期或輸入總月數</span>`;
     return;
   }
 
@@ -459,17 +1290,25 @@ function calculateChronologicalAge() {
 
   if (y < 0) {
     activeAgeState = null;
-    display.textContent = "❌ 評估日期不可早於出生日期";
+    display.innerHTML = `<span>❌ 評估日期不可早於出生日期</span>`;
     return;
   }
 
   const totalMonths = y * 12 + m;
+  if (totalMonths < 48 || totalMonths > 263) {
+    activeAgeState = null;
+    display.innerHTML = `<span>❌ 實足年齡（${y} 歲 ${m} 個月）超出 BOT-2 適用範圍（4 歲 0 月 至 21 歲 11 月）</span>`;
+    return;
+  }
+
+  const ageGroup = resolveBOT2AgeGroup(totalMonths);
   activeAgeState = {
     totalMonths,
-    label: `${y} 歲 ${m} 個月 ${d} 天`,
+    ageGroup,
+    label: `${y} 歲 ${m} 個月 ${d} 天（${totalMonths} 個月）`,
     isManual: false
   };
-  display.textContent = `實足年齡：${y} 歲 ${m} 個月 ${d} 天（${totalMonths} 個月）`;
+  display.innerHTML = `<span>實足年齡：${y} 歲 ${m} 個月 ${d} 天（總計 ${totalMonths} 個月，天數不進位）</span><span style="font-size:12px; color:#0284c7;">✓ 常模年齡組：${ageGroup}</span>`;
 }
 
 function onManualMonthInput() {
@@ -477,34 +1316,77 @@ function onManualMonthInput() {
   const display = document.getElementById("caDisplay");
   if (isNaN(val) || val < 48 || val > 263) {
     activeAgeState = null;
-    display.textContent = "請輸入 48 至 263 之間的總月數";
+    display.innerHTML = `<span>請輸入 48 至 263 之間的總月數（4 歲 0 月 至 21 歲 11 月）</span>`;
     return;
   }
   const y = Math.floor(val / 12);
   const m = val % 12;
+  const ageGroup = resolveBOT2AgeGroup(val);
   activeAgeState = {
     totalMonths: val,
+    ageGroup,
     label: `${y} 歲 ${m} 個月（${val} 個月）`,
     isManual: true
   };
-  display.textContent = `手動指定：${y} 歲 ${m} 個月（總計 ${val} 個月）`;
+  display.innerHTML = `<span>手動指定：${y} 歲 ${m} 個月（總計 ${val} 個月）</span><span style="font-size:12px; color:#0284c7;">✓ 常模年齡組：${ageGroup}</span>`;
 }
 
-function callGAS(payload) {
-  return new Promise((resolve, reject) => {
-    const callbackName = "gas_cb_" + Date.now() + "_" + Math.floor(Math.random() * 10000);
-    const params = new URLSearchParams();
-    params.append("callback", callbackName);
-    for (const key in payload) params.append(key, payload[key]);
+// 7. 本地記憶體查表函式（對接 BOT2_Master_Norms）
+function lookupSubtestScale(gender, ageGroup, code, rawPoint) {
+  const hit = normDB.subtestNorms.find(r =>
+    r.gender === gender &&
+    r.ageGroup === ageGroup &&
+    r.code === code &&
+    rawPoint >= Number(r.min) &&
+    rawPoint <= Number(r.max)
+  );
+  return hit ? Number(hit.score) : "-";
+}
 
-    const script = document.createElement("script");
-    const timer = setTimeout(() => { cleanup(); reject(new Error("查詢逾時，請檢查網路或 Apps Script 部署狀態")); }, 15000);
-    function cleanup() { clearTimeout(timer); delete window[callbackName]; if (script.parentNode) script.parentNode.removeChild(script); }
-    window[callbackName] = (data) => { cleanup(); resolve(data); };
-    script.onerror = () => { cleanup(); reject(new Error("無法連線至 BOT-2 雲端資料庫")); };
-    script.src = `${GAS_API_URL}?${params.toString()}`;
-    document.body.appendChild(script);
+function lookupSubtestCI90(gender, ageGroup, code) {
+  const hit = normDB.ci90Norms.find(r =>
+    r.gender === gender &&
+    r.ageGroup === ageGroup &&
+    r.code === code
+  );
+  return hit ? Number(hit.ci90) : null;
+}
+
+function parseCompositeMonthRange(agStr) {
+  const m = String(agStr || "").match(/\((\d+)-(\d+)\)/);
+  if (m) return [Number(m[1]), Number(m[2])];
+  return null;
+}
+
+function lookupCompositeNorm(gender, totalMonths, code, sumScaled) {
+  if (typeof sumScaled !== "number") return { sumScaled: "-", standard: "-", percentile: "-" };
+  const hit = normDB.compositeNorms.find(r => {
+    if (r.gender !== gender || r.code !== code) return false;
+    const rng = parseCompositeMonthRange(r.ageGroup);
+    const ageOk = rng ? (totalMonths >= rng[0] && totalMonths <= rng[1]) : true;
+    return ageOk && sumScaled >= Number(r.min) && sumScaled <= Number(r.max);
   });
+  return {
+    sumScaled,
+    standard: hit ? Number(hit.score) : "-",
+    percentile: hit ? String(hit.percentile) : "-"
+  };
+}
+
+function lookupShortFormNorm(gender, ageGroup, pushUpType, rawSum) {
+  const code = `SF_${pushUpType}`;
+  const hit = normDB.shortFormNorms.find(r =>
+    r.gender === gender &&
+    r.ageGroup === ageGroup &&
+    r.code === code &&
+    rawSum >= Number(r.min) &&
+    rawSum <= Number(r.max)
+  );
+  return {
+    rawSum,
+    standard: hit ? Number(hit.score) : "-",
+    percentile: hit ? String(hit.percentile) : "-"
+  };
 }
 
 function getBOT2ScaleLevel(sc) {
@@ -527,7 +1409,8 @@ function getBOT2StdLevel(std) {
   return { label: "遠低於平均", cls: "lvl-poor" };
 }
 
-async function queryBOT2Norms() {
+// 8. 執行查詢並渲染完整報告
+function queryBOT2Norms() {
   const errEl = document.getElementById("errorMsg");
   errEl.textContent = "";
 
@@ -535,73 +1418,85 @@ async function queryBOT2Norms() {
     errEl.textContent = "❌ 請先輸入「出生日期」或「總月數」！";
     return;
   }
+  if (!normDB.loaded) {
+    loadDemoNorms();
+  }
 
   const gender = document.getElementById("genderSelect").value;
   const pushUpType = document.getElementById("pushUpSelect").value;
-  let payload = {};
 
   if (currentMode === "full") {
-    payload = {
-      action: "calcBOT2",
-      totalMonths: activeAgeState.totalMonths,
-      gender: gender,
-      pushUpType: pushUpType
-    };
+    const subResults = {};
     for (const s of SUBTESTS) {
       const val = parseInt(document.getElementById("raw_" + s.code).value, 10);
       if (isNaN(val) || val < 0 || val > s.max) {
-        errEl.textContent = `❌ ${s.zh} 原始分必須介於 0 至 ${s.max} 分之間`;
+        errEl.textContent = `❌ ${s.zh} 總點數必須介於 0 至 ${s.max} 分之間`;
         return;
       }
-      payload[s.code] = val;
+      const lookupCode = s.code === "STR" ? `STR_${pushUpType}` : s.code;
+      const sc = lookupSubtestScale(gender, activeAgeState.ageGroup, lookupCode, val);
+      const pm = lookupSubtestCI90(gender, activeAgeState.ageGroup, lookupCode);
+      const ciStr = (typeof sc === "number" && pm !== null) ? `${Math.max(1, sc - pm)}–${Math.min(35, sc + pm)} (±${pm})` : "-";
+      subResults[s.code] = { raw: val, scaled: sc, ci90: ciStr };
     }
+
+    const sumPair = (c1, c2) =>
+      (typeof subResults[c1].scaled === "number" && typeof subResults[c2].scaled === "number")
+        ? subResults[c1].scaled + subResults[c2].scaled : "-";
+
+    const fmc = lookupCompositeNorm(gender, activeAgeState.totalMonths, "FMC", sumPair("FMP", "FMI"));
+    const mc  = lookupCompositeNorm(gender, activeAgeState.totalMonths, "MC",  sumPair("MD", "ULC"));
+    const bc  = lookupCompositeNorm(gender, activeAgeState.totalMonths, "BC",  sumPair("BC", "BAL"));
+    const sa  = lookupCompositeNorm(gender, activeAgeState.totalMonths, `SA_${pushUpType}`, sumPair("RSA", "STR"));
+
+    const sumStd = [fmc.standard, mc.standard, bc.standard, sa.standard].every(x => typeof x === "number")
+      ? fmc.standard + mc.standard + bc.standard + sa.standard : "-";
+    const tmcLookup = typeof sumStd === "number"
+      ? lookupCompositeNorm(gender, activeAgeState.totalMonths, "TMC", sumStd)
+      : { standard: "-", percentile: "-" };
+
+    renderFullResult({
+      gender,
+      pushUpType,
+      ageGroup: activeAgeState.ageGroup,
+      subtests: subResults,
+      composites: {
+        FMC: fmc,
+        MC: mc,
+        BC: bc,
+        SA: sa,
+        TMC: { sumStd, standard: tmcLookup.standard, percentile: tmcLookup.percentile }
+      }
+    });
   } else {
     const rawSum = parseInt(document.getElementById("raw_SF_SUM").value, 10);
     if (isNaN(rawSum) || rawSum < 0 || rawSum > 88) {
-      errEl.textContent = "❌ 簡短版總原始分必須介於 0 至 88 分之間";
+      errEl.textContent = "❌ 簡短版總點數必須介於 0 至 88 分之間";
       return;
     }
-    payload = {
-      action: "calcBOT2ShortForm",
-      totalMonths: activeAgeState.totalMonths,
-      gender: gender,
-      pushUpType: pushUpType,
-      rawSum: rawSum
-    };
-  }
-
-  const btn = document.getElementById("calcBtn");
-  btn.disabled = true;
-  btn.textContent = "⏳ 正在查詢 BOT-2 雲端常模...";
-
-  try {
-    const res = await callGAS(payload);
-    if (res.status !== "success") {
-      errEl.textContent = "❌ " + res.message;
-      return;
-    }
-    if (currentMode === "full") renderFullResult(res);
-    else renderShortFormResult(res);
-  } catch (e) {
-    errEl.textContent = "❌ " + e.message;
-  } finally {
-    btn.disabled = false;
-    btn.textContent = "🔍 查詢 BOT-2 雲端常模並生成報告";
+    const sf = lookupShortFormNorm(gender, activeAgeState.ageGroup, pushUpType, rawSum);
+    renderShortFormResult({
+      gender,
+      pushUpType,
+      ageGroup: activeAgeState.ageGroup,
+      ...sf
+    });
   }
 }
 
 function renderFullResult(res) {
   document.getElementById("resultSection").style.display = "block";
   document.getElementById("subtestTableSection").style.display = "block";
+  const genderMap = { M: "男性常模", F: "女性常模", C: "男女合併常模" };
   const pushLabel = res.pushUpType === "Full" ? "完整掌上壓" : "膝上壓";
-  document.getElementById("matchedAgeLabel").textContent = `${res.ageGroup}｜${pushLabel}`;
+  document.getElementById("matchedAgeLabel").textContent = `${genderMap[res.gender]}｜${res.ageGroup}｜${pushLabel}`;
 
   const compDefs = [
     { key: "FMC", label: "精細手部控制 (FMC)", subKey: "sumScaled", highlight: false },
     { key: "MC",  label: "手部協調 (MC)",      subKey: "sumScaled", highlight: false },
     { key: "BC",  label: "身體協調 (BC)",      subKey: "sumScaled", highlight: false },
     { key: "SA",  label: "肌力與敏捷度 (SA)",  subKey: "sumScaled", highlight: false },
-    { key: "TMC", label: "四大領域標準分總和", subKey: "sumStd",    highlight: true }
+    { key: "TMC", label: "總動作綜合 (TMC)",   subKey: "sumStd",    highlight: true }
   ];
 
   const kpiRow = document.getElementById("compositeKpiRow");
@@ -610,7 +1505,7 @@ function renderFullResult(res) {
     const hasStd = item.standard !== "-";
     const mainVal = hasStd ? item.standard : item[c.subKey];
     const subLabel = hasStd
-      ? `量表總和 ${item[c.subKey]}｜PR ${item.percentile}`
+      ? (c.key === "TMC" ? `領域標準分總和 ${item.sumStd}｜PR ${item.percentile}` : `量表總和 ${item.sumScaled}｜PR ${item.percentile}`)
       : "四大動作領域標準分合計";
     const lvl = hasStd ? getBOT2StdLevel(item.standard) : { label: "已加總", cls: "lvl-avg" };
     return `
@@ -623,52 +1518,112 @@ function renderFullResult(res) {
     `;
   }).join("");
 
+  // 8 項分測驗明細表
   const tbody = document.getElementById("resultTableBody");
   tbody.innerHTML = "";
   const weakSubtests = [];
-  const strongSubtests = [];
   const detailLines = [];
 
   SUBTESTS.forEach(s => {
     const item = res.subtests[s.code];
     const lvl = getBOT2ScaleLevel(item.scaled);
-    if (typeof item.scaled === "number") {
-      if (item.scaled < 11) weakSubtests.push(`${s.zh}（量表分 ${item.scaled}，${lvl.label}）`);
-      else strongSubtests.push(s.zh);
+    if (typeof item.scaled === "number" && item.scaled < 11) {
+      weakSubtests.push(`${s.zh}（量表分 ${item.scaled}，${lvl.label}）`);
     }
-    detailLines.push(`  - ${s.zh}：原始分 ${item.raw}/${s.max}｜量表分 ${item.scaled}（${lvl.label}）`);
+    const noteStr = subtestNotes[s.code] ? `｜備註：${subtestNotes[s.code]}` : "";
+    detailLines.push(`  - ${s.zh}：點數 ${item.raw}/${s.max}｜量表分 ${item.scaled}（90% CI: ${item.ci90}，${lvl.label}）${noteStr}`);
 
     const tr = document.createElement("tr");
     tr.innerHTML = `
-      <td style="color:var(--muted); font-size:13px;">${s.domain}</td>
+      <td style="color:var(--muted); font-size:12.5px;">${s.domain}</td>
       <td><strong>${s.zh}</strong></td>
       <td>${item.raw} / ${s.max}</td>
       <td><strong style="font-size:15px;">${item.scaled}</strong></td>
+      <td style="font-size:12.5px; color:#475569;">${item.ci90}</td>
       <td><span class="level-tag ${lvl.cls}">${lvl.label}</span></td>
     `;
     tbody.appendChild(tr);
   });
 
+  // 評估紙 P.1 成對比較表 (6 Composite Pairs + 4 Subtest Pairs)
+  const compPairs = [
+    ["領域比較", "精細手部控制 (FMC)", res.composites.FMC.standard, "手部協調 (MC)", res.composites.MC.standard, 10],
+    ["領域比較", "精細手部控制 (FMC)", res.composites.FMC.standard, "身體協調 (BC)", res.composites.BC.standard, 10],
+    ["領域比較", "精細手部控制 (FMC)", res.composites.FMC.standard, "肌力與敏捷度 (SA)", res.composites.SA.standard, 10],
+    ["領域比較", "手部協調 (MC)", res.composites.MC.standard, "身體協調 (BC)", res.composites.BC.standard, 10],
+    ["領域比較", "手部協調 (MC)", res.composites.MC.standard, "肌力與敏捷度 (SA)", res.composites.SA.standard, 10],
+    ["領域比較", "身體協調 (BC)", res.composites.BC.standard, "肌力與敏捷度 (SA)", res.composites.SA.standard, 10]
+  ];
+  const subPairs = [
+    ["分測驗比較", "1. 精細動作精確度 (FMP)", res.subtests.FMP.scaled, "2. 精細動作整合 (FMI)", res.subtests.FMI.scaled, 5],
+    ["分測驗比較", "3. 手部靈巧度 (MD)", res.subtests.MD.scaled, "7. 上肢協調 (ULC)", res.subtests.ULC.scaled, 5],
+    ["分測驗比較", "4. 雙側協調 (BC)", res.subtests.BC.scaled, "5. 平衡 (BAL)", res.subtests.BAL.scaled, 5],
+    ["分測驗比較", "6. 跑步速度與敏捷度 (RSA)", res.subtests.RSA.scaled, "8. 肌力 (STR)", res.subtests.STR.scaled, 5]
+  ];
+
+  const pwBody = document.getElementById("pairwiseTableBody");
+  pwBody.innerHTML = [...compPairs, ...subPairs].map(([kind, nameA, valA, nameB, valB, thresh]) => {
+    const valid = typeof valA === "number" && typeof valB === "number";
+    const diff = valid ? valA - valB : "-";
+    const absDiff = valid ? Math.abs(diff) : 0;
+    const diffStr = valid ? (diff > 0 ? `+${diff}` : `${diff}`) : "-";
+    const flag = valid && absDiff >= thresh
+      ? `<span class="level-tag lvl-below">差異顯著 (≥${thresh})</span>`
+      : `<span style="color:#94a3b8; font-size:12px;">無明顯落差</span>`;
+    return `
+      <tr>
+        <td style="font-size:12px; color:var(--muted);">${kind}</td>
+        <td>${nameA}：<strong>${valA}</strong></td>
+        <td>${nameB}：<strong>${valB}</strong></td>
+        <td><strong>${diffStr}</strong></td>
+        <td>${flag}</td>
+        <td>
+          <select style="padding:3px 6px; border-radius:5px; border:1px solid #cbd5e1; font-size:12px;">
+            <option>NS</option><option>&lt;.05</option><option>&lt;.01</option>
+          </select>
+        </td>
+        <td>
+          <select style="padding:3px 6px; border-radius:5px; border:1px solid #cbd5e1; font-size:12px;">
+            <option>NI</option><option>&lt;10%</option><option>&lt;5%</option><option>&lt;1%</option>
+          </select>
+        </td>
+      </tr>
+    `;
+  }).join("");
+
+  // 臨床 SOAP 摘要
+  const clientName = document.getElementById("clientName").value.trim();
+  const drawH = document.getElementById("prefDrawHand").value === "Left" ? "左手" : "右手";
+  const throwH = document.getElementById("prefThrowHand").value === "Left" ? "左手" : "右手";
+  const footP = document.getElementById("prefFoot").value === "Left" ? "左腳" : "右腳";
+
   const ageDesc = activeAgeState.isManual
-    ? `對照常模年齡組（${res.ageGroup}，${pushLabel}）`
-    : `個案實足年齡 ${activeAgeState.label}，對照常模年齡組（${res.ageGroup}，${pushLabel}）`;
+    ? `對照${genderMap[res.gender]}（${res.ageGroup}，${pushLabel}）`
+    : `個案實足年齡 ${activeAgeState.label}，對照${genderMap[res.gender]}（${res.ageGroup}，${pushLabel}）`;
 
   const fmc = res.composites.FMC, mc = res.composites.MC, bc = res.composites.BC, sa = res.composites.SA;
+  const att = document.getElementById("rate_attention").value;
+  const flu = document.getElementById("rate_fluidity").value;
+  const eff = document.getElementById("rate_effort").value;
+  const und = document.getElementById("rate_understanding").value;
+  const behavNote = document.getElementById("behavNote").value.trim();
 
   let plain = `【布魯因克斯-奧瑟瑞斯基動作精熟度測驗第二版 (BOT-2 完整版)】\n`;
-  plain += `${ageDesc}，四大動作領域（標準分平均 50 ± 10）表現如下：\n`;
+  if (clientName) plain += `個案：${clientName}｜`;
+  plain += `${ageDesc}（慣用側：書寫${drawH}／投擲${throwH}／慣用腳${footP}），四大動作領域（標準分平均 50 ± 10）表現如下：\n`;
   plain += `• 精細手部控制 (FMC)：標準分 ${fmc.standard}（PR ${fmc.percentile}，${getBOT2StdLevel(fmc.standard).label}）\n`;
   plain += `• 手部協調 (MC)：標準分 ${mc.standard}（PR ${mc.percentile}，${getBOT2StdLevel(mc.standard).label}）\n`;
   plain += `• 身體協調 (BC)：標準分 ${bc.standard}（PR ${bc.percentile}，${getBOT2StdLevel(bc.standard).label}）\n`;
   plain += `• 肌力與敏捷度 (SA)：標準分 ${sa.standard}（PR ${sa.percentile}，${getBOT2StdLevel(sa.standard).label}）\n`;
   if (weakSubtests.length > 0) {
-    plain += `• 較弱分測驗項目（量表分 < 11）：${weakSubtests.join("、")}。`;
+    plain += `• 較弱分測驗項目（量表分 < 11）：${weakSubtests.join("、")}。\n`;
   } else {
-    plain += `• 八項分測驗量表分（平均 15 ± 5 分）均達同齡平均或以上水平。`;
+    plain += `• 八項分測驗量表分（平均 15 ± 5 分）均達同齡平均或以上水平。\n`;
   }
+  plain += `• 行為觀察評分（1–4分）：注意力 ${att}/4、動作流暢度 ${flu}/4、努力程度 ${eff}/4、理解能力 ${und}/4${behavNote ? `（${behavNote}）` : ""}。`;
 
   lastSummaryPlain = plain;
-  lastSummaryDetailed = plain + `\n\n【八項分測驗原始與量表分數明細】\n` + detailLines.join("\n");
+  lastSummaryDetailed = plain + `\n\n【八項分測驗點數與量表分數明細】\n` + detailLines.join("\n");
 
   document.getElementById("clinicalSummaryText").textContent = lastSummaryPlain;
   document.getElementById("resultSection").scrollIntoView({ behavior: "smooth" });
@@ -677,13 +1632,15 @@ function renderFullResult(res) {
 function renderShortFormResult(res) {
   document.getElementById("resultSection").style.display = "block";
   document.getElementById("subtestTableSection").style.display = "none";
-  document.getElementById("matchedAgeLabel").textContent = res.ageGroup;
+  const genderMap = { M: "男性常模", F: "女性常模" };
+  const pushLabel = res.pushUpType === "Full" ? "完整掌上壓" : "膝上壓";
+  document.getElementById("matchedAgeLabel").textContent = `${genderMap[res.gender]}｜${res.ageGroup}｜${pushLabel}`;
 
   const lvl = getBOT2StdLevel(res.standard);
   const kpiRow = document.getElementById("compositeKpiRow");
   kpiRow.innerHTML = `
     <div class="kpi-box">
-      <div class="kpi-label">簡短版總原始分 (Raw Sum)</div>
+      <div class="kpi-label">簡短版總點數 (Total Point Score)</div>
       <div class="kpi-val">${res.rawSum} <span style="font-size:14px; color:var(--muted);">/ 88</span></div>
       <div class="kpi-sub">14 項分測驗總點數</div>
     </div>
@@ -699,18 +1656,38 @@ function renderShortFormResult(res) {
     </div>
   `;
 
+  const clientName = document.getElementById("clientName").value.trim();
   const ageDesc = activeAgeState.isManual
-    ? `對照常模（${res.ageGroup}）`
-    : `個案實足年齡 ${activeAgeState.label}，對照常模（${res.ageGroup}）`;
+    ? `對照${genderMap[res.gender]}（${res.ageGroup}，${pushLabel}）`
+    : `個案實足年齡 ${activeAgeState.label}，對照${genderMap[res.gender]}（${res.ageGroup}，${pushLabel}）`;
 
   let plain = `【布魯因克斯-奧瑟瑞斯基動作精熟度測驗第二版 (BOT-2 簡短版 Short Form)】\n`;
-  plain += `${ageDesc}，14 項總原始分 ${res.rawSum}/88 分，換算綜合標準分 ${res.standard}（PR ${res.percentile}），整體動作精熟度表現屬「${lvl.label}」。`;
+  if (clientName) plain += `個案：${clientName}｜`;
+  plain += `${ageDesc}，14 項總點數 ${res.rawSum}/88 分，換算綜合標準分 ${res.standard}（PR ${res.percentile}），整體動作精熟度表現屬「${lvl.label}」。`;
 
   lastSummaryPlain = plain;
   lastSummaryDetailed = plain;
 
   document.getElementById("clinicalSummaryText").textContent = lastSummaryPlain;
   document.getElementById("resultSection").scrollIntoView({ behavior: "smooth" });
+}
+
+// 9. 模擬個案與複製報告
+function fillDemoCase() {
+  if (!normDB.loaded) loadDemoNorms();
+  document.getElementById("clientName").value = "陳子朗";
+  document.getElementById("genderSelect").value = "M";
+  document.getElementById("pushUpSelect").value = "Knee";
+  document.getElementById("testDate").value = "2026-12-04";
+  document.getElementById("birthDate").value = "2018-09-10";
+  calculateChronologicalAge();
+
+  const demoPts = { FMP: 31, FMI: 29, MD: 24, ULC: 28, BC: 18, BAL: 29, RSA: 32, STR: 24 };
+  Object.entries(demoPts).forEach(([k, v]) => {
+    const el = document.getElementById("raw_" + k);
+    if (el) el.value = v;
+  });
+  queryBOT2Norms();
 }
 
 async function copyReport(isDetailed) {
